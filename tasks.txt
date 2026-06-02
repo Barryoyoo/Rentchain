@@ -1,0 +1,23 @@
+# Tasks: Permissions, Isolation, and Settings Hub
+
+## Phase 1: Authentication & Permission Fixes
+- [/] Update hierarchy in `AuthContext.js` (fix `isAdmin`)
+- [ ] Audit `Users.js` for permission blocks
+- [ ] Audit `AuditLogs.js` for permission blocks
+- [ ] Ensure `App.js` route guards are correctly tiered
+
+## Phase 2: Data Isolation (Role-Based Filtering)
+- [ ] Update `GET /api/properties` filtering (Agent vs Admin)
+- [ ] Update `GET /api/tenants` filtering (Agent vs Admin)
+- [ ] Update `GET /api/transactions` filtering (Agent vs Admin)
+- [ ] Update `GET /api/verifications` filtering (Agent vs Admin)
+
+## Phase 3: Settings Hub Implementation
+- [ ] Create Backend settings endpoints (`/api/settings/agency`, `/api/settings/system`)
+- [ ] Overhaul `Settings.js` UI with Tabbed Layout
+- [ ] Add M-Pesa Till number configuration fields
+
+## Phase 4: Final Verification
+- [ ] Verify SuperAdmin access to all pages
+- [ ] Verify Agent-only property visibility
+- [ ] Verify empty state for new registrations

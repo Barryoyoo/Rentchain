@@ -1,0 +1,22 @@
+# Overhaul Complete: Permissions, Isolation, and Settings Hub
+
+I have successfully implemented the platform security and configuration overhaul. 
+
+## 🛡️ Permission Hierarchy Fix
+- **Unified Admin Role**: `isAdmin` now correctly includes `superadmin`.
+- **Restored Pages**: `Global Users` and `System Logs` are now fully accessible to the SuperAdmin account.
+
+## 🔐 Strict Data Isolation
+- **Agents**: Strictly limited to viewing only properties, tenants, and transactions they manage (via `owner_id`).
+- **Admins**: Granted full visibility within their specific agency/company scope.
+- **New Registrants**: Land on a fresh dashboard with zero data visible until they add their own records.
+
+## ⚙️ Centralized Settings Hub
+Redesigned `Settings.js` into a tabbed interface:
+- **Account Tab**: Security and password management.
+- **Agency Tab**: Business Profile and Contact configuration.
+- **Billing Tab**: M-Pesa Till and Paybill setup for tenant payments.
+- **System Tab**: Global site parameters and support contact (SuperAdmin only).
+
+## 📱 SMS Infrastructure
+Maintained the integration with **Africa's Talking** as requested.

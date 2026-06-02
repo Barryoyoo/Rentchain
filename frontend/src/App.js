@@ -1,0 +1,307 @@
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ThemeProvider } from 'next-themes';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { CompanyProvider, useCompany } from './contexts/CompanyContext';
+import { Toaster } from './components/ui/sonner';
+
+// Auth Pages
+import Login from './pages/auth/Login';
+import Register from './pages/auth/Register';
+import PendingApproval from './pages/auth/PendingApproval';
+
+import ForgotPassword from './pages/auth/ForgotPassword';
+import ResetPassword from './pages/auth/ResetPassword';
+
+// Dashboard Layout
+import DashboardLayout from './components/layout/DashboardLayout';
+
+// Dashboard Pages
+import Dashboard from './pages/dashboard/Dashboard';
+import Properties from './pages/dashboard/Properties';
+import PropertyDetail from './pages/dashboard/PropertyDetail';
+import PropertyForm from './pages/dashboard/PropertyForm';
+import Tenants from './pages/dashboard/Tenants';
+import Transactions from './pages/dashboard/Transactions';
+import Verifications from './pages/dashboard/Verifications';
+import Analytics from './pages/dashboard/Analytics';
+import Communities from './pages/dashboard/Communities';
+import Users from './pages/dashboard/Users';
+import AuditLogs from './pages/dashboard/AuditLogs';
+import Settings from './pages/dashboard/Settings';
+import SuperAdminCompanies from './pages/dashboard/SuperAdminCompanies';
+import SuperAdminBilling from './pages/dashboard/SuperAdminBilling';
+import LeaseAgreement from './pages/dashboard/LeaseAgreement';
+import Home from './pages/public/Home';
+import LandlordLanding from './pages/public/LandlordLanding';
+import PublicPropertyView from './pages/public/PublicPropertyView';
+import PlatformSecurity from './pages/public/PlatformSecurity';
+import SuccessStories from './pages/public/SuccessStories';
+import HelpCenter from './pages/public/HelpCenter';
+import GetStarted from './pages/public/GetStarted';
+import PrivacyPolicy from './pages/public/PrivacyPolicy';
+import TenantRent from './pages/dashboard/TenantRent';
+import MaintenanceRequests from './pages/dashboard/MaintenanceRequests';
+
+// Dynamic Index Route based on Subdomain
+const IndexRoute = () => {
+  const { isSubdomain } = useCompany();
+  return isSubdomain ? <LandlordLanding /> : <Home />;
+};
+
+// Protected Route Component
+const ProtectedRoute = ({ children }) => {
+  const { user, isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (user?.status === 'pending') {
+    return <Navigate to="/pending" replace />;
+  }
+
+  return children;
+};
+
+// Pending Route Component
+const PendingRoute = ({ children }) => {
+  const { user, isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (user?.status !== 'pending') {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+};
+
+// Public Route (redirect to dashboard if already logged in)
+const PublicRoute = ({ children }) => {
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+};
+
+// Admin Route Component (Company Admin or Superadmin)
+const AdminRoute = ({ children }) => {
+  const { user, isAdmin, loading } = useAuth();
+  const isSuper = user?.role === 'superadmin';
+
+  if (loading) return null;
+  
+  if (!isAdmin && !isSuper) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+};
+
+// SuperAdmin Route Component
+const SuperAdminRoute = ({ children }) => {
+  const { user, isAuthenticated, loading } = useAuth();
+
+  if (loading) return null;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  
+  if (user?.role !== 'superadmin') {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+};
+
+function AppRoutes() {
+  return (
+    <Routes>
+      {/* Public Routes */}
+      <Route
+        path="/login"
+        element={
+          <PublicRoute>
+            <Login />
+          </PublicRoute>
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          <PublicRoute>
+            <Register />
+          </PublicRoute>
+        }
+      />
+      <Route
+        path="/forgot-password"
+        element={
+          <PublicRoute>
+            <ForgotPassword />
+          </PublicRoute>
+        }
+      />
+      <Route
+        path="/reset-password"
+        element={
+          <PublicRoute>
+            <ResetPassword />
+          </PublicRoute>
+        }
+      />
+
+      <Route
+        path="/"
+        element={<IndexRoute />}
+      />
+
+      <Route
+        path="/properties/:id"
+        element={<PublicPropertyView />}
+      />
+      <Route
+        path="/get-started"
+        element={
+          <PublicRoute>
+            <GetStarted />
+          </PublicRoute>
+        }
+      />
+      <Route
+        path="/pending"
+        element={
+          <PendingRoute>
+            <PendingApproval />
+          </PendingRoute>
+        }
+      />
+      <Route
+        path="/privacy-policy"
+        element={<PrivacyPolicy />}
+      />
+
+      <Route
+        path="/pending"
+        element={
+          <PendingRoute>
+            <PendingApproval />
+          </PendingRoute>
+        }
+      />
+
+      {/* Protected Dashboard Routes */}
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <DashboardLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route index element={<Dashboard />} />
+        <Route path="properties" element={<Properties />} />
+        <Route path="properties/new" element={<PropertyForm />} />
+        <Route path="properties/:id" element={<PropertyDetail />} />
+        <Route path="properties/:id/edit" element={<PropertyForm />} />
+        <Route path="tenants" element={<Tenants />} />
+        <Route path="tenants/:id" element={<Tenants />} />
+        <Route path="transactions" element={<Transactions />} />
+        <Route path="transactions/new" element={<Transactions />} />
+        <Route path="verifications" element={<Verifications />} />
+        <Route path="analytics" element={<Analytics />} />
+        <Route path="communities" element={<Communities />} />
+        <Route path="settings" element={<Settings />} />
+        <Route path="tenants/:id/lease" element={<LeaseAgreement />} />
+        <Route path="lease" element={<LeaseAgreement />} />
+        <Route path="rent" element={<TenantRent />} />
+        <Route path="maintenance" element={<MaintenanceRequests />} />
+        <Route path="profile" element={<Settings />} />
+
+        {/* Admin Only Routes */}
+        <Route
+          path="users"
+          element={
+            <AdminRoute>
+              <Users />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="audit-logs"
+          element={
+            <AdminRoute>
+              <AuditLogs />
+            </AdminRoute>
+          }
+        />
+
+        {/* SuperAdmin Exclusive Routes */}
+        <Route
+          path="companies"
+          element={
+            <SuperAdminRoute>
+              <SuperAdminCompanies />
+            </SuperAdminRoute>
+          }
+        />
+        <Route
+          path="billing"
+          element={
+            <SuperAdminRoute>
+              <SuperAdminBilling />
+            </SuperAdminRoute>
+          }
+        />
+      </Route>
+
+      {/* 404 - Redirect to home */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+function App() {
+  return (
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+      <BrowserRouter>
+        <CompanyProvider>
+          <AuthProvider>
+            <AppRoutes />
+            <Toaster position="top-right" richColors />
+          </AuthProvider>
+        </CompanyProvider>
+      </BrowserRouter>
+    </ThemeProvider>
+  );
+}
+
+export default App;

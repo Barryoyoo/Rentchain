@@ -1,0 +1,37 @@
+# Implementation Plan: Permissions, Settings, and SMS Overhaul (V3)
+
+Fix security gaps, implement a role-based Settings hub, and switch SMS provider to HostPinnacle.
+
+## 1. Goal Description
+To provide strict role-based data isolation for Tenants, Agents, and Admins, while enabling a self-service configuration portal for Agency settings and M-Pesa billing. Additionally, migrate the SMS infrastructure to HostPinnacle for reliability.
+
+## 2. Technical Strategy
+
+### A. SMS Migration (HostPinnacle)
+- **Backend (server.js)**: 
+    - Replace Africa's Talking logic with HostPinnacle REST API.
+    - Endpoints: `POST https://api.smsafrica.com/v1/send`.
+    - Payload: `apiKey`, `senderId`, `phoneNumber`, `message`.
+    - Normalization: Ensure all numbers are in `2547...` format.
+
+### B. Permission Enforcement (Roles)
+- **Frontend (App.js)**: 
+    - Create nested route guards for `TenantRoute`, `AgentRoute`, `AdminRoute`, and `SuperAdminRoute`.
+    - Strictly block Tenants from Management pages.
+- **Backend (server.js)**:
+    - Add `requireRole` middleware checks to all entity endpoints (Properties, Tenants, Transactions).
+
+### C. Settings Hub
+- **Frontend (Settings.js)**:
+    - Refactor to a Tabbed Layout:
+        - Security (Password, 2FA).
+        - Agency Config (Name, Address, Contact).
+        - Payments (M-Pesa Till number, Setup toggle).
+        - System (SuperAdmin Global defaults).
+- **Backend (server.js)**:
+    - Add `/api/settings/agency` and `/api/settings/system` endpoints.
+
+## 3. Verification Plan
+- **Verification**: Test the "Waiting Room" and Dashboard access for each role.
+- **Verification**: Trigger a manual SMS and check backend logs for HostPinnacle success.
+- **Verification**: Update a M-Pesa Till number in settings and verify it persists in DB.

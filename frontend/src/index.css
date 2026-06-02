@@ -1,0 +1,253 @@
+@import url('https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,500,700,400,300,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --background: 48 7% 97%;
+        --foreground: 0 0% 10%;
+        --card: 0 0% 100%;
+        --card-foreground: 0 0% 10%;
+        --popover: 0 0% 100%;
+        --popover-foreground: 0 0% 10%;
+        
+        --primary: 164 38% 18%;
+        --primary-foreground: 0 0% 100%;
+        
+        --secondary: 48 10% 94%;
+        --secondary-foreground: 0 0% 10%;
+        
+        --muted: 48 10% 90%;
+        --muted-foreground: 0 0% 36%;
+        
+        --accent: 7 56% 53%;
+        --accent-foreground: 0 0% 100%;
+        
+        --destructive: 7 56% 53%;
+        --destructive-foreground: 0 0% 100%;
+        
+        --success: 137 18% 36%;
+        --success-foreground: 0 0% 100%;
+        
+        --warning: 36 72% 52%;
+        --warning-foreground: 0 0% 10%;
+        
+        --border: 48 6% 90%;
+        --input: 48 6% 90%;
+        --ring: 164 38% 18%;
+        --radius: 0.75rem;
+
+        --surface: 0 0% 100%;
+        --surface-alt: 48 10% 94%;
+        
+        --text-primary: 0 0% 10%;
+        --text-secondary: 0 0% 36%;
+    }
+
+    .dark {
+        --background: 224 15% 8%;       /* Professional Deep Charcoal */
+        --foreground: 210 20% 98%;
+        --card: 224 15% 10%;           /* Subtle matte card depth */
+        --card-foreground: 210 20% 98%;
+        --popover: 224 15% 8%;
+        --popover-foreground: 210 20% 98%;
+        
+        --primary: 164 25% 40%;        /* Muted Forest Teal */
+        --primary-foreground: 210 20% 98%;
+        
+        --secondary: 224 15% 12%;
+        --secondary-foreground: 210 20% 98%;
+        
+        --muted: 224 15% 12%;
+        --muted-foreground: 215 15% 65%;
+        
+        --accent: 7 40% 55%;           /* Muted Terracotta */
+        --accent-foreground: 210 20% 98%;
+        
+        --destructive: 7 40% 55%;
+        --destructive-foreground: 210 20% 98%;
+        
+        --success: 142 20% 40%;        /* Muted Professional Green */
+        --success-foreground: 210 20% 98%;
+        
+        --warning: 32 60% 55%;         /* Muted Amber */
+        --warning-foreground: 224 15% 8%;
+        
+        --border: 224 15% 18%;
+        --input: 224 15% 18%;
+        --ring: 164 25% 40%;
+
+        --surface: 224 15% 10%;
+        --surface-alt: 224 15% 14%;
+        
+        --text-primary: 210 20% 98%;
+        --text-secondary: 215 15% 65%;
+    }
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+    body {
+        @apply bg-background text-foreground;
+        font-family: 'IBM Plex Sans', sans-serif;
+    }
+    h1, h2, h3, h4, h5, h6 {
+        font-family: 'Cabinet Grotesk', sans-serif;
+    }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: hsl(var(--secondary));
+}
+
+::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.3);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.5);
+}
+
+/* Custom styles for badges */
+.badge-success {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium;
+    background-color: rgba(74, 107, 83, 0.1);
+    color: #4A6B53;
+    border: 1px solid rgba(74, 107, 83, 0.2);
+}
+
+.badge-warning {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium;
+    background-color: rgba(217, 147, 48, 0.1);
+    color: #D99330;
+    border: 1px solid rgba(217, 147, 48, 0.2);
+}
+
+.badge-danger {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium;
+    background-color: rgba(204, 85, 67, 0.1);
+    color: #CC5543;
+    border: 1px solid rgba(204, 85, 67, 0.2);
+}
+
+.badge-neutral {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium;
+    background-color: rgba(92, 92, 92, 0.1);
+    color: #5C5C5C;
+    border: 1px solid rgba(92, 92, 92, 0.2);
+}
+
+/* Card hover effect */
+.card-hover {
+    @apply transition-all duration-300;
+}
+
+.card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Input focus styles */
+.input-focus:focus {
+    border-color: #1C3F35;
+    box-shadow: 0 0 0 1px #1C3F35;
+}
+
+/* Sidebar styles */
+.sidebar-item {
+    @apply flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200;
+    color: hsl(var(--muted-foreground));
+}
+
+.sidebar-item:hover {
+    background-color: hsl(var(--secondary));
+    color: hsl(var(--foreground));
+}
+
+.sidebar-item.active {
+    background-color: hsl(var(--muted));
+    color: hsl(var(--primary));
+}
+
+/* Table styles */
+.table-header {
+    @apply bg-secondary text-muted-foreground font-medium uppercase text-xs tracking-wider py-3 px-4;
+}
+
+.table-cell {
+    @apply py-3 px-4 border-b border-border;
+}
+
+/* Animation classes */
+.fade-in {
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Glass effect for header */
+.glass-header {
+    backdrop-filter: blur(12px);
+    background-color: hsl(var(--background) / 0.7);
+    border-bottom: 1px solid hsl(var(--border));
+}
+
+/* Payment method badges */
+.payment-mpesa {
+    @apply inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium;
+    background-color: #4CAF50;
+    color: white;
+}
+
+.payment-airtel {
+    @apply inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium;
+    background-color: #E53935;
+    color: white;
+}
+
+.payment-tkash {
+    @apply inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium;
+    background-color: #2196F3;
+    color: white;
+}
+
+/* Chart styles */
+.recharts-text {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    fill: #5C5C5C;
+}
+
+/* Responsive utilities */
+@media (max-width: 768px) {
+    .mobile-hide {
+        display: none;
+    }
+}
+
+@layer base {
+    [data-debug-wrapper="true"] {
+        display: contents !important;
+    }
+}

@@ -1,0 +1,30 @@
+# Walkthrough: Landlord Registration & Onboarding Flow
+
+We have successfully transformed the RentChain onboarding experience from a simple inquiry form into a full automated registration system. New agencies can now register their intent, choose their subdomain, and set up their administrative credentials in one seamless flow.
+
+## 1. New Agency Registration Flow
+The "Get Started" page has been overhauled to collect all necessary details for a new agency account.
+
+### Real-Time Subdomain Generation
+As the user types their company name (e.g., "Real Star Properties"), the system automatically sanitizes it into a professional subdomain slug (e.g., `realstarproperties`). This gives the user a preview of their future portal URL.
+
+## 2. Strict Pending State Enforcement
+To ensure platform security, all new registrations are held in a `pending` state.
+- **Automated Redirect**: Even if a user logs in manually, the `ProtectedRoute` and `PendingRoute` in `App.js` will force them to the "/pending" page until a SuperAdmin approves their account.
+- **Visual Feedback**: The user is greeted with a stylish "Account Pending" status page.
+
+## 3. SuperAdmin Approval & Dual-Activation
+The SuperAdmin management interface now handles the complex task of multi-tenant activation.
+- **One-Click Approval**: When a SuperAdmin approves an agency, the system automatically activates the agency AND its primary administrator.
+- **Data Integrity**: The `company_id` is linked immediately upon registration, ensuring that once activated, the landlord can only see their own properties and data.
+
+## 4. Email Notifications
+Registered landlords receive a professional HTML email confirming their registration and outlining the next steps, including their requested subdomain.
+
+---
+
+### Verification Summary
+- **Backend**: Implemented /api/auth/register-landlord and updated SuperAdmin approval in server.js.
+- **Frontend Auth**: Added registerLandlord and isPending to AuthContext.js.
+- **Frontend Routes**: Updated App.js with strict guards.
+- **Frontend UI**: Overhauled GetStarted.js with a registration experience.
