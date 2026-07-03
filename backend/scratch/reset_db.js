@@ -1,8 +1,27 @@
 const { MongoClient } = require('mongodb');
+const dotenv = require('dotenv');
+const path = require('path');
 
-// Configuration - matches your .env defaults
-const url = 'mongodb://localhost:27017';
-const dbName = 'rentchain';
+dotenv.config({ path: path.join(__dirname, '..', '.env') });
+
+const url = process.env.MONGO_URL || 'mongodb://localhost:27017';
+const dbName = process.env.DB_NAME || 'rentchain';
+
+const collectionsToClear = [
+  'properties',
+  'tenants',
+  'tenant_accounts',
+  'transactions',
+  'notifications',
+  'public_inquiries',
+  'audit_logs',
+  'companies',
+  'verifications',
+  'maintenance_requests',
+  'communities',
+  'login_attempts',
+  'newsletter_subscribers',
+];
 
 async function resetDatabase() {
   const client = new MongoClient(url);
@@ -14,33 +33,26 @@ async function resetDatabase() {
 
     console.log('--- RESETTING RENT-CHAIN DATA ---');
 
-    const collections = [
-      'properties',
-      'tenants',
-      'transactions',
-      'notifications',
-      'public_inquiries',
-      'audit_logs'
-    ];
-
-    for (const col of collections) {
+    for (const col of collectionsToClear) {
       const result = await db.collection(col).deleteMany({});
       console.log(`- Cleared ${result.deletedCount} items from [${col}]`);
     }
 
-    // Special case for users: Delete everyone EXCEPT the admin
-    const userResult = await db.collection('users').deleteMany({ role: { $ne: 'admin' } });
-    console.log(`- Cleared ${userResult.deletedCount} agents/users (Admins preserved)`);
+    const userResult = await db.collection('users').deleteMany({ role: { $ne: 'superadmin' } });
+    console.log(`- Cleared ${userResult.deletedCount} non-superadmin users`);
+
+    const remainingUsers = await db.collection('users').find({}, { projection: { email: 1, role: 1, _id: 0 } }).toArray();
+    console.log(`- Remaining users (${remainingUsers.length}):`, remainingUsers);
 
     console.log('-------------------------------');
-    console.log('✅ DATABASE RESET COMPLETE');
-    console.log('You can now start adding fresh data from the dashboard.');
-
+    console.log('DATABASE RESET COMPLETE');
+    console.log('Only superadmin account(s) remain.');
   } catch (err) {
     console.error('CRITICAL ERROR DURING RESET:', err.message);
+    process.exitCode = 1;
   } finally {
     await client.close();
-    process.exit(0);
+    process.exit();
   }
 }
 

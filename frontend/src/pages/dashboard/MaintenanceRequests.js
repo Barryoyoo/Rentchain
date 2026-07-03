@@ -24,8 +24,12 @@ import {
   Calendar
 } from '@phosphor-icons/react';
 import { toast } from 'sonner';
+import { useAuth } from '../../contexts/AuthContext';
 
 const MaintenanceRequests = () => {
+  const { user } = useAuth();
+  const isTenant = user?.role === 'tenant';
+
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -38,7 +42,9 @@ const MaintenanceRequests = () => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const response = await communitiesAPI.getMyRequests();
+      const response = isTenant
+        ? await communitiesAPI.getMyRequests()
+        : await communitiesAPI.getAllRequests();
       setRequests(response.data);
     } catch (err) {
       toast.error('Failed to load maintenance requests');
@@ -102,79 +108,85 @@ const MaintenanceRequests = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-heading font-bold text-text-primary">Service Requests</h1>
-          <p className="text-text-secondary mt-1">Report issues and track repair status</p>
+          <p className="text-text-secondary mt-1">
+            {isTenant ? 'Report issues and track repair status' : 'Track and manage tenant service requests'}
+          </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Form Card */}
-        <Card className="lg:col-span-1 h-fit">
-          <CardHeader>
-            <CardTitle className="text-lg font-heading flex items-center gap-2">
-              <Plus size={20} className="text-primary" />
-              New Service Request
-            </CardTitle>
-            <CardDescription>Describe what needs fixing in your unit.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="title">Issue Title *</Label>
-                <Input
-                  id="title"
-                  value={formData.title}
-                  onChange={(e) => setFormData(f => ({ ...f, title: e.target.value }))}
-                  required
-                  placeholder="e.g., Leaking Kitchen Sink"
-                  className="bg-surface-alt"
-                />
-              </div>
+        {isTenant && (
+          <Card className="lg:col-span-1 h-fit">
+            <CardHeader>
+              <CardTitle className="text-lg font-heading flex items-center gap-2">
+                <Plus size={20} className="text-primary" />
+                New Service Request
+              </CardTitle>
+              <CardDescription>Describe what needs fixing in your unit.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="title">Issue Title *</Label>
+                  <Input
+                    id="title"
+                    value={formData.title}
+                    onChange={(e) => setFormData(f => ({ ...f, title: e.target.value }))}
+                    required
+                    placeholder="e.g., Leaking Kitchen Sink"
+                    className="bg-surface-alt"
+                  />
+                </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="priority">Priority</Label>
-                <Select
-                  value={formData.priority}
-                  onValueChange={(v) => setFormData(f => ({ ...f, priority: v }))}
+                <div className="space-y-2">
+                  <Label htmlFor="priority">Priority</Label>
+                  <Select
+                    value={formData.priority}
+                    onValueChange={(v) => setFormData(f => ({ ...f, priority: v }))}
+                  >
+                    <SelectTrigger className="bg-surface-alt">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="low">Low - Minor issue</SelectItem>
+                      <SelectItem value="medium">Medium - Standard repair</SelectItem>
+                      <SelectItem value="high">High - Urgent attention</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="description">Detailed Description *</Label>
+                  <Textarea
+                    id="description"
+                    value={formData.description}
+                    onChange={(e) => setFormData(f => ({ ...f, description: e.target.value }))}
+                    required
+                    placeholder="Tell us exactly what is wrong..."
+                    className="bg-surface-alt min-h-[100px]"
+                  />
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={submitting || !formData.title || !formData.description}
+                  className="w-full bg-primary hover:bg-primary-hover text-white flex items-center gap-2"
                 >
-                  <SelectTrigger className="bg-surface-alt">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="low">Low - Minor issue</SelectItem>
-                    <SelectItem value="medium">Medium - Standard repair</SelectItem>
-                    <SelectItem value="high">High - Urgent attention</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="description">Detailed Description *</Label>
-                <Textarea
-                  id="description"
-                  value={formData.description}
-                  onChange={(e) => setFormData(f => ({ ...f, description: e.target.value }))}
-                  required
-                  placeholder="Tell us exactly what is wrong..."
-                  className="bg-surface-alt min-h-[100px]"
-                />
-              </div>
-
-              <Button
-                type="submit"
-                disabled={submitting || !formData.title || !formData.description}
-                className="w-full bg-primary hover:bg-primary-hover text-white flex items-center gap-2"
-              >
-                <Wrench size={18} />
-                {submitting ? 'Submitting...' : 'Push Service Request'}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+                  <Wrench size={18} />
+                  {submitting ? 'Submitting...' : 'Push Service Request'}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        )}
 
         {/* History Card */}
-        <Card className="lg:col-span-2">
+        <Card className={isTenant ? "lg:col-span-2" : "lg:col-span-3"}>
           <CardHeader>
-            <CardTitle className="text-lg font-heading">My Requests</CardTitle>
+            <CardTitle className="text-lg font-heading">
+              {isTenant ? 'My Requests' : 'Incoming Service Requests'}
+            </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             {requests.length === 0 ? (
@@ -185,6 +197,7 @@ const MaintenanceRequests = () => {
               <Table>
                 <TableHeader>
                   <TableRow>
+                    {!isTenant && <TableHead className="table-header">Unit / Tenant ID</TableHead>}
                     <TableHead className="table-header">Issue</TableHead>
                     <TableHead className="table-header">Priority</TableHead>
                     <TableHead className="table-header">Status</TableHead>
@@ -194,6 +207,11 @@ const MaintenanceRequests = () => {
                 <TableBody>
                   {requests.map((req) => (
                     <TableRow key={req.request_id}>
+                      {!isTenant && (
+                        <TableCell className="table-cell">
+                          <span className="font-bold text-text-primary text-xs">{req.tenant_id || 'N/A'}</span>
+                        </TableCell>
+                      )}
                       <TableCell className="table-cell">
                         <div>
                           <p className="font-bold text-text-primary text-sm">{req.title}</p>

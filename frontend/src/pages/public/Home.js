@@ -6,6 +6,7 @@ import { BrandLogo } from '../../components/ui/BrandLogo';
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { PublicFooter } from '../../components/layout/PublicFooter';
 import { toast } from 'sonner';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Buildings, MagnifyingGlass, MapPin, CurrencyDollar, ShieldCheck,
   SealCheck, ArrowRight, ArrowUpRight, Star, CheckCircle, House,
@@ -117,6 +118,11 @@ export default function Home() {
   const [category, setCategory] = useState('All');
   const [scrolled, setScrolled] = useState(false);
   const [scrollY, setScrollY] = useState(0);
+  
+  // Autocomplete state
+  const [suggestions, setSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [loadingSuggestions, setLoadingSuggestions] = useState(false);
 
   useEffect(() => {
     fetchProperties();
@@ -124,6 +130,27 @@ export default function Home() {
     window.addEventListener('scroll', fn, { passive: true });
     return () => window.removeEventListener('scroll', fn);
   }, []);
+
+  // Debounced search for autocomplete
+  useEffect(() => {
+    if (!search || search.length < 2) {
+      setSuggestions([]);
+      return;
+    }
+    const delayDebounceFn = setTimeout(async () => {
+      setLoadingSuggestions(true);
+      try {
+        const r = await publicAPI.getProperties({ search });
+        setSuggestions(r.data.slice(0, 5)); // Limit to 5 suggestions
+      } catch (err) {
+        // ignore
+      } finally {
+        setLoadingSuggestions(false);
+      }
+    }, 300);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [search]);
 
   const fetchProperties = async (params = {}) => {
     try { setLoading(true); const r = await publicAPI.getProperties(params); setProperties(r.data); }
@@ -133,25 +160,34 @@ export default function Home() {
 
   const doSearch = (e) => {
     if (e) e.preventDefault();
-    fetchProperties({ search, location, type: category === 'All' ? undefined : category.toLowerCase() });
+    const params = new URLSearchParams();
+    if (search) params.append('q', search);
+    if (location) params.append('location', location);
+    if (category !== 'All') params.append('type', category.toLowerCase());
+    navigate(`/properties?${params.toString()}`);
   };
 
   const doCat = (c) => {
     setCategory(c);
-    fetchProperties({ search, location, type: c === 'All' ? undefined : c.toLowerCase() });
+    const params = new URLSearchParams();
+    if (search) params.append('q', search);
+    if (location) params.append('location', location);
+    if (c !== 'All') params.append('type', c.toLowerCase());
+    navigate(`/properties?${params.toString()}`);
   };
 
   return (
     <div className="min-h-screen font-sans overflow-x-hidden" style={{ background: 'hsl(var(--background))' }}>
 
       {/* ══ NAV ══ */}
-      <nav className="fixed top-0 w-full z-[100]" style={{
-        background: scrolled ? 'hsl(var(--background) / 0.92)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(20px) saturate(1.8)' : 'none',
-        borderBottom: scrolled ? '1px solid hsl(var(--border))' : '1px solid transparent',
-        boxShadow: scrolled ? '0 4px 40px rgba(0,0,0,0.06)' : 'none',
-        transition: 'all 0.4s cubic-bezier(0.4,0,0.2,1)',
-      }}>
+      <nav
+        className={`fixed top-0 w-full z-[100] transition-all duration-400 ${scrolled ? 'glass-header' : ''}`}
+        style={scrolled ? undefined : {
+          background: 'transparent',
+          borderBottom: '1px solid transparent',
+          boxShadow: 'none',
+        }}
+      >
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <BrandLogo />
           <div className="hidden md:flex items-center gap-8">
@@ -166,15 +202,11 @@ export default function Home() {
           </div>
           <div className="flex items-center gap-3">
             <ThemeToggle />
-            <Link to="/login" className="hidden sm:block text-sm font-bold px-3 py-2 transition-colors duration-200"
-              style={{ color: scrolled ? 'hsl(var(--text-secondary))' : 'rgba(255,255,255,0.8)' }}>
-              Sign In
-            </Link>
-            <button onClick={() => navigate('/get-started')}
-              className="h-10 px-5 rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 active:scale-95"
+            <Link to="/login"
+              className="h-10 px-5 flex items-center justify-center rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 active:scale-95"
               style={{ background: 'linear-gradient(135deg,#10b981,#059669)', boxShadow: '0 2px 16px rgba(16,185,129,0.4)' }}>
-              Get Started
-            </button>
+              Login
+            </Link>
           </div>
         </div>
       </nav>
@@ -207,8 +239,8 @@ export default function Home() {
         <div className="relative z-10 max-w-7xl mx-auto px-6 pt-32 pb-16 flex flex-col lg:flex-row items-center gap-16">
           {/* Left: text */}
           <div className="flex-1 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border mb-8"
-              style={{ background: 'rgba(16,185,129,0.15)', borderColor: 'rgba(16,185,129,0.35)', backdropFilter: 'blur(10px)', animation: 'fadeDown 0.8s ease both' }}>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-8 glass-hero-badge"
+              style={{ animation: 'fadeDown 0.8s ease both' }}>
               <SealCheck size={15} weight="fill" style={{ color: '#10b981' }} />
               <span className="text-xs font-bold tracking-wide" style={{ color: '#10b981' }}>Kenya's #1 Verified Property Platform</span>
             </div>
@@ -233,8 +265,8 @@ export default function Home() {
                 Get Started Free <ArrowUpRight size={20} />
               </button>
               <a href="#listings"
-                className="h-14 px-8 rounded-2xl font-bold flex items-center gap-2 transition-all"
-                style={{ border: '1.5px solid rgba(255,255,255,0.22)', color: 'rgba(255,255,255,0.85)', fontSize: '1rem', backdropFilter: 'blur(8px)' }}
+                className="h-14 px-8 rounded-2xl font-bold flex items-center gap-2 transition-all glass-btn-outline"
+                style={{ fontSize: '1rem' }}
                 onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
                 onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
                 View Listings
@@ -254,20 +286,58 @@ export default function Home() {
 
           {/* Right: search card */}
           <div className="flex-shrink-0 w-full max-w-md lg:max-w-sm" style={{ animation: 'fadeLeft 1s ease 0.3s both' }}>
-            <div className="p-6 rounded-3xl" style={{ background: 'rgba(255,255,255,0.08)', backdropFilter: 'blur(24px)', border: '1px solid rgba(255,255,255,0.15)', boxShadow: '0 24px 80px rgba(0,0,0,0.4)' }}>
+            <div className="p-6 rounded-3xl glass-dark">
               <p className="text-white font-bold text-lg mb-5">Find a Property</p>
               <form onSubmit={doSearch} className="space-y-3">
                 <div className="relative">
                   <MagnifyingGlass size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: '#10b981' }} />
-                  <input className="w-full h-12 pl-10 pr-4 rounded-xl text-white placeholder-white/40 text-sm outline-none"
-                    style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.12)' }}
+                  <input className="w-full h-12 pl-10 pr-4 rounded-xl text-white placeholder-white/40 text-sm outline-none glass-input"
                     placeholder="Search title, type, features..."
-                    value={search} onChange={e => setSearch(e.target.value)} />
+                    value={search} 
+                    onChange={e => { setSearch(e.target.value); setShowSuggestions(true); }}
+                    onFocus={() => setShowSuggestions(true)}
+                    onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                  />
+                  
+                  {/* Autocomplete Dropdown */}
+                  <AnimatePresence>
+                    {showSuggestions && search.length >= 2 && (
+                      <motion.div 
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 10 }}
+                        className="absolute top-full left-0 w-full mt-2 glass-dark border border-white/10 rounded-xl overflow-hidden z-50 shadow-2xl"
+                      >
+                        {loadingSuggestions ? (
+                          <div className="p-4 text-center text-white/50 text-xs">Searching...</div>
+                        ) : suggestions.length > 0 ? (
+                          <div className="max-h-60 overflow-y-auto custom-scrollbar">
+                            {suggestions.map(s => (
+                              <div 
+                                key={s.property_id}
+                                className="px-4 py-3 hover:bg-white/10 cursor-pointer border-b border-white/5 last:border-0 transition-colors"
+                                onClick={() => {
+                                  setSearch(s.title);
+                                  setShowSuggestions(false);
+                                }}
+                              >
+                                <p className="text-sm font-bold text-white truncate">{s.title}</p>
+                                <p className="text-xs text-white/50 truncate flex items-center gap-1 mt-0.5">
+                                  <MapPin size={12} /> {s.location} &middot; {s.property_type}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="p-4 text-center text-white/50 text-xs">No matching properties</div>
+                        )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
                 <div className="relative">
                   <MapPin size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: '#10b981' }} />
-                  <input className="w-full h-12 pl-10 pr-4 rounded-xl text-white placeholder-white/40 text-sm outline-none"
-                    style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.12)' }}
+                  <input className="w-full h-12 pl-10 pr-4 rounded-xl text-white placeholder-white/40 text-sm outline-none glass-input"
                     placeholder="Nairobi, Westlands, Kilimani..."
                     value={location} onChange={e => setLocation(e.target.value)} />
                 </div>
@@ -275,8 +345,8 @@ export default function Home() {
                 <div className="flex flex-wrap gap-2">
                   {['Nairobi', 'Westlands', 'Kilimani', 'Lavington'].map(l => (
                     <button key={l} type="button" onClick={() => { setLocation(l); fetchProperties({ location: l }); }}
-                      className="px-3 py-1 rounded-full text-xs font-bold transition-all"
-                      style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)', color: 'rgba(255,255,255,0.65)' }}
+                      className="px-3 py-1 rounded-full text-xs font-bold transition-all glass-chip"
+                      style={{ color: 'rgba(255,255,255,0.65)' }}
                       onMouseEnter={e => { e.currentTarget.style.borderColor = '#10b981'; e.currentTarget.style.color = '#10b981'; }}
                       onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.12)'; e.currentTarget.style.color = 'rgba(255,255,255,0.65)'; }}>
                       {l}
@@ -355,8 +425,8 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {FEATURES.map((f, i) => (
               <Reveal key={i} delay={i * 120} y={50}>
-                <div className="group relative p-8 rounded-3xl cursor-default h-full overflow-hidden transition-all duration-500 hover:-translate-y-2"
-                  style={{ background: `${f.accent}08`, border: `1px solid ${f.accent}20` }}>
+                <div className="group relative p-8 rounded-3xl cursor-default h-full overflow-hidden transition-all duration-500 hover:-translate-y-2 glass-panel"
+                  style={{ background: `${f.accent}08`, borderColor: `${f.accent}20` }}>
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
                     style={{ background: `radial-gradient(ellipse at 20% 20%, ${f.accent}18, transparent 60%)` }} />
                   <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 transition-all duration-300 group-hover:scale-110"
@@ -386,7 +456,7 @@ export default function Home() {
               <Reveal delay={150}><h2 className="text-4xl md:text-5xl font-heading font-black" style={{ color: 'hsl(var(--text-primary))' }}>Featured Properties</h2></Reveal>
             </div>
             <Reveal delay={200}>
-              <div className="flex gap-2 p-1 rounded-xl border border-border" style={{ background: 'hsl(var(--surface))' }}>
+              <div className="flex gap-2 p-1 rounded-xl glass-panel">
                 {CATS.map(c => (
                   <button key={c} onClick={() => doCat(c)}
                     className="px-4 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap"
@@ -444,8 +514,7 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {TESTIMONIALS.map((t, i) => (
               <Reveal key={i} delay={i * 130} y={40}>
-                <div className="group relative p-8 rounded-3xl cursor-default overflow-hidden transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl"
-                  style={{ background: 'hsl(var(--surface))', border: '1px solid hsl(var(--border))' }}>
+                <div className="group relative p-8 rounded-3xl cursor-default overflow-hidden transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl glass-panel">
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
                     style={{ background: `radial-gradient(ellipse at 0 0, ${t.c}08, transparent 60%)` }} />
                   <div className="text-5xl font-black leading-none mb-3 opacity-10 select-none" style={{ color: t.c }}>"</div>

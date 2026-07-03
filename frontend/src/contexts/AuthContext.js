@@ -2,10 +2,29 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import axios from 'axios';
 
 const getBackendURL = () => {
-  if (import.meta.env.VITE_BACKEND_URL) return import.meta.env.VITE_BACKEND_URL;
+  let url = import.meta.env.VITE_BACKEND_URL;
   const { hostname, protocol } = window.location;
-  if (hostname === 'localhost' || hostname === '127.0.0.1') {
-    return `${protocol}//${hostname}:8080`;
+  
+  if (url && (url.includes('localhost') || url.includes('127.0.0.1')) && hostname !== 'localhost' && hostname !== '127.0.0.1') {
+    url = null;
+  }
+  
+  if (url) return url;
+  
+  if (import.meta.env.DEV || hostname.includes('localhost') || hostname === '127.0.0.1') {
+    const parts = hostname.split('.');
+    let baseHost = hostname;
+    const isIP = /^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$/;
+    
+    if (parts.length > 1) {
+      const potentialIP = parts.slice(-4).join('.');
+      if (isIP.test(potentialIP)) {
+        baseHost = potentialIP;
+      } else if (parts.includes('localhost')) {
+        baseHost = 'localhost';
+      }
+    }
+    return `${protocol}//${baseHost}:8080`;
   }
   return `${protocol}//${hostname}`;
 };

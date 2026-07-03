@@ -22,7 +22,7 @@ const HelpCenter = () => {
 
   return (
     <div className="min-h-screen bg-background font-sans">
-      <nav className="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-md border-b border-border shadow-sm">
+      <nav className="fixed top-0 w-full z-50 glass-header shadow-sm">
         <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
           <BrandLogo />
           <Link to="/" className="text-sm font-medium text-text-secondary hover:text-primary transition-colors">
@@ -49,7 +49,7 @@ const HelpCenter = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-20">
             <Link
               to="/register"
-              className="p-8 rounded-3xl bg-surface-alt border border-border flex flex-col items-center text-center group cursor-pointer hover:bg-surface/50 transition-colors"
+              className="p-8 rounded-3xl glass-panel flex flex-col items-center text-center group cursor-pointer hover:bg-surface/50 transition-colors"
             >
               <BookOpen size={40} className="text-primary mb-4" />
               <h3 className="text-xl font-bold mb-2">Knowledge Base</h3>
@@ -59,7 +59,7 @@ const HelpCenter = () => {
 
             <div
               onClick={handleContactEmail}
-              className="p-8 rounded-3xl bg-surface-alt border border-border flex flex-col items-center text-center group cursor-pointer hover:bg-surface/50 transition-colors"
+              className="p-8 rounded-3xl glass-panel flex flex-col items-center text-center group cursor-pointer hover:bg-surface/50 transition-colors"
             >
               <ChatTeardropText size={40} className="text-success mb-4" />
               <h3 className="text-xl font-bold mb-2">Speak to Support</h3>
@@ -77,7 +77,7 @@ const HelpCenter = () => {
             </div>
             <div className="space-y-4">
               {faqs.map((faq, i) => (
-                <div key={i} className="p-6 rounded-2xl bg-surface border border-border group hover:border-primary/30 transition-colors">
+                <div key={i} className="p-6 rounded-2xl glass-panel group hover:border-primary/30 transition-colors">
                   <h4 className="font-bold text-text-primary mb-2 italic">"{faq.q}"</h4>
                   <p className="text-text-secondary text-sm leading-relaxed">{faq.a}</p>
                 </div>
@@ -85,7 +85,7 @@ const HelpCenter = () => {
             </div>
           </section>
 
-          <footer className="p-10 rounded-[40px] bg-surface-alt border border-border flex flex-col md:flex-row justify-between items-center gap-8">
+          <footer className="p-10 rounded-[40px] glass-card flex flex-col md:flex-row justify-between items-center gap-8">
             <div className="text-center md:text-left">
               <h3 className="text-xl font-bold text-text-primary mb-1">Still need help?</h3>
               <p className="text-sm text-text-secondary font-medium">Our team usually responds within 1 hour.</p>

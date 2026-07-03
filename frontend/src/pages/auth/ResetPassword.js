@@ -52,7 +52,7 @@ const ResetPassword = () => {
     <div className="min-h-screen flex items-center justify-center p-6 lg:p-12 relative bg-background">
       <div className="absolute inset-0 bg-primary/5 blur-[100px] rounded-full scale-150 animate-pulse pointer-events-none" />
       
-      <div className="w-full max-w-md space-y-8 relative z-10 glass-card p-8 sm:p-10 rounded-2xl border border-border">
+      <div className="w-full max-w-md space-y-8 relative z-10 glass-card p-8 sm:p-10 rounded-2xl">
         <div className="mb-8 flex justify-center">
           <BrandLogo />
         </div>

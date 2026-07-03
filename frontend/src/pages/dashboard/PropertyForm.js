@@ -158,6 +158,24 @@ const PropertyForm = () => {
     });
   };
 
+  const handleImageUpload = async (index, file) => {
+    if (!file) return;
+
+    try {
+      toast.loading('Uploading image...', { id: `image-upload-${index}` });
+      const response = await filesAPI.upload(file);
+      setFormData(prev => {
+        const newImages = [...prev.images];
+        newImages[index] = response.data.url;
+        return { ...prev, images: newImages };
+      });
+      toast.success('Image uploaded successfully', { id: `image-upload-${index}` });
+    } catch (err) {
+      toast.error('Failed to upload image', { id: `image-upload-${index}` });
+      console.error(err);
+    }
+  };
+
   const addImageField = () => {
     setFormData(prev => ({ ...prev, images: [...prev.images, ''] }));
   };
@@ -1076,37 +1094,75 @@ const PropertyForm = () => {
         </Card>
 
         {/* Images */}
-        <Card>
+        <Card className="glass-panel border-border/40 shadow-sm">
           <CardHeader>
-            <CardTitle className="text-lg">Images</CardTitle>
+            <CardTitle className="text-lg font-bold flex items-center gap-2">
+              <Buildings size={20} className="text-primary" />
+              Property Images
+            </CardTitle>
+            <p className="text-xs text-text-secondary">Upload high-quality images of the property. Max 10MB per image.</p>
           </CardHeader>
-          <CardContent className="space-y-4">
-            {formData.images.map((image, index) => (
-              <div key={index} className="flex gap-2">
-                <Input
-                  value={image}
-                  onChange={(e) => handleImageChange(index, e.target.value)}
-                  placeholder="Enter image URL"
-                  className="bg-surface-alt border-border flex-1"
-                  data-testid={`property-image-${index}`}
-                />
-                {formData.images.length > 1 && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => removeImageField(index)}
-                  >
-                    Remove
-                  </Button>
-                )}
-              </div>
-            ))}
+          <CardContent className="space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {formData.images.map((image, index) => {
+                const hasImage = image && image.trim() !== '';
+                return (
+                  <div key={index} className="relative group aspect-video rounded-2xl border border-border/40 bg-secondary/30 flex flex-col items-center justify-center overflow-hidden transition-all duration-300 hover:border-primary/40">
+                    {hasImage ? (
+                      <>
+                        <img 
+                          src={image} 
+                          alt={`Property ${index + 1}`} 
+                          className="w-full h-full object-cover" 
+                        />
+                        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-2">
+                          <label className="cursor-pointer bg-white text-text-primary px-3 py-1.5 rounded-xl text-xs font-bold shadow-md hover:bg-secondary active:scale-95 transition-all">
+                            Change
+                            <input 
+                              type="file" 
+                              accept="image/*" 
+                              className="hidden" 
+                              onChange={(e) => handleImageUpload(index, e.target.files[0])} 
+                            />
+                          </label>
+                          <Button 
+                            type="button" 
+                            variant="destructive" 
+                            size="sm"
+                            className="h-8 px-3 rounded-xl text-xs font-bold"
+                            onClick={() => removeImageField(index)}
+                          >
+                            Delete
+                          </Button>
+                        </div>
+                      </>
+                    ) : (
+                      <label className="w-full h-full flex flex-col items-center justify-center cursor-pointer p-4 text-center hover:bg-secondary/40 transition-colors">
+                        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary mb-2">
+                          <Buildings size={20} weight="duotone" />
+                        </div>
+                        <span className="text-xs font-bold text-text-primary">Upload Image</span>
+                        <span className="text-[10px] text-text-secondary mt-1">PNG, JPG or WEBP</span>
+                        <input 
+                          type="file" 
+                          accept="image/*" 
+                          className="hidden" 
+                          onChange={(e) => handleImageUpload(index, e.target.files[0])} 
+                        />
+                      </label>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            
             <Button
               type="button"
               variant="outline"
               onClick={addImageField}
+              className="w-full h-11 border-dashed border-border/60 hover:border-primary/50 hover:bg-primary/5 rounded-2xl flex items-center justify-center gap-2 font-bold"
             >
-              Add Another Image
+              Add Another Image Slot
             </Button>
           </CardContent>
         </Card>

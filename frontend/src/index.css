@@ -7,84 +7,90 @@
 
 @layer base {
     :root {
-        --background: 48 7% 97%;
-        --foreground: 0 0% 10%;
+        /* Snow / Light Mode - Clean, crisp whites and soft corporate grays */
+        --background: 210 20% 98%;
+        --foreground: 220 25% 10%;
         --card: 0 0% 100%;
-        --card-foreground: 0 0% 10%;
+        --card-foreground: 220 25% 10%;
         --popover: 0 0% 100%;
-        --popover-foreground: 0 0% 10%;
+        --popover-foreground: 220 25% 10%;
         
-        --primary: 164 38% 18%;
+        /* Refined Forest Green */
+        --primary: 168 55% 23%;
         --primary-foreground: 0 0% 100%;
         
-        --secondary: 48 10% 94%;
-        --secondary-foreground: 0 0% 10%;
+        --secondary: 210 12% 94%;
+        --secondary-foreground: 220 25% 10%;
         
-        --muted: 48 10% 90%;
-        --muted-foreground: 0 0% 36%;
+        --muted: 210 10% 94%;
+        --muted-foreground: 215 12% 45%;
         
-        --accent: 7 56% 53%;
+        /* Sophisticated Warm Sand/Gold */
+        --accent: 38 45% 45%;
         --accent-foreground: 0 0% 100%;
         
-        --destructive: 7 56% 53%;
+        --destructive: 350 70% 48%;
         --destructive-foreground: 0 0% 100%;
         
-        --success: 137 18% 36%;
+        --success: 150 60% 32%;
         --success-foreground: 0 0% 100%;
         
-        --warning: 36 72% 52%;
-        --warning-foreground: 0 0% 10%;
+        --warning: 38 92% 45%;
+        --warning-foreground: 0 0% 100%;
         
-        --border: 48 6% 90%;
-        --input: 48 6% 90%;
-        --ring: 164 38% 18%;
-        --radius: 0.75rem;
+        --border: 210 15% 88%;
+        --input: 210 15% 88%;
+        --ring: 168 55% 23%;
+        --radius: 1rem;
 
         --surface: 0 0% 100%;
-        --surface-alt: 48 10% 94%;
+        --surface-alt: 210 12% 95%;
         
-        --text-primary: 0 0% 10%;
-        --text-secondary: 0 0% 36%;
+        --text-primary: 220 25% 10%;
+        --text-secondary: 215 12% 45%;
     }
 
     .dark {
-        --background: 224 15% 8%;       /* Professional Deep Charcoal */
+        /* Obsidian Slate / Dark Mode - Deep, luxurious corporate slate */
+        --background: 220 20% 6%;
         --foreground: 210 20% 98%;
-        --card: 224 15% 10%;           /* Subtle matte card depth */
+        --card: 220 18% 9%;
         --card-foreground: 210 20% 98%;
-        --popover: 224 15% 8%;
+        --popover: 220 18% 9%;
         --popover-foreground: 210 20% 98%;
         
-        --primary: 164 25% 40%;        /* Muted Forest Teal */
-        --primary-foreground: 210 20% 98%;
+        /* Refined Mint-Teal (Glow without being neon) */
+        --primary: 166 45% 42%;
+        --primary-foreground: 220 20% 6%;
         
-        --secondary: 224 15% 12%;
+        --secondary: 220 15% 12%;
         --secondary-foreground: 210 20% 98%;
         
-        --muted: 224 15% 12%;
-        --muted-foreground: 215 15% 65%;
+        --muted: 220 15% 12%;
+        --muted-foreground: 210 10% 75%;
         
-        --accent: 7 40% 55%;           /* Muted Terracotta */
-        --accent-foreground: 210 20% 98%;
+        /* Refined Amber Gold */
+        --accent: 38 40% 55%;
+        --accent-foreground: 220 20% 6%;
         
-        --destructive: 7 40% 55%;
-        --destructive-foreground: 210 20% 98%;
+        --destructive: 350 65% 55%;
+        --destructive-foreground: 0 0% 100%;
         
-        --success: 142 20% 40%;        /* Muted Professional Green */
-        --success-foreground: 210 20% 98%;
+        --success: 150 50% 40%;
+        --success-foreground: 220 20% 6%;
         
-        --warning: 32 60% 55%;         /* Muted Amber */
-        --warning-foreground: 224 15% 8%;
+        --warning: 38 90% 50%;
+        --warning-foreground: 220 20% 6%;
         
-        --border: 224 15% 18%;
-        --input: 224 15% 18%;
-        --ring: 164 25% 40%;
+        --border: 220 12% 16%;
+        --input: 220 12% 16%;
+        --ring: 166 45% 42%;
 
-        --surface: 224 15% 10%;
-        --surface-alt: 224 15% 14%;
+        --surface: 220 18% 9%;
+        --surface-alt: 220 15% 12%;
         
         --text-primary: 210 20% 98%;
-        --text-secondary: 215 15% 65%;
+        --text-secondary: 210 10% 75%;
     }
 }
 
@@ -93,124 +99,263 @@
         @apply border-border;
     }
     body {
-        @apply bg-background text-foreground;
+        @apply bg-background text-foreground antialiased selection:bg-primary/30 selection:text-primary;
         font-family: 'IBM Plex Sans', sans-serif;
     }
     h1, h2, h3, h4, h5, h6 {
         font-family: 'Cabinet Grotesk', sans-serif;
+        @apply tracking-tight;
     }
 }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-    background: hsl(var(--secondary));
+    background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: hsl(var(--muted-foreground) / 0.3);
-    border-radius: 4px;
+    background: hsl(var(--muted-foreground) / 0.2);
+    border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--muted-foreground) / 0.5);
+    background: hsl(var(--muted-foreground) / 0.4);
 }
 
 /* Custom styles for badges */
 .badge-success {
-    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium;
-    background-color: rgba(74, 107, 83, 0.1);
-    color: #4A6B53;
-    border: 1px solid rgba(74, 107, 83, 0.2);
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide;
+    background-color: hsl(var(--success) / 0.15);
+    color: hsl(var(--success));
+    border: 1px solid hsl(var(--success) / 0.3);
 }
 
 .badge-warning {
-    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium;
-    background-color: rgba(217, 147, 48, 0.1);
-    color: #D99330;
-    border: 1px solid rgba(217, 147, 48, 0.2);
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide;
+    background-color: hsl(var(--warning) / 0.15);
+    color: hsl(var(--warning));
+    border: 1px solid hsl(var(--warning) / 0.3);
 }
 
 .badge-danger {
-    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium;
-    background-color: rgba(204, 85, 67, 0.1);
-    color: #CC5543;
-    border: 1px solid rgba(204, 85, 67, 0.2);
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide;
+    background-color: hsl(var(--destructive) / 0.15);
+    color: hsl(var(--destructive));
+    border: 1px solid hsl(var(--destructive) / 0.3);
 }
 
 .badge-neutral {
-    @apply inline-flex items-center px-2 py-0.5 rounded text-xs font-medium;
-    background-color: rgba(92, 92, 92, 0.1);
-    color: #5C5C5C;
-    border: 1px solid rgba(92, 92, 92, 0.2);
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide;
+    background-color: hsl(var(--muted));
+    color: hsl(var(--muted-foreground));
+    border: 1px solid hsl(var(--border));
 }
 
 /* Card hover effect */
 .card-hover {
-    @apply transition-all duration-300;
+    @apply transition-all duration-500 ease-out;
 }
 
 .card-hover:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.15);
+}
+.dark .card-hover:hover {
+    box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px hsl(var(--primary)/0.2);
 }
 
 /* Input focus styles */
 .input-focus:focus {
-    border-color: #1C3F35;
-    box-shadow: 0 0 0 1px #1C3F35;
+    border-color: hsl(var(--primary));
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.15);
+}
+
+/* ── Global form element styles ─────────────────────────────────────────── */
+/* Ensure all inputs, selects, and textareas always show text correctly      */
+input,
+select,
+textarea {
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--background));
+    border-color: hsl(var(--border));
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: hsl(var(--muted-foreground));
+    opacity: 1;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: hsl(var(--primary));
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.15);
+}
+
+/* For inputs with explicit bg-background Tailwind class in light mode */
+:root input[class*="bg-background"],
+:root select[class*="bg-background"],
+:root textarea[class*="bg-background"] {
+    background-color: hsl(var(--card));
+    color: hsl(var(--foreground));
 }
 
 /* Sidebar styles */
 .sidebar-item {
-    @apply flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200;
-    color: hsl(var(--muted-foreground));
+    @apply flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-300 relative overflow-hidden;
+    color: hsl(var(--text-secondary));
+    border: 1px solid transparent;
 }
 
 .sidebar-item:hover {
-    background-color: hsl(var(--secondary));
-    color: hsl(var(--foreground));
+    color: hsl(var(--text-primary));
+    background: hsl(var(--secondary) / 0.5);
+    border-color: hsl(var(--border) / 0.3);
 }
 
 .sidebar-item.active {
-    background-color: hsl(var(--muted));
     color: hsl(var(--primary));
+    background: linear-gradient(135deg, hsl(var(--primary) / 0.15) 0%, hsl(var(--primary) / 0.05) 100%);
+    border: 1px solid hsl(var(--primary) / 0.2);
+    box-shadow: 0 4px 20px hsl(var(--primary) / 0.08), inset 0 1px 0 hsl(var(--primary) / 0.1);
+}
+
+.sidebar-item.active::before {
+    content: '';
+    @apply absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-8 rounded-r-full bg-primary;
+    box-shadow: 0 0 12px hsl(var(--primary));
 }
 
 /* Table styles */
 .table-header {
-    @apply bg-secondary text-muted-foreground font-medium uppercase text-xs tracking-wider py-3 px-4;
+    @apply bg-transparent text-muted-foreground font-bold uppercase text-[10px] tracking-widest py-4 px-4 border-b border-border/50;
 }
 
 .table-cell {
-    @apply py-3 px-4 border-b border-border;
+    @apply py-4 px-4 border-b border-border/40;
 }
 
-/* Animation classes */
-.fade-in {
-    animation: fadeIn 0.3s ease-in-out;
+/* Ambient Animated Mesh Background */
+.ambient-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    overflow: hidden;
+    background: hsl(var(--background));
 }
 
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.ambient-bg::before, .ambient-bg::after {
+    content: '';
+    position: absolute;
+    width: 60vmax;
+    height: 60vmax;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.15;
+    animation: move 20s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Glass effect for header */
+.ambient-bg::before {
+    background: hsl(var(--primary));
+    top: -20vmax;
+    left: -20vmax;
+}
+
+.ambient-bg::after {
+    background: hsl(var(--accent));
+    bottom: -20vmax;
+    right: -20vmax;
+    animation-delay: -10s;
+}
+
+.dark .ambient-bg::before, .dark .ambient-bg::after {
+    opacity: 0.08;
+}
+
+@keyframes move {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(20%, 10%) scale(1.1); }
+}
+
+/* Glass morphism utilities - Premium 10-Star Look */
 .glass-header {
-    backdrop-filter: blur(12px);
-    background-color: hsl(var(--background) / 0.7);
-    border-bottom: 1px solid hsl(var(--border));
+    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    backdrop-filter: blur(24px) saturate(1.8);
+    background-color: hsl(var(--background) / 0.65);
+    border-bottom: 1px solid hsl(var(--border) / 0.4);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
+}
+
+.dark .glass-header {
+    background-color: hsl(var(--background) / 0.5);
+    border-bottom: 1px solid hsl(var(--border) / 0.3);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+}
+
+.glass-card, .card, [class*="bg-card"] {
+    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    backdrop-filter: blur(24px) saturate(1.8);
+    background-color: hsl(var(--card) / 0.75);
+    border: 1px solid hsl(var(--border) / 0.45);
+    box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.03),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    border-radius: var(--radius);
+}
+
+.dark .glass-card, .dark .card, .dark [class*="bg-card"] {
+    background-color: hsl(var(--card) / 0.45);
+    border: 1px solid hsl(var(--border) / 0.25);
+    box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.glass-panel {
+    -webkit-backdrop-filter: blur(16px) saturate(1.8);
+    backdrop-filter: blur(16px) saturate(1.8);
+    background-color: hsl(var(--card) / 0.5);
+    border: 1px solid hsl(var(--border) / 0.4);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+}
+
+.glass-sidebar {
+    -webkit-backdrop-filter: blur(32px) saturate(2);
+    backdrop-filter: blur(32px) saturate(2);
+    background-color: hsl(var(--background) / 0.6);
+    border-right: 1px solid hsl(var(--border) / 0.4);
+}
+
+.dark .glass-sidebar {
+    background-color: hsl(var(--background) / 0.4);
+    border-right: 1px solid hsl(var(--border) / 0.2);
+}
+
+.glass-badge {
+    -webkit-backdrop-filter: blur(12px) saturate(1.5);
+    backdrop-filter: blur(12px) saturate(1.5);
+    background-color: hsl(var(--card) / 0.6);
+    border: 1px solid hsl(var(--border) / 0.3);
+}
+
+.glass-overlay {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    background-color: hsl(var(--foreground) / 0.2);
+}
+
+.dark .glass-overlay {
+    background-color: hsl(var(--background) / 0.6);
 }
 
 /* Payment method badges */
@@ -236,7 +381,7 @@
 .recharts-text {
     font-family: 'IBM Plex Sans', sans-serif;
     font-size: 12px;
-    fill: #5C5C5C;
+    fill: hsl(var(--muted-foreground));
 }
 
 /* Responsive utilities */

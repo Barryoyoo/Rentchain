@@ -208,107 +208,117 @@ const Dashboard = () => {
           </>
         ) : (
           <>
-            <Card className="card-hover" data-testid="stat-properties">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-text-secondary">Total Properties</p>
-                    <p className="text-3xl font-heading font-bold text-text-primary mt-1">
-                      {overview.total_properties || 0}
-                    </p>
-                    <p className="text-xs text-success flex items-center mt-2">
-                      <TrendUp size={14} className="mr-1" />
-                      {overview.verified_properties || 0} verified
-                    </p>
-                  </div>
-                  <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-                    <Buildings size={24} className="text-primary" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="card-hover" data-testid="stat-tenants">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-text-secondary">Total Tenants</p>
-                    <p className="text-3xl font-heading font-bold text-text-primary mt-1">
-                      {overview.total_tenants || 0}
-                    </p>
-                    <p className="text-xs text-text-secondary flex items-center mt-2">
-                      Active renters
-                    </p>
-                  </div>
-                  <div className="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center">
-                    <Users size={24} className="text-success" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="card-hover" data-testid="stat-revenue">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-text-secondary">Total Revenue</p>
-                    <p className="text-3xl font-heading font-bold text-text-primary mt-1">
-                      {formatCurrency(overview.total_revenue || 0)}
-                    </p>
-                    <p className="text-xs text-success flex items-center mt-2">
-                      <ChartLineUp size={14} className="mr-1" />
-                      {overview.total_transactions || 0} transactions
-                    </p>
-                  </div>
-                  <div className="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center">
-                    <CurrencyDollar size={24} className="text-accent" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {isAdmin && (
-              <Card className="card-hover" data-testid="stat-pending">
+            <Link to="/dashboard/properties" className="block cursor-pointer">
+              <Card className="card-hover hover:border-primary/45 transition-colors" data-testid="stat-properties">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-text-secondary">Pending Actions</p>
+                      <p className="text-sm font-medium text-text-secondary">Total Properties</p>
                       <p className="text-3xl font-heading font-bold text-text-primary mt-1">
-                        {(overview.pending_users || 0) + (overview.pending_verifications || 0)}
+                        {overview.total_properties || 0}
                       </p>
-                      <p className="text-xs text-warning flex items-center mt-2">
-                        <Clock size={14} className="mr-1" />
-                        Requires attention
+                      <p className="text-xs text-success flex items-center mt-2">
+                        <TrendUp size={14} className="mr-1" />
+                        {overview.verified_properties || 0} verified
                       </p>
                     </div>
-                    <div className="w-12 h-12 bg-warning/10 rounded-lg flex items-center justify-center">
-                      <Warning size={24} className="text-warning" />
+                    <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                      <Buildings size={24} className="text-primary" />
                     </div>
                   </div>
                 </CardContent>
               </Card>
-            )}
+            </Link>
 
-            {!isAdmin && (
-              <Card className="card-hover" data-testid="stat-verifications">
+            <Link to="/dashboard/tenants" className="block cursor-pointer">
+              <Card className="card-hover hover:border-success/45 transition-colors" data-testid="stat-tenants">
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-text-secondary">Verifications</p>
+                      <p className="text-sm font-medium text-text-secondary">Total Tenants</p>
                       <p className="text-3xl font-heading font-bold text-text-primary mt-1">
-                        {overview.verified_properties || 0}
+                        {overview.total_tenants || 0}
                       </p>
-                      <p className="text-xs text-success flex items-center mt-2">
-                        <ShieldCheck size={14} className="mr-1" />
-                        Blockchain verified
+                      <p className="text-xs text-text-secondary flex items-center mt-2">
+                        Active renters
                       </p>
                     </div>
                     <div className="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center">
-                      <ShieldCheck size={24} className="text-success" />
+                      <Users size={24} className="text-success" />
                     </div>
                   </div>
                 </CardContent>
               </Card>
+            </Link>
+
+            <Link to="/dashboard/transactions" className="block cursor-pointer">
+              <Card className="card-hover hover:border-accent/45 transition-colors" data-testid="stat-revenue">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-text-secondary">Total Revenue</p>
+                      <p className="text-3xl font-heading font-bold text-text-primary mt-1">
+                        {formatCurrency(overview.total_revenue || 0)}
+                      </p>
+                      <p className="text-xs text-success flex items-center mt-2">
+                        <ChartLineUp size={14} className="mr-1" />
+                        {overview.total_transactions || 0} transactions
+                      </p>
+                    </div>
+                    <div className="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center">
+                      <CurrencyDollar size={24} className="text-accent" />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+
+            {isAdmin && (
+              <Link to="/dashboard/verifications" className="block cursor-pointer">
+                <Card className="card-hover hover:border-warning/45 transition-colors" data-testid="stat-pending">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-text-secondary">Pending Actions</p>
+                        <p className="text-3xl font-heading font-bold text-text-primary mt-1">
+                          {(overview.pending_users || 0) + (overview.pending_verifications || 0)}
+                        </p>
+                        <p className="text-xs text-warning flex items-center mt-2">
+                          <Clock size={14} className="mr-1" />
+                          Requires attention
+                        </p>
+                      </div>
+                      <div className="w-12 h-12 bg-warning/10 rounded-lg flex items-center justify-center">
+                        <Warning size={24} className="text-warning" />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            )}
+
+            {!isAdmin && (
+              <Link to="/dashboard/verifications" className="block cursor-pointer">
+                <Card className="card-hover hover:border-success/45 transition-colors" data-testid="stat-verifications">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium text-text-secondary">Verifications</p>
+                        <p className="text-3xl font-heading font-bold text-text-primary mt-1">
+                          {overview.verified_properties || 0}
+                        </p>
+                        <p className="text-xs text-success flex items-center mt-2">
+                          <ShieldCheck size={14} className="mr-1" />
+                          Blockchain verified
+                        </p>
+                      </div>
+                      <div className="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center">
+                        <ShieldCheck size={24} className="text-success" />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
             )}
           </>
         )}

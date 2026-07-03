@@ -98,7 +98,7 @@ export const PublicFooter = () => {
           </div>
 
           {/* Newsletter */}
-          <div className="p-10 rounded-[2.5rem] bg-surface-alt border border-border/50 relative overflow-hidden group shadow-2xl shadow-primary/5">
+          <div className="p-10 rounded-[2.5rem] glass-card relative overflow-hidden group shadow-2xl shadow-primary/5">
             {/* Decorative Glow */}
             <div className="absolute -top-12 -right-12 w-32 h-32 bg-primary/10 blur-[80px] rounded-full group-hover:bg-primary/20 transition-all duration-700" />
             

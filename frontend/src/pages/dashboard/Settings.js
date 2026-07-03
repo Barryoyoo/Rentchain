@@ -362,7 +362,7 @@ const Settings = () => {
         <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle className="flex items-center gap-2"><QrCode size={20} /> Authentication Shield</DialogTitle></DialogHeader>
           <div className="space-y-4">
-            {twoFADialog.qrCode && <div className="flex justify-center p-4 bg-white rounded-lg"><img src={twoFADialog.qrCode} alt="QR" className="w-48 h-48" /></div>}
+            {twoFADialog.qrCode && <div className="flex justify-center p-4 bg-white rounded-lg border border-border"><img src={twoFADialog.qrCode} alt="QR" className="w-48 h-48" /></div>}
             <div className="p-3 bg-surface-alt rounded-lg font-mono text-center">{twoFADialog.secret}</div>
             <div className="flex justify-center"><InputOTP maxLength={6} value={otpCode} onChange={setOtpCode}><InputOTPGroup><InputOTPSlot index={0} /><InputOTPSlot index={1} /><InputOTPSlot index={2} /><InputOTPSlot index={3} /><InputOTPSlot index={4} /><InputOTPSlot index={5} /></InputOTPGroup></InputOTP></div>
           </div>

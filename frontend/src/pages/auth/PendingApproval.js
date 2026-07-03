@@ -25,7 +25,7 @@ const PendingApproval = () => {
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
-      <div className="max-w-md w-full bg-surface-alt rounded-2xl shadow-xl overflow-hidden border border-border">
+      <div className="max-w-md w-full glass-card rounded-2xl shadow-xl overflow-hidden">
         {/* Header */}
         <div className="bg-primary/5 p-8 text-center border-b border-border relative overflow-hidden">
           <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4 relative z-10">
@@ -46,7 +46,7 @@ const PendingApproval = () => {
             your account has been successfully created and is currently under review by our administration team.
           </p>
 
-          <div className="bg-background rounded-lg p-4 border border-border flex items-start gap-4">
+          <div className="glass-panel rounded-lg p-4 flex items-start gap-4">
             <ShieldCheck size={24} className="text-primary mt-1 shrink-0" />
             <div>
               <h3 className="font-medium text-text-primary text-sm mb-1">Why is this required?</h3>

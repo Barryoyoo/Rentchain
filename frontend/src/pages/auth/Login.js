@@ -73,7 +73,7 @@ const Login = () => {
           <ThemeToggle />
         </div>
 
-        <Card className="w-full max-w-md relative z-10 bg-card/90 backdrop-blur-sm shadow-xl border-0">
+        <Card className="w-full max-w-md relative z-10 glass-card shadow-xl border-0">
           <CardHeader className="text-center">
             <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
               <ShieldCheck size={32} className="text-primary" weight="duotone" />
@@ -148,7 +148,7 @@ const Login = () => {
         <ThemeToggle />
       </div>
 
-      <Card className="w-full max-w-md relative z-10 bg-card/90 backdrop-blur-sm shadow-xl border-0">
+      <Card className="w-full max-w-md relative z-10 glass-card shadow-xl border-0">
         <CardHeader className="text-center">
           <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
             <Buildings size={32} className="text-primary" weight="duotone" />

@@ -102,7 +102,7 @@ const Register = () => {
         <ThemeToggle />
       </div>
 
-      <Card className="w-full max-w-lg relative z-10 bg-card/90 backdrop-blur-sm shadow-xl border-0 overflow-y-auto max-h-[90vh]">
+      <Card className="w-full max-w-lg relative z-10 glass-card shadow-xl border-0 overflow-y-auto max-h-[90vh]">
         <CardHeader className="text-center">
           <div className="mx-auto w-16 h-16 bg-surface-alt rounded-full flex items-center justify-center mb-4 border border-border">
             <Buildings size={32} className="text-primary" weight="duotone" />

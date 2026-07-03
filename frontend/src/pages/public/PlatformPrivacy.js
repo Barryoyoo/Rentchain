@@ -10,7 +10,7 @@ const Section = ({ title, children }) => (
   </div>
 );
 
-const PrivacyPolicy = () => {
+const PlatformPrivacy = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -18,7 +18,7 @@ const PrivacyPolicy = () => {
   return (
     <div className="min-h-screen bg-background font-sans">
       {/* Simple Nav */}
-      <nav className="sticky top-0 z-50 bg-background/90 backdrop-blur-md border-b border-border px-4 py-4 flex items-center gap-4">
+      <nav className="sticky top-0 z-50 glass-header px-4 py-4 flex items-center gap-4">
         <Link to="/" className="flex items-center gap-2 text-text-secondary hover:text-primary transition-colors text-sm font-bold">
           <ArrowLeft size={18} />
           Back to Home
@@ -135,7 +135,7 @@ const PrivacyPolicy = () => {
 
         <Section title="11. Contact Us">
           <p>For any privacy-related questions, concerns, or requests, please contact:</p>
-          <div className="bg-surface border border-border rounded-2xl p-6 mt-4 space-y-2">
+          <div className="glass-panel rounded-2xl p-6 mt-4 space-y-2">
             <p><strong>RentChain Kenya — Data Privacy Team</strong></p>
             <p>📧 <a href="mailto:barrackoyoo0@gmail.com" className="text-primary hover:underline">barrackoyoo0@gmail.com</a></p>
             <p>📞 +254 791 087 502</p>
@@ -149,4 +149,4 @@ const PrivacyPolicy = () => {
   );
 };
 
-export default PrivacyPolicy;
+export default PlatformPrivacy;

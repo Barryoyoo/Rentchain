@@ -191,12 +191,12 @@ const Analytics = () => {
                       <stop offset="95%" stopColor="#1C3F35" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E4DF" />
-                  <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#5C5C5C' }} />
-                  <YAxis tick={{ fontSize: 12, fill: '#5C5C5C' }} tickFormatter={(v) => `${v / 1000}K`} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="month" tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }} />
+                  <YAxis tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => `${v / 1000}K`} />
                   <Tooltip
                     formatter={(value) => formatCurrency(value)}
-                    contentStyle={{ backgroundColor: '#fff', border: '1px solid #E5E4DF', borderRadius: '8px' }}
+                    contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', color: 'hsl(var(--card-foreground))' }}
                   />
                   <Area
                     type="monotone"
@@ -318,12 +318,12 @@ const Analytics = () => {
                 <p className="text-sm font-medium text-text-primary mb-4">Price Trend (6 months)</p>
                 <ResponsiveContainer width="100%" height={200}>
                   <LineChart data={propertyAnalytics.price_trend || []}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E5E4DF" />
-                    <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#5C5C5C' }} />
-                    <YAxis tick={{ fontSize: 12, fill: '#5C5C5C' }} tickFormatter={(v) => `${v / 1000}K`} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                    <XAxis dataKey="month" tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }} />
+                    <YAxis tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }} tickFormatter={(v) => `${v / 1000}K`} />
                     <Tooltip
                       formatter={(value) => formatCurrency(value)}
-                      contentStyle={{ backgroundColor: '#fff', border: '1px solid #E5E4DF', borderRadius: '8px' }}
+                      contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', color: 'hsl(var(--card-foreground))' }}
                     />
                     <Line
                       type="monotone"

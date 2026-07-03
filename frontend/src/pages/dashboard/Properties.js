@@ -100,8 +100,8 @@ const Properties = () => {
   };
 
   const filteredProperties = properties.filter(prop =>
-    prop.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    prop.location.toLowerCase().includes(searchTerm.toLowerCase())
+    prop.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    prop.location?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const getVerificationBadge = (status) => {

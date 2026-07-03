@@ -17,7 +17,7 @@ export const PropertyCard = ({ property }) => {
     : null;
 
   return (
-    <Card className="group overflow-hidden border-border bg-card hover:shadow-xl transition-all duration-500 rounded-2xl flex flex-col h-full">
+    <Card className="group overflow-hidden hover:shadow-xl transition-all duration-500 rounded-2xl flex flex-col h-full">
       <div className="relative h-64 overflow-hidden shrink-0">
         {property.images && property.images.length > 0 ? (
           <img 
@@ -31,17 +31,17 @@ export const PropertyCard = ({ property }) => {
           </div>
         )}
         <div className="absolute top-4 left-4 flex flex-col gap-2">
-          <span className="bg-surface-alt/90 text-primary border border-primary/30 px-3 py-1 rounded-full text-[10px] font-black tracking-widest backdrop-blur-sm self-start">
+          <span className="glass-badge text-primary border border-primary/30 px-3 py-1 rounded-full text-[10px] font-black tracking-widest self-start">
             {property.property_type.replace('_', ' ').toUpperCase()}
           </span>
           {property.listing_type === 'sale' && (
-            <span className="bg-amber-500/90 text-white px-3 py-1 rounded-full text-[10px] font-black tracking-widest backdrop-blur-sm self-start">
+            <span className="glass-badge bg-amber-500/90 text-white px-3 py-1 rounded-full text-[10px] font-black tracking-widest self-start">
               FOR SALE
             </span>
           )}
         </div>
         <div className="absolute bottom-4 right-4">
-          <span className="bg-card/90 text-primary px-3 py-1 rounded-lg text-lg font-bold shadow-lg backdrop-blur-sm flex flex-col items-end">
+          <span className="glass-badge text-primary px-3 py-1 rounded-lg text-lg font-bold shadow-lg flex flex-col items-end">
              <span className="text-[10px] uppercase font-black tracking-tighter opacity-70">
                {hasVaryingPrices ? 'Starting From' : (property.listing_type === 'sale' ? 'Sale Price' : 'Monthly Rent')}
              </span>

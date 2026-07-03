@@ -29,7 +29,13 @@ import {
   MagnifyingGlass,
   Scroll,
   DeviceMobile,
-  FilePdf
+  FilePdf,
+  Envelope,
+  Phone,
+  Star,
+  Eye,
+  PencilSimple,
+  Trash
 } from '@phosphor-icons/react';
 import { generateReceiptPDF } from '../../utils/receiptGenerator';
 import { toast } from 'sonner';
@@ -97,7 +103,7 @@ const Tenants = () => {
   const handleDownloadStatement = (tenant) => {
     generateReceiptPDF({
       type: 'BILLING STATEMENT',
-      receiptNumber: `STMT-${tenant.tenant_id.slice(-6)}`,
+      receiptNumber: `STMT-${(tenant.tenant_id || '').slice(-6)}`,
       date: new Date().toLocaleDateString(),
       billedTo: tenant.name,
       billedBy: tenant.agency_name || 'RentChain Property Management',
@@ -186,9 +192,9 @@ const Tenants = () => {
   };
 
   const filteredTenants = tenants.filter(tenant =>
-    tenant.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    tenant.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    tenant.phone_number.includes(searchTerm)
+    tenant.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    tenant.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    tenant.phone_number?.includes(searchTerm)
   );
 
   const getScoreBadge = (score) => {
@@ -676,7 +682,7 @@ const Tenants = () => {
             <div className="space-y-4">
               <div className="flex items-center gap-3 border-b border-border pb-4">
                 <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xl">
-                  {viewDialog.tenant.name.charAt(0)}
+                  {(viewDialog.tenant.name || '').charAt(0)}
                 </div>
                 <div>
                   <h3 className="font-heading font-bold text-text-primary text-lg">{viewDialog.tenant.name}</h3>

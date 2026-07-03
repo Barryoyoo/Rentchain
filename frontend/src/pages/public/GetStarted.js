@@ -79,7 +79,7 @@ export default function GetStarted() {
   if (step === 2) {
     return (
       <div className="min-h-screen flex flex-col font-sans bg-background">
-        <nav className="w-full px-6 h-20 flex items-center justify-between border-b border-border">
+        <nav className="w-full px-6 h-20 flex items-center justify-between glass-header">
           <BrandLogo />
           <ThemeToggle />
         </nav>
@@ -98,7 +98,7 @@ export default function GetStarted() {
               Your account is successfully created and has been sent to our SuperAdmin team for activation. You will receive an email confirmation once your agency portal at <strong className="text-text-primary">{subdomainPreview}.rentchain.co.ke</strong> is live.
             </p>
 
-            <div className="rounded-2xl p-6 mb-8 text-left bg-surface border border-border mt-10">
+            <div className="rounded-2xl p-6 mb-8 text-left glass-panel mt-10">
               <p className="font-bold mb-4 text-sm uppercase tracking-wider text-text-secondary">Next Steps</p>
               {[
                 { step: '01', text: 'Administrative verification of your business' },
@@ -127,7 +127,7 @@ export default function GetStarted() {
 
   return (
     <div className="min-h-screen flex flex-col font-sans bg-background">
-      <nav className="w-full px-6 h-20 flex items-center justify-between border-b border-border">
+      <nav className="w-full px-6 h-20 flex items-center justify-between glass-header">
         <BrandLogo />
         <div className="flex items-center gap-4">
           <ThemeToggle />
@@ -170,7 +170,7 @@ export default function GetStarted() {
 
         {/* Right: Registration Form */}
         <div className="flex-1 flex items-center justify-center p-6 lg:p-12 bg-surface/30">
-          <div className="w-full max-w-xl p-10 rounded-[32px] shadow-2xl bg-surface border border-border">
+          <div className="w-full max-w-xl p-10 rounded-[32px] shadow-2xl glass-card">
             <div className="mb-10 text-center">
               <h2 className="text-3xl font-heading font-black mb-2 text-text-primary">Agency Registration</h2>
               <p className="text-text-secondary">Create your administrative master account.</p>

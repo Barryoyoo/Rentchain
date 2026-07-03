@@ -17,7 +17,10 @@ import {
   DeviceMobile,
   ArrowRight,
   Info,
-  FilePdf
+  FilePdf,
+  CheckCircle,
+  XCircle,
+  CurrencyDollar
 } from '@phosphor-icons/react';
 import { generateReceiptPDF } from '../../utils/receiptGenerator';
 import { toast } from 'sonner';

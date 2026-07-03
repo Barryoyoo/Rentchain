@@ -61,7 +61,7 @@ const LandlordLanding = () => {
   return (
     <div className="min-h-screen font-sans bg-background">
       {/* Navigation */}
-      <nav className="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-md border-b border-border shadow-sm">
+      <nav className="fixed top-0 w-full z-50 glass-header shadow-sm">
         <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
           <BrandLogo companyName={company.name} logoUrl={company.branding?.logo_url} />
           <div className="flex items-center gap-6">
@@ -96,7 +96,7 @@ const LandlordLanding = () => {
             ))}
           </div>
         ) : properties.length === 0 ? (
-          <div className="text-center py-20 bg-surface border border-border rounded-3xl shadow-sm">
+          <div className="text-center py-20 glass-panel rounded-3xl shadow-sm">
             <ShieldCheck size={64} className="mx-auto text-muted-foreground opacity-20 mb-4" />
             <h3 className="text-xl font-heading font-bold text-text-primary mb-2">No Vacancies</h3>
             <p className="text-text-secondary">All properties managed by {company.name} are currently occupied.</p>

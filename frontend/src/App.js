@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ThemeProvider } from 'next-themes';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { CompanyProvider, useCompany } from './contexts/CompanyContext';
@@ -39,9 +39,10 @@ import PlatformSecurity from './pages/public/PlatformSecurity';
 import SuccessStories from './pages/public/SuccessStories';
 import HelpCenter from './pages/public/HelpCenter';
 import GetStarted from './pages/public/GetStarted';
-import PrivacyPolicy from './pages/public/PrivacyPolicy';
+import PlatformPrivacy from './pages/public/PlatformPrivacy';
 import TenantRent from './pages/dashboard/TenantRent';
 import MaintenanceRequests from './pages/dashboard/MaintenanceRequests';
+import PublicProperties from './pages/public/PublicProperties';
 
 // Dynamic Index Route based on Subdomain
 const IndexRoute = () => {
@@ -142,10 +143,15 @@ const SuperAdminRoute = ({ children }) => {
   return children;
 };
 
+import { AnimatePresence } from 'framer-motion';
+
 function AppRoutes() {
+  const location = useLocation();
+
   return (
-    <Routes>
-      {/* Public Routes */}
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        {/* Public Routes */}
       <Route
         path="/login"
         element={
@@ -185,6 +191,11 @@ function AppRoutes() {
       />
 
       <Route
+        path="/properties"
+        element={<PublicProperties />}
+      />
+
+      <Route
         path="/properties/:id"
         element={<PublicPropertyView />}
       />
@@ -206,7 +217,7 @@ function AppRoutes() {
       />
       <Route
         path="/privacy-policy"
-        element={<PrivacyPolicy />}
+        element={<PlatformPrivacy />}
       />
 
       <Route
@@ -285,7 +296,8 @@ function AppRoutes() {
 
       {/* 404 - Redirect to home */}
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+      </Routes>
+    </AnimatePresence>
   );
 }
 

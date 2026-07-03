@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 const PlatformSecurity = () => {
   return (
     <div className="min-h-screen bg-background font-sans">
-      <nav className="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-md border-b border-border shadow-sm">
+      <nav className="fixed top-0 w-full z-50 glass-header shadow-sm">
         <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
           <BrandLogo />
           <Link to="/" className="text-sm font-medium text-text-secondary hover:text-primary transition-colors">
@@ -30,7 +30,7 @@ const PlatformSecurity = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-20">
-          <div className="p-10 rounded-[40px] bg-surface-alt border border-border hover:border-primary/50 transition-all duration-500 shadow-sm group">
+          <div className="p-10 rounded-[40px] glass-panel hover:border-primary/50 transition-all duration-500 shadow-sm group">
             <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
               <Fingerprint size={32} className="text-primary" weight="duotone" />
             </div>
@@ -40,7 +40,7 @@ const PlatformSecurity = () => {
             </p>
           </div>
 
-          <div className="p-10 rounded-[40px] bg-surface-alt border border-border hover:border-success/50 transition-all duration-500 shadow-sm group">
+          <div className="p-10 rounded-[40px] glass-panel hover:border-success/50 transition-all duration-500 shadow-sm group">
             <div className="w-14 h-14 bg-success/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
               <UserFocus size={32} className="text-success" weight="duotone" />
             </div>
@@ -51,7 +51,7 @@ const PlatformSecurity = () => {
           </div>
         </div>
 
-        <div className="rounded-[48px] bg-surface-alt p-8 md:p-16 border border-border shadow-2xl relative overflow-hidden">
+        <div className="rounded-[48px] glass-card p-8 md:p-16 shadow-2xl relative overflow-hidden">
           <h2 className="text-3xl font-heading font-black mb-12 text-center text-text-primary">Operational Safeguards</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
             {[

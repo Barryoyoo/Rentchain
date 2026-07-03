@@ -1,5 +1,7 @@
-import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
+
+const formatMoney = (value) => Number(value || 0).toLocaleString('en-KE');
 
 /**
  * Generates a professional branded PDF receipt
@@ -18,13 +20,18 @@ export const generateReceiptPDF = ({
 }) => {
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
+  const totalAmount = Number(amount || 0);
+  const safeReceipt = receiptNumber || `RC-${Date.now()}`;
+  const normalizedItems = (items.length > 0 ? items : [{ description: type, amount: totalAmount }]).map((item) => ({
+    description: String(item.description || 'Item'),
+    amount: Number(item.amount || 0),
+  }));
 
   // 1. Branding Header
-  doc.setFillColor(31, 41, 55); // Dark Charcoal
+  doc.setFillColor(31, 41, 55);
   doc.rect(0, 0, pageWidth, 50, 'F');
 
-  // RentChain Logo Text
-  doc.setTextColor(34, 197, 94); // Emerald Green
+  doc.setTextColor(34, 197, 94);
   doc.setFontSize(28);
   doc.setFont('helvetica', 'bold');
   doc.text('RentChain', 15, 25);
@@ -34,21 +41,17 @@ export const generateReceiptPDF = ({
   doc.setFont('helvetica', 'normal');
   doc.text('AFRICA\'S SMART PROPERTY OS', 15, 33);
 
-  // Type & Status
   doc.setFontSize(22);
   doc.text(type, pageWidth - 15, 25, { align: 'right' });
-  
+
   doc.setFontSize(10);
-  doc.text(`STATUS: ${status.toUpperCase()}`, pageWidth - 15, 33, { align: 'right' });
+  doc.text(`STATUS: ${String(status).toUpperCase()}`, pageWidth - 15, 33, { align: 'right' });
 
   // 2. Info Grid
   doc.setTextColor(50, 50, 50);
-  
-  // Separator Line
   doc.setDrawColor(229, 231, 235);
   doc.line(15, 60, pageWidth - 15, 60);
 
-  // Bill From / Bill To Columns
   doc.setFontSize(9);
   doc.setFont('helvetica', 'bold');
   doc.text('ISSUED BY:', 15, 70);
@@ -56,10 +59,9 @@ export const generateReceiptPDF = ({
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
-  doc.text(billedBy, 15, 77);
-  doc.text(billedTo, 15, 102);
+  doc.text(String(billedBy || 'RentChain Kenya'), 15, 77);
+  doc.text(String(billedTo || 'Valued Customer'), 15, 102);
 
-  // Receipt Meta
   doc.setFontSize(9);
   doc.setFont('helvetica', 'bold');
   doc.text('RECEIPT NO:', pageWidth - 15, 70, { align: 'right' });
@@ -68,57 +70,51 @@ export const generateReceiptPDF = ({
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(11);
-  doc.text(receiptNumber, pageWidth - 15, 77, { align: 'right' });
-  doc.text(date, pageWidth - 15, 89, { align: 'right' });
-  doc.text(paymentMethod, pageWidth - 15, 101, { align: 'right' });
+  doc.text(safeReceipt, pageWidth - 15, 77, { align: 'right' });
+  doc.text(String(date || new Date().toLocaleDateString('en-KE')), pageWidth - 15, 89, { align: 'right' });
+  doc.text(String(paymentMethod || 'M-Pesa'), pageWidth - 15, 101, { align: 'right' });
 
   // 3. Items Table
-  const tableColumn = ["DESCRIPTION", "AMOUNT"];
-  const tableRows = items.map(item => [
-    item.description.toUpperCase(),
-    currency + " " + item.amount.toLocaleString()
-  ]);
-
-  doc.autoTable({
+  autoTable(doc, {
     startY: 115,
-    head: [tableColumn],
-    body: tableRows,
+    head: [['DESCRIPTION', 'AMOUNT']],
+    body: normalizedItems.map((item) => [
+      item.description.toUpperCase(),
+      `${currency} ${formatMoney(item.amount)}`,
+    ]),
     theme: 'grid',
     headStyles: { fillColor: [31, 41, 55], textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center' },
     bodyStyles: { textColor: [50, 50, 50] },
     columnStyles: {
-      1: { halign: 'right', fontStyle: 'bold' }
+      1: { halign: 'right', fontStyle: 'bold' },
     },
-    styles: { fontSize: 10, cellPadding: 5 }
+    styles: { fontSize: 10, cellPadding: 5 },
   });
 
   // 4. Summary & Stamp
-  const finalY = doc.lastAutoTable.finalY + 15;
-  
-  // Total Box
+  const finalY = (doc.lastAutoTable?.finalY || 180) + 15;
+
   doc.setFillColor(243, 244, 246);
   doc.rect(pageWidth - 85, finalY - 5, 70, 20, 'F');
   doc.setTextColor(31, 41, 55);
   doc.setFontSize(14);
   doc.setFont('helvetica', 'bold');
-  doc.text(`TOTAL: ${currency} ${amount.toLocaleString()}`, pageWidth - 15, finalY + 8, { align: 'right' });
+  doc.text(`TOTAL: ${currency} ${formatMoney(totalAmount)}`, pageWidth - 15, finalY + 8, { align: 'right' });
 
-  // Digital Security Stamp
   if (status === 'PAID') {
     doc.setDrawColor(34, 197, 94);
     doc.setLineWidth(1.5);
     doc.circle(40, finalY + 15, 18, 'S');
-    
+
     doc.setTextColor(34, 197, 94);
     doc.setFontSize(10);
     doc.text('OFFICIALLY', 40, finalY + 12, { align: 'center' });
     doc.setFontSize(14);
     doc.setFont('helvetica', 'bold');
     doc.text('VERIFIED', 40, finalY + 18, { align: 'center' });
-    
-    // QR Mockup
+
     doc.setFillColor(31, 41, 55);
-    doc.rect(pageWidth - 45, finalY + 30, 30, 30);
+    doc.rect(pageWidth - 45, finalY + 30, 30, 30, 'F');
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(6);
     doc.text('SCAN TO VERIFY', pageWidth - 30, finalY + 58, { align: 'center' });
@@ -131,10 +127,7 @@ export const generateReceiptPDF = ({
   doc.text('Important: This is an electronically generated document. No physical signature is required.', 15, 275);
   doc.text('Payments are final and subject to RentChain terms and conditions.', 15, 280);
   doc.setFont('helvetica', 'normal');
-  doc.text(`Generated on ${new Date().toISOString()} | Ref: ${receiptNumber}`, 15, 285);
+  doc.text(`Generated on ${new Date().toISOString()} | Ref: ${safeReceipt}`, 15, 285);
 
-  // Watermark
-  doc.setTextColor(230, 230, 230);
-  doc.setFontSize(60);
-  doc.save(`${receiptNumber}_Receipt.pdf`);
+  doc.save(`${safeReceipt}_Receipt.pdf`);
 };

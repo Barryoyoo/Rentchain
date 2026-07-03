@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Moon, Sun, Monitor } from '@phosphor-icons/react';
+import { Moon, Sun } from '@phosphor-icons/react';
 import { useTheme } from 'next-themes';
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
   // Avoid hydration mismatch
@@ -13,38 +13,32 @@ export function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <div className="flex items-center gap-1.5 bg-secondary/30 p-1 rounded-full border border-border w-[112px] h-8"></div>
+      <div className="w-8 h-8 rounded-full glass-panel opacity-50"></div>
     );
   }
 
-  const themes = [
-    { id: 'light', icon: Sun, label: 'Light' },
-    { id: 'dark', icon: Moon, label: 'Dark' },
-    { id: 'system', icon: Monitor, label: 'System' }
-  ];
+  const currentTheme = theme === 'system' ? resolvedTheme : theme;
+  const isDark = currentTheme === 'dark';
+
+  const toggleTheme = () => {
+    setTheme(isDark ? 'light' : 'dark');
+  };
 
   return (
-    <div className="flex items-center gap-1.5 bg-secondary/30 p-1 rounded-full border border-border backdrop-blur-sm transition-all duration-300">
-      {themes.map(({ id, icon: Icon, label }) => {
-        const isActive = theme === id;
-        return (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setTheme(id)}
-            className={`
-              relative flex items-center justify-center w-7 h-7 rounded-full transition-all duration-200
-              ${isActive 
-                ? 'bg-white dark:bg-primary text-primary dark:text-white shadow-sm ring-1 ring-black/5 dark:ring-white/10 z-10' 
-                : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground active:opacity-70'
-              }
-            `}
-            title={`${label} Mode`}
-          >
-            <Icon size={14} weight={isActive ? "fill" : "regular"} />
-          </button>
-        );
-      })}
-    </div>
+    <button
+      type="button"
+      onClick={toggleTheme}
+      className="relative flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300 glass-panel hover:bg-secondary/80 text-foreground active:scale-95 shadow-sm border border-border/40"
+      title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+    >
+      <div className="transition-transform duration-300 hover:rotate-12">
+        {isDark ? (
+          <Sun size={16} className="text-amber-400 fill-amber-400" weight="fill" />
+        ) : (
+          <Moon size={16} className="text-indigo-600 dark:text-indigo-400" weight="fill" />
+        )}
+      </div>
+    </button>
   );
 }
+

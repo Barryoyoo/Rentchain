@@ -28,7 +28,7 @@ const SuccessStories = () => {
 
   return (
     <div className="min-h-screen bg-background font-sans">
-      <nav className="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-md border-b border-border shadow-sm">
+      <nav className="fixed top-0 w-full z-50 glass-header shadow-sm">
         <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
           <BrandLogo />
         </div>
@@ -47,7 +47,7 @@ const SuccessStories = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 mb-32">
             {stories.map((story, i) => (
-              <div key={i} className="relative p-10 rounded-[32px] bg-surface border border-border group hover:border-primary/50 transition-all duration-500 shadow-sm hover:shadow-xl">
+              <div key={i} className="relative p-10 rounded-[32px] glass-panel group hover:border-primary/50 transition-all duration-500 shadow-sm hover:shadow-xl">
                 <Quotes size={64} weight="fill" className="absolute top-6 right-6 text-primary opacity-5 group-hover:opacity-10 transition-opacity" />
                 <div className="flex items-center gap-4 mb-8">
                   <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center text-white font-black text-xl">

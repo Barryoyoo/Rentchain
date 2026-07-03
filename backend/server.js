@@ -13,6 +13,11 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const cron = require('node-cron');
+const https = require('https');
+const http = require('http');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
+const csurf = require('csurf');
 const { generateReceiptBuffer } = require('./pdfService');
 const africastalking = require('africastalking');
 const generateSecret = () => {
@@ -69,6 +74,17 @@ const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || 'support@rentchain.co.ke';
 const SUPPORT_PHONE = process.env.SUPPORT_PHONE || '+254 700 000 000';
 
+app.use(helmet());
+
+// Rate limiting - 100 requests per 15 minutes per IP
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+app.use(limiter);
+
 app.use(cors({
   origin: function (origin, callback) {
     // Allow any origin for development testing
@@ -78,6 +94,15 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'x-subdomain']
 }));
+
+// CSRF protection for state‑changing routes
+app.use(csurf({ cookie: true }));
+
+// Middleware to expose CSRF token to clients (if needed)
+app.use((req, res, next) => {
+  res.cookie('XSRF-TOKEN', req.csrfToken());
+  next();
+});
 
 // MongoDB connection
 const mongoUrl = process.env.MONGO_URL || 'mongodb://127.0.0.1:27017';
@@ -237,9 +262,9 @@ const requireRole = (allowedRoles) => async (req, res, next) => {
 
 const logAudit = async (userId, userEmail, action, resourceType, resourceId = null, details = {}, ipAddress = null) => {
   let companyId = null;
-  if(db && userId) {
-    const user = await db.collection('users').findOne({user_id: userId});
-    if(user) companyId = user.company_id;
+  if (db && userId) {
+    const user = await db.collection('users').findOne({ user_id: userId });
+    if (user) companyId = user.company_id;
   }
   await db.collection('audit_logs').insertOne({
     log_id: `log_${generateUUID()}`,
@@ -347,7 +372,7 @@ apiRouter.post('/auth/register-landlord', async (req, res) => {
 
     const accessToken = createAccessToken(userId, normalizedEmail, 'admin');
     res.cookie('access_token', accessToken, { httpOnly: true, secure: false, sameSite: 'lax', maxAge: 86400000, path: '/' });
-    
+
     res.json({ user_id: userId, email: normalizedEmail, name, role: 'admin', status: 'pending', company_id: companyId });
   } catch (error) {
     res.status(500).json({ detail: error.message });
@@ -358,7 +383,7 @@ apiRouter.post('/auth/register-landlord', async (req, res) => {
 apiRouter.post('/public/subscribe', async (req, res) => {
   const { email } = req.body;
   console.log(`[SUBSCRIBE_ATTEMPT] Email: ${email}, Subdomain: ${req.headers['x-subdomain']}`);
-  
+
   if (!email) return res.status(400).json({ detail: 'Email is required' });
 
   try {
@@ -372,7 +397,7 @@ apiRouter.post('/public/subscribe', async (req, res) => {
       { $set: { subscribed_at: new Date(), status: 'active', agency_context: req.headers['x-subdomain'] || null } },
       { upsert: true }
     );
-    
+
     console.log(`[SUBSCRIBE_SUCCESS] ${email} - Result: ${JSON.stringify(result)}`);
     res.json({ message: 'Successfully subscribed to the Hub!' });
   } catch (err) {
@@ -384,6 +409,7 @@ apiRouter.post('/public/subscribe', async (req, res) => {
 // Health Check
 apiRouter.get('/health', (req, res) => {
   console.log('HEALTH CHECK PINGED - VERIFICATION CODE 456!');
+  console.log('Health response:', { status: 'healthy', timestamp: new Date().toISOString() });
   res.json({ status: 'healthy', timestamp: new Date().toISOString() });
 });
 
@@ -421,6 +447,19 @@ apiRouter.get('/public/test-sms', async (req, res) => {
     });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// FIX (Fix 8): POST test-sms moved here from inside startServer() where it was registered
+// after app.use('/api', apiRouter) and thus was bypassing the router entirely.
+apiRouter.post('/public/test-sms', async (req, res) => {
+  const { phone, message } = req.body;
+  console.log(`[SMS_TEST] To: ${phone}`);
+  try {
+    await sendSMS(phone, message || 'RentChain Test SMS');
+    res.json({ message: 'SMS logic executed. Check server console for AT response.' });
+  } catch (err) {
+    res.status(500).json({ detail: err.message });
   }
 });
 
@@ -530,8 +569,9 @@ apiRouter.post('/auth/register', async (req, res) => {
       await db.collection('tenant_accounts').insertOne(tenantAccount);
 
       // Update tenant record status and link user
+      // FIX: Consistently use toString() for room_number to avoid type mismatch
       await db.collection('tenants').updateOne(
-        { property_id, room_number: room_number.toString() },
+        { property_id, room_number: { $regex: new RegExp(`^${room_number.toString()}$`, 'i') } },
         { $set: { user_id: userId, email: normalizedEmail, status: 'active' } }
       );
 
@@ -554,70 +594,15 @@ apiRouter.post('/auth/register', async (req, res) => {
   } catch (error) { res.status(500).json({ detail: error.message }); }
 });
 
-apiRouter.post('/auth/register-landlord', async (req, res) => {
-  try {
-    const { email, password, name, phone_number, company_name, subdomain } = req.body;
-    if (!subdomain || !company_name) return res.status(400).json({ detail: 'Subdomain and Company Name are required' });
-
-    const normalizedEmail = email.toLowerCase();
-    const normalizedSubdomain = subdomain.toLowerCase().trim().replace(/[^a-z0-9-]/g, '');
-
-    if (await db.collection('users').findOne({ email: normalizedEmail })) {
-      return res.status(400).json({ detail: 'Email already registered' });
-    }
-    if (await db.collection('companies').findOne({ subdomain: normalizedSubdomain })) {
-      return res.status(400).json({ detail: 'Subdomain already taken' });
-    }
-
-    const companyId = generateUUID('comp');
-    const userId = generateUUID('user');
-    const userDoc = {
-      user_id: userId,
-      company_id: companyId,
-      email: normalizedEmail,
-      password_hash: await hashPassword(password),
-      name,
-      phone_number: phone_number || null,
-      role: 'admin',
-      status: 'active',
-      has_2fa: false,
-      totp_secret: null,
-      created_at: new Date(),
-      updated_at: new Date()
-    };
-    await db.collection('users').insertOne(userDoc);
-
-    const companyDoc = {
-      company_id: companyId,
-      owner_id: userId,
-      subdomain: normalizedSubdomain,
-      name: company_name,
-      status: 'pending', // Requires superadmin approval
-      setup_fee_paid: false,
-      branding: {
-        primary_color: '#0056b3',
-        secondary_color: '#f8f9fa',
-        logo_url: null
-      },
-      mpesa_credentials: null,
-      created_at: new Date(),
-      updated_at: new Date()
-    };
-    await db.collection('companies').insertOne(companyDoc);
-
-    const accessToken = createAccessToken(userId, normalizedEmail, userDoc.role);
-    const refreshToken = createRefreshToken(userId);
-
-    res.cookie('access_token', accessToken, { httpOnly: true, secure: false, sameSite: 'lax', maxAge: 86400000, path: '/' });
-    res.cookie('refresh_token', refreshToken, { httpOnly: true, secure: false, sameSite: 'lax', maxAge: 604800000, path: '/' });
-
-    res.json({ user_id: userId, email: normalizedEmail, name, role: userDoc.role, status: userDoc.status, company: companyDoc });
-  } catch (error) { res.status(500).json({ detail: error.message }); }
-});
+// Note: Duplicate /auth/register-landlord handler removed (was identical route with different logic,
+// and dangerously set user status to 'active' bypassing the pending approval flow).
 
 apiRouter.post('/auth/login', async (req, res) => {
   try {
-    const { email, password, agency_name } = req.body;
+    const { email, password, agency_name } = req.body || {};
+    if (!email || !password) {
+      return res.status(400).json({ detail: 'Email and password are required' });
+    }
     const normalizedEmail = email.toLowerCase();
     const identifier = `${req.ip}:${normalizedEmail}`;
 
@@ -730,7 +715,7 @@ apiRouter.post('/auth/forgot-password', async (req, res) => {
     const resetToken = crypto.randomBytes(32).toString('hex');
     const tokenExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 mins
     await db.collection('users').updateOne({ _id: user._id }, { $set: { reset_token: resetToken, reset_token_expires: tokenExpires } });
-    
+
     // Determine link
     const company = await db.collection('companies').findOne({ company_id: user.company_id });
     const subdomain = company?.subdomain || 'www';
@@ -742,7 +727,7 @@ apiRouter.post('/auth/forgot-password', async (req, res) => {
     }
     const protocol = req.protocol === 'https' || req.secure || req.hostname !== 'localhost' ? 'https' : 'http';
     const resetUrl = `${protocol}://${host}/reset-password?token=${resetToken}`;
-    
+
     await sendEmail({
       to: user.email,
       subject: 'Password Reset Request - RentChain',
@@ -769,9 +754,9 @@ apiRouter.post('/auth/reset-password', async (req, res) => {
     if (!token || !newPassword) return res.status(400).json({ detail: 'Token and new password exactly required' });
     const user = await db.collection('users').findOne({ reset_token: token, reset_token_expires: { $gt: new Date() } });
     if (!user) return res.status(400).json({ detail: 'Invalid or expired reset token' });
-    
+
     const newHash = await hashPassword(newPassword);
-    await db.collection('users').updateOne({ _id: user._id }, { 
+    await db.collection('users').updateOne({ _id: user._id }, {
       $set: { password_hash: newHash, updated_at: new Date() },
       $unset: { reset_token: "", reset_token_expires: "" }
     });
@@ -782,13 +767,16 @@ apiRouter.post('/auth/reset-password', async (req, res) => {
 
 apiRouter.get('/auth/me', authenticate, (req, res) => res.json(req.user));
 
-apiRouter.post('/auth/refresh', (req, res) => {
+apiRouter.post('/auth/refresh', async (req, res) => {
   const rt = req.cookies.refresh_token;
   if (!rt) return res.status(401).json({ detail: 'Missing refresh token' });
   try {
     const payload = jwt.verify(rt, JWT_SECRET);
     if (payload.type !== 'refresh') throw new Error('Invalid type');
-    res.cookie('access_token', createAccessToken(payload.sub, '', ''), { httpOnly: true, secure: false, sameSite: 'lax', maxAge: 86400000, path: '/' });
+    // FIX: Look up the user to get their current email and role rather than using empty strings
+    const user = await db.collection('users').findOne({ user_id: payload.sub }, { projection: { email: 1, role: 1 } });
+    if (!user) return res.status(401).json({ detail: 'User not found' });
+    res.cookie('access_token', createAccessToken(payload.sub, user.email, user.role), { httpOnly: true, secure: false, sameSite: 'lax', maxAge: 86400000, path: '/' });
     res.json({ message: 'Token refreshed' });
   } catch (err) { res.status(401).json({ detail: 'Invalid refresh token' }); }
 });
@@ -932,44 +920,109 @@ apiRouter.post('/properties', requireRole(['agent', 'admin']), async (req, res) 
     size_sqft: room.size_sqft ? parseFloat(room.size_sqft) : null
   })) : [];
 
+  const isSuperAdmin = req.user.role === 'superadmin';
+
   const propertyId = generateUUID('prop');
+  const propertyToken = uuidv4();
   const propertyDoc = {
     ...req.body,
     property_id: propertyId,
+    token: propertyToken,
     company_id: req.user.company_id, // Multi-tenant link
     owner_id: req.user.user_id,
     owner_name: req.user.name,
     rooms,
     status: (rooms.length > 0 && rooms.every(r => r.status === 'occupied')) ? 'occupied' : 'available',
-    verification_status: 'unverified',
+    // Superadmin-created properties are auto-verified, no approval needed
+    verification_status: isSuperAdmin ? 'verified' : 'unverified',
     created_at: new Date(),
     updated_at: new Date()
   };
   await db.collection('properties').insertOne(propertyDoc);
 
-  // Auto-queue for verification if it's a new deed
-  const v = {
-    verification_id: generateUUID('ver'),
-    property_id: propertyDoc.property_id,
-    title_deed_number: propertyDoc.title_deed_number,
-    verification_status: 'pending',
-    created_at: new Date()
-  };
-  await db.collection('verifications').insertOne(v);
+  // Only queue for verification if NOT superadmin
+  if (!isSuperAdmin) {
+    const v = {
+      verification_id: generateUUID('ver'),
+      property_id: propertyDoc.property_id,
+      title_deed_number: propertyDoc.title_deed_number,
+      verification_status: 'pending',
+      created_at: new Date()
+    };
+    await db.collection('verifications').insertOne(v);
+  }
 
   await logAudit(req.user.user_id, req.user.email, 'create_property', 'property', propertyDoc.property_id);
+
+  // ── Send email notification to newsletter subscribers ──────────────────
+  try {
+    const subscribers = await db.collection('newsletter_subscribers').find({ status: 'active' }).toArray();
+    if (subscribers.length > 0) {
+      const propertyLink = `${FRONTEND_URL}/properties/${propertyDoc.token}`;
+      const imageHtml = Array.isArray(propertyDoc.images) && propertyDoc.images.length > 0
+        ? `<img src="${propertyDoc.images[0]}" alt="${propertyDoc.title}" style="width:100%;max-width:560px;border-radius:8px;margin-bottom:16px;" />`
+        : '';
+      const priceDisplay = propertyDoc.price
+        ? `KSh ${Number(propertyDoc.price).toLocaleString()}/mo`
+        : (propertyDoc.rooms && propertyDoc.rooms.length > 0 ? `From KSh ${Math.min(...propertyDoc.rooms.map(r => r.price || 0)).toLocaleString()}/mo` : 'Contact for price');
+      const emailHtml = `
+        <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #f9fafb; padding: 0; border-radius: 12px; overflow: hidden; border: 1px solid #e5e7eb;">
+          <div style="background: linear-gradient(135deg, #1a5c4a, #2d8c6e); padding: 32px 24px; text-align: center;">
+            <h1 style="color: #fff; margin: 0; font-size: 24px; letter-spacing: -0.5px;">RentChain Kenya</h1>
+            <p style="color: rgba(255,255,255,0.8); margin: 8px 0 0; font-size: 14px;">New Property Alert 🏡</p>
+          </div>
+          <div style="padding: 32px 24px;">
+            ${imageHtml}
+            <h2 style="color: #111827; font-size: 22px; margin: 0 0 8px;">${propertyDoc.title || 'New Property Listed'}</h2>
+            <p style="color: #6b7280; font-size: 14px; margin: 0 0 16px;">📍 ${propertyDoc.location || 'Kenya'}</p>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
+              <span style="background: #d1fae5; color: #065f46; padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 600;">${priceDisplay}</span>
+              <span style="background: #e0f2fe; color: #0369a1; padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; text-transform: capitalize;">${propertyDoc.property_type || 'Property'}</span>
+              ${propertyDoc.rooms && propertyDoc.rooms.length > 0 ? `<span style="background: #fef3c7; color: #92400e; padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 600;">${propertyDoc.rooms.length} unit${propertyDoc.rooms.length > 1 ? 's' : ''} available</span>` : ''}
+            </div>
+            ${propertyDoc.description ? `<p style="color: #374151; font-size: 14px; line-height: 1.7; margin-bottom: 24px;">${propertyDoc.description.slice(0, 250)}${propertyDoc.description.length > 250 ? '…' : ''}</p>` : ''}
+            <div style="text-align: center; margin: 24px 0;">
+              <a href="${propertyLink}" style="display: inline-block; background: linear-gradient(135deg, #1a5c4a, #2d8c6e); color: #fff; padding: 14px 32px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 15px; letter-spacing: 0.3px;">View Property Details →</a>
+            </div>
+            <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0;" />
+            <p style="color: #9ca3af; font-size: 12px; text-align: center; margin: 0;">
+              You're receiving this because you subscribed to RentChain property alerts.<br/>
+              © ${new Date().getFullYear()} RentChain Kenya. All rights reserved.
+            </p>
+          </div>
+        </div>
+      `;
+      // Send to all subscribers (batch, non-blocking)
+      for (const sub of subscribers) {
+        sendEmail({
+          to: sub.email,
+          subject: `🏡 New Property Listed: ${propertyDoc.title || 'Check it out!'} – RentChain Kenya`,
+          html: emailHtml,
+          text: `New property listed on RentChain: ${propertyDoc.title} at ${propertyDoc.location}. View it here: ${propertyLink}`
+        }).catch(e => console.error(`[NEW_LISTING_EMAIL] Failed for ${sub.email}:`, e.message));
+      }
+      console.log(`[NEW_LISTING_EMAIL] Dispatched to ${subscribers.length} subscriber(s).`);
+    }
+  } catch (emailErr) {
+    console.error('[NEW_LISTING_EMAIL_ERROR]', emailErr.message);
+  }
+
   const { _id, ...ret } = propertyDoc; res.json(ret);
 });
 
+
 apiRouter.get('/properties', authenticate, async (req, res) => {
   const query = {};
-  
+
   if (req.user.role === 'superadmin') {
     // Global access for platform master
   } else {
     query.company_id = req.user.company_id;
     if (req.user.role === 'agent') {
       query.owner_id = req.user.user_id;
+    } else if (req.user.role === 'tenant') {
+      const tenant = await getTenantForUser(req.user);
+      query.property_id = tenant ? tenant.property_id : 'none';
     }
   }
 
@@ -1011,14 +1064,20 @@ apiRouter.get('/properties', authenticate, async (req, res) => {
   res.json(props);
 });
 
-apiRouter.get('/properties/:id', authenticate, async (req, res) => {
-  const query = { property_id: req.params.id };
+apiRouter.get('/properties/:token', authenticate, async (req, res) => {
+  const query = { token: req.params.token };
   if (req.user.role !== 'superadmin') {
     query.company_id = req.user.company_id;
   }
   const p = await db.collection('properties').findOne(query, { projection: { _id: 0 } });
   if (!p) return res.status(404).json({ detail: 'Not found' });
   if (req.user.role === 'agent' && p.owner_id !== req.user.user_id) return res.status(403).json({ detail: 'Unauthorized' });
+  if (req.user.role === 'tenant') {
+    const tenant = await getTenantForUser(req.user);
+    if (!tenant || tenant.property_id !== p.property_id) {
+      return res.status(403).json({ detail: 'Unauthorized' });
+    }
+  }
   const owner = await db.collection('users').findOne({ user_id: p.owner_id });
   p.owner_name = owner?.name || 'Unknown';
   res.json(p);
@@ -1087,40 +1146,165 @@ apiRouter.get('/public/properties', async (req, res) => {
   }
 });
 
-apiRouter.get('/public/properties/:id', async (req, res) => {
+
+
+
+// ── Public Inquiry / Viewing Booking ─────────────────────────────────────
+// POST /api/public/inquiries  (no auth required)
+apiRouter.post('/public/inquiries', async (req, res) => {
   try {
-    const propertyId = req.params.id.trim();
-    console.log(`[Public Listing] Fetching property: ${propertyId}`);
+    const { property_id, name, email, phone, message, preferred_date, inquiry_type, room_number } = req.body;
 
-    const p = await db.collection('properties').findOne({ property_id: propertyId }, { projection: { _id: 0, title_deed_number: 0 } });
-
-    if (!p) {
-      console.warn(`[Public Listing] Property not found: ${propertyId}`);
-      return res.status(404).json({ detail: 'Property not found' });
+    if (!property_id || !name || !email) {
+      return res.status(400).json({ detail: 'Property ID, name and email are required' });
     }
 
-    // Enrich rooms with registration status
-    const registeredAccounts = await db.collection('tenant_accounts').find({ property_id: propertyId }).toArray();
-    if (p.rooms) {
-      p.rooms = p.rooms.map(room => ({
-        ...room,
-        is_registered: registeredAccounts.some(acc =>
-          acc.unit_number.toLowerCase() === room.room_number.toLowerCase()
-        )
-      }));
+    // Load property to get agent details
+    const property = await db.collection('properties').findOne({ property_id }, { projection: { _id: 0, title_deed_number: 0 } });
+    if (!property) return res.status(404).json({ detail: 'Property not found' });
+
+    const agent = property.owner_id
+      ? await db.collection('users').findOne({ user_id: property.owner_id }, { projection: { name: 1, email: 1, phone_number: 1 } })
+      : null;
+
+    const inquiryId = generateUUID('inq');
+    const inquiryDoc = {
+      inquiry_id: inquiryId,
+      property_id,
+      property_title: property.title,
+      property_location: property.location,
+      name,
+      email,
+      phone: phone || null,
+      message: message || null,
+      preferred_date: preferred_date || null,
+      room_number: room_number || null,
+      inquiry_type: inquiry_type || 'general', // 'general' | 'viewing' | 'application'
+      status: 'new',
+      agent_id: property.owner_id || null,
+      company_id: property.company_id || null,
+      created_at: new Date()
+    };
+
+    await db.collection('inquiries').insertOne(inquiryDoc);
+
+    // ── Email the agent ───────────────────────────────────────────────────
+    if (agent?.email) {
+      const typeLabel = inquiry_type === 'viewing' ? '🗓️ Viewing Request' : inquiry_type === 'application' ? '📋 Rental Application' : '💬 General Inquiry';
+      const agentEmailHtml = `
+        <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;background:#f9fafb;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
+          <div style="background:linear-gradient(135deg,#1a5c4a,#2d8c6e);padding:28px 24px;text-align:center;">
+            <h1 style="color:#fff;margin:0;font-size:20px;letter-spacing:-0.5px;">RentChain Kenya</h1>
+            <p style="color:rgba(255,255,255,0.8);margin:6px 0 0;font-size:13px;">${typeLabel} – New Lead</p>
+          </div>
+          <div style="padding:28px 24px;">
+            <h2 style="margin:0 0 4px;color:#111827;font-size:18px;">${property.title}</h2>
+            <p style="margin:0 0 20px;color:#6b7280;font-size:13px;">📍 ${property.location}</p>
+
+            <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
+              <tr><td style="padding:10px 0;border-bottom:1px solid #f3f4f6;color:#6b7280;font-size:13px;width:130px;">Name</td><td style="padding:10px 0;border-bottom:1px solid #f3f4f6;font-weight:700;color:#111827;font-size:13px;">${name}</td></tr>
+              <tr><td style="padding:10px 0;border-bottom:1px solid #f3f4f6;color:#6b7280;font-size:13px;">Email</td><td style="padding:10px 0;border-bottom:1px solid #f3f4f6;font-size:13px;"><a href="mailto:${email}" style="color:#1a5c4a;">${email}</a></td></tr>
+              ${phone ? `<tr><td style="padding:10px 0;border-bottom:1px solid #f3f4f6;color:#6b7280;font-size:13px;">Phone</td><td style="padding:10px 0;border-bottom:1px solid #f3f4f6;font-weight:700;color:#111827;font-size:13px;">${phone}</td></tr>` : ''}
+              ${room_number ? `<tr><td style="padding:10px 0;border-bottom:1px solid #f3f4f6;color:#6b7280;font-size:13px;">Unit</td><td style="padding:10px 0;border-bottom:1px solid #f3f4f6;font-weight:700;color:#111827;font-size:13px;">${room_number}</td></tr>` : ''}
+              ${preferred_date ? `<tr><td style="padding:10px 0;border-bottom:1px solid #f3f4f6;color:#6b7280;font-size:13px;">Preferred Date</td><td style="padding:10px 0;border-bottom:1px solid #f3f4f6;font-weight:700;color:#111827;font-size:13px;">${new Date(preferred_date).toDateString()}</td></tr>` : ''}
+            </table>
+
+            ${message ? `<div style="background:#f3f4f6;border-radius:8px;padding:14px 16px;margin-bottom:20px;"><p style="margin:0;color:#374151;font-size:13px;line-height:1.7;">"${message}"</p></div>` : ''}
+
+            <div style="text-align:center;margin:24px 0;">
+              <a href="mailto:${email}?subject=Re: Your inquiry about ${encodeURIComponent(property.title)}" style="display:inline-block;background:linear-gradient(135deg,#1a5c4a,#2d8c6e);color:#fff;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px;">Reply to ${name} →</a>
+            </div>
+            <hr style="border:none;border-top:1px solid #e5e7eb;margin:20px 0;"/>
+            <p style="color:#9ca3af;font-size:11px;text-align:center;margin:0;">© ${new Date().getFullYear()} RentChain Kenya – New inquiry received on your listing.</p>
+          </div>
+        </div>
+      `;
+      sendEmail({
+        to: agent.email,
+        subject: `${typeLabel}: ${property.title} – from ${name}`,
+        html: agentEmailHtml,
+        text: `New ${inquiry_type || 'inquiry'} from ${name} (${email}) about ${property.title} at ${property.location}. Message: ${message || 'None'}`
+      }).catch(e => console.error('[INQUIRY_EMAIL] Failed:', e.message));
     }
 
-    res.json(p);
+    // ── Confirmation email to visitor ────────────────────────────────────
+    const confirmHtml = `
+      <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;background:#f9fafb;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
+        <div style="background:linear-gradient(135deg,#1a5c4a,#2d8c6e);padding:28px 24px;text-align:center;">
+          <h1 style="color:#fff;margin:0;font-size:20px;">RentChain Kenya</h1>
+          <p style="color:rgba(255,255,255,0.8);margin:6px 0 0;font-size:13px;">We received your inquiry ✓</p>
+        </div>
+        <div style="padding:28px 24px;">
+          <h2 style="margin:0 0 6px;color:#111827;">Hi ${name},</h2>
+          <p style="color:#374151;font-size:14px;line-height:1.7;">Thank you for your interest in <strong>${property.title}</strong> located at <strong>${property.location}</strong>. The property agent has been notified and will get back to you shortly.</p>
+          <div style="background:#f3f4f6;border-radius:8px;padding:14px 16px;margin:20px 0;">
+            <p style="margin:0;color:#6b7280;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px;">Your Reference</p>
+            <p style="margin:4px 0 0;color:#111827;font-weight:700;font-size:14px;">${inquiryId}</p>
+          </div>
+          <p style="color:#6b7280;font-size:13px;">If you have any urgent questions, you can reach our support at <a href="mailto:${process.env.SUPPORT_EMAIL}" style="color:#1a5c4a;">${process.env.SUPPORT_EMAIL || 'support@rentchain.co.ke'}</a>.</p>
+          <hr style="border:none;border-top:1px solid #e5e7eb;margin:20px 0;"/>
+          <p style="color:#9ca3af;font-size:11px;text-align:center;margin:0;">© ${new Date().getFullYear()} RentChain Kenya</p>
+        </div>
+      </div>
+    `;
+    sendEmail({
+      to: email,
+      subject: `Inquiry Received: ${property.title} – RentChain Kenya`,
+      html: confirmHtml,
+      text: `Hi ${name}, your inquiry about ${property.title} has been received. Ref: ${inquiryId}`
+    }).catch(e => console.error('[INQUIRY_CONFIRM_EMAIL] Failed:', e.message));
+
+    res.json({ message: 'Inquiry submitted successfully', inquiry_id: inquiryId });
   } catch (err) {
-    console.error(`[Public Listing] Error fetching ${req.params.id}:`, err);
+    console.error('[INQUIRY_ERROR]', err);
     res.status(500).json({ detail: err.message });
   }
 });
 
+// GET /api/inquiries  (agents/admins see their property inquiries)
+apiRouter.get('/inquiries', authenticate, async (req, res) => {
+  try {
+    const query = {};
+    if (req.user.role === 'superadmin') {
+      // sees all
+    } else if (req.user.role === 'admin') {
+      query.company_id = req.user.company_id;
+    } else if (req.user.role === 'agent') {
+      query.agent_id = req.user.user_id;
+    } else {
+      return res.status(403).json({ detail: 'Unauthorized' });
+    }
+    const inquiries = await db.collection('inquiries').find(query, { projection: { _id: 0 } }).sort({ created_at: -1 }).toArray();
+    res.json(inquiries);
+  } catch (err) {
+    res.status(500).json({ detail: err.message });
+  }
+});
+
+// PUT /api/inquiries/:id/status  (mark inquiry as responded/closed)
+apiRouter.put('/inquiries/:id/status', authenticate, async (req, res) => {
+  try {
+    const { status } = req.body; // 'new' | 'responded' | 'closed'
+    await db.collection('inquiries').updateOne(
+      { inquiry_id: req.params.id },
+      { $set: { status, updated_at: new Date() } }
+    );
+    res.json({ message: 'Inquiry status updated' });
+  } catch (err) {
+    res.status(500).json({ detail: err.message });
+  }
+});
+
+
+
 apiRouter.put('/properties/:id', requireRole(['agent', 'admin']), async (req, res) => {
-  const p = await db.collection('properties').findOne({ property_id: req.params.id });
+  const query = { property_id: req.params.id };
+  if (req.user.role !== 'superadmin') {
+    query.company_id = req.user.company_id;
+  }
+  const p = await db.collection('properties').findOne(query);
   if (!p) return res.status(404).json({ detail: 'Not found' });
-  if (p.owner_id !== req.user.user_id && req.user.role !== 'admin') return res.status(403).json({ detail: 'Unauthorized' });
+  if (req.user.role === 'agent' && p.owner_id !== req.user.user_id) return res.status(403).json({ detail: 'Unauthorized' });
 
   const updateData = { ...req.body, updated_at: new Date() };
 
@@ -1157,9 +1341,13 @@ apiRouter.put('/properties/:id', requireRole(['agent', 'admin']), async (req, re
 });
 
 apiRouter.delete('/properties/:id', requireRole(['agent', 'admin']), async (req, res) => {
-  const p = await db.collection('properties').findOne({ property_id: req.params.id });
+  const query = { property_id: req.params.id };
+  if (req.user.role !== 'superadmin') {
+    query.company_id = req.user.company_id;
+  }
+  const p = await db.collection('properties').findOne(query);
   if (!p) return res.status(404).json({ detail: 'Not found' });
-  if (p.owner_id !== req.user.user_id && req.user.role !== 'admin') return res.status(403).json({ detail: 'Unauthorized' });
+  if (req.user.role === 'agent' && p.owner_id !== req.user.user_id) return res.status(403).json({ detail: 'Unauthorized' });
 
   for (const coll of ['tenants', 'transactions', 'verifications', 'analytics', 'communities']) {
     await db.collection(coll).deleteMany({ property_id: req.params.id });
@@ -1170,8 +1358,14 @@ apiRouter.delete('/properties/:id', requireRole(['agent', 'admin']), async (req,
 
 // Verifications
 apiRouter.post('/verifications', requireRole(['agent', 'admin']), async (req, res) => {
-  const p = await db.collection('properties').findOne({ property_id: req.body.property_id });
+  const propQuery = { property_id: req.body.property_id };
+  if (req.user.role !== 'superadmin') {
+    propQuery.company_id = req.user.company_id;
+  }
+  const p = await db.collection('properties').findOne(propQuery);
   if (!p) return res.status(404).json({ detail: 'Not found' });
+  if (req.user.role === 'agent' && p.owner_id !== req.user.user_id) return res.status(403).json({ detail: 'Unauthorized' });
+
   if (await db.collection('verifications').findOne({ property_id: p.property_id })) return res.status(400).json({ detail: 'Already requested' });
 
   const v = {
@@ -1188,9 +1382,14 @@ apiRouter.post('/verifications', requireRole(['agent', 'admin']), async (req, re
 
 apiRouter.get('/verifications', requireRole(['agent', 'admin']), async (req, res) => {
   const query = (req.query.status && req.query.status !== 'all') ? { verification_status: req.query.status } : {};
-  if (req.user.role === 'agent') {
-    const agentPropIds = await getAgentPropertyIds(req);
-    query.property_id = { $in: agentPropIds };
+  if (req.user.role !== 'superadmin') {
+    const propQuery = { company_id: req.user.company_id };
+    if (req.user.role === 'agent') {
+      propQuery.owner_id = req.user.user_id;
+    }
+    const props = await db.collection('properties').find(propQuery).toArray();
+    const propIds = props.map(p => p.property_id);
+    query.property_id = { $in: propIds };
   }
   res.json(await db.collection('verifications').find(query, { projection: { _id: 0 } }).toArray());
 });
@@ -1198,6 +1397,11 @@ apiRouter.get('/verifications', requireRole(['agent', 'admin']), async (req, res
 apiRouter.put('/verifications/:id/approve', requireRole(['admin']), async (req, res) => {
   const v = await db.collection('verifications').findOne({ verification_id: req.params.id });
   if (!v) return res.status(404).json({ detail: 'Not found' });
+  if (req.user.role !== 'superadmin') {
+    const p = await db.collection('properties').findOne({ property_id: v.property_id, company_id: req.user.company_id });
+    if (!p) return res.status(403).json({ detail: 'Unauthorized' });
+  }
+
   const hash = generateBlockchainHash();
   await db.collection('verifications').updateOne({ verification_id: req.params.id }, { $set: { verification_status: 'verified', blockchain_hash: hash, verified_by: req.user.user_id, verified_at: new Date() } });
   await db.collection('properties').updateOne({ property_id: v.property_id }, { $set: { verification_status: 'verified', updated_at: new Date() } });
@@ -1207,6 +1411,11 @@ apiRouter.put('/verifications/:id/approve', requireRole(['admin']), async (req, 
 apiRouter.put('/verifications/:id/reject', requireRole(['admin']), async (req, res) => {
   const v = await db.collection('verifications').findOne({ verification_id: req.params.id });
   if (!v) return res.status(404).json({ detail: 'Not found' });
+  if (req.user.role !== 'superadmin') {
+    const p = await db.collection('properties').findOne({ property_id: v.property_id, company_id: req.user.company_id });
+    if (!p) return res.status(403).json({ detail: 'Unauthorized' });
+  }
+
   await db.collection('verifications').updateOne({ verification_id: req.params.id }, { $set: { verification_status: 'rejected', verified_by: req.user.user_id, verified_at: new Date() } });
   await db.collection('properties').updateOne({ property_id: v.property_id }, { $set: { verification_status: 'rejected', updated_at: new Date() } });
   res.json({ message: 'Rejected' });
@@ -1223,8 +1432,13 @@ apiRouter.post('/upload', requireRole(['agent', 'admin']), upload.single('file')
 
 // Tenants
 apiRouter.post('/tenants', requireRole(['agent', 'admin']), async (req, res) => {
-  const property = await db.collection('properties').findOne({ property_id: req.body.property_id });
+  const propQuery = { property_id: req.body.property_id };
+  if (req.user.role !== 'superadmin') {
+    propQuery.company_id = req.user.company_id;
+  }
+  const property = await db.collection('properties').findOne(propQuery);
   if (!property) return res.status(404).json({ detail: 'Property not found' });
+  if (req.user.role === 'agent' && property.owner_id !== req.user.user_id) return res.status(403).json({ detail: 'Unauthorized' });
 
   const roomNum = req.body.room_number?.toString(); // Ensure string comparison
   if (!roomNum) return res.status(400).json({ detail: 'Room number is required' });
@@ -1271,7 +1485,7 @@ apiRouter.post('/tenants', requireRole(['agent', 'admin']), async (req, res) => 
 
 apiRouter.get('/tenants', requireRole(['agent', 'admin']), async (req, res) => {
   const query = {};
-  
+
   if (req.user.role === 'superadmin') {
     // Global access
   } else {
@@ -1314,30 +1528,61 @@ apiRouter.get('/tenants/:id', requireRole(['agent', 'admin']), async (req, res) 
   }
   const t = await db.collection('tenants').findOne(query, { projection: { _id: 0 } });
   if (!t) return res.status(404).json({ detail: 'Not found' });
+  if (req.user.role === 'agent') {
+    const agentPropIds = await getAgentPropertyIds(req) || [];
+    if (!agentPropIds.includes(t.property_id)) {
+      return res.status(403).json({ detail: 'Unauthorized' });
+    }
+  }
   const p = await db.collection('properties').findOne({ property_id: t.property_id, company_id: t.company_id });
   t.property_title = p?.title || 'Unknown';
   res.json(t);
 });
 
 apiRouter.put('/tenants/:id', requireRole(['agent', 'admin']), async (req, res) => {
-  await db.collection('tenants').updateOne({ tenant_id: req.params.id }, { $set: req.body });
+  const query = { tenant_id: req.params.id };
+  if (req.user.role !== 'superadmin') {
+    query.company_id = req.user.company_id;
+  }
+  const t = await db.collection('tenants').findOne(query);
+  if (!t) return res.status(404).json({ detail: 'Not found' });
+  if (req.user.role === 'agent') {
+    const agentPropIds = await getAgentPropertyIds(req) || [];
+    if (!agentPropIds.includes(t.property_id)) {
+      return res.status(403).json({ detail: 'Unauthorized' });
+    }
+  }
+  const updateData = { ...req.body };
+  delete updateData.tenant_id;
+  delete updateData.company_id;
+  delete updateData.property_id;
+  await db.collection('tenants').updateOne({ tenant_id: req.params.id }, { $set: updateData });
   res.json({ message: 'Updated' });
 });
 
 apiRouter.delete('/tenants/:id', requireRole(['agent', 'admin']), async (req, res) => {
-  const t = await db.collection('tenants').findOne({ tenant_id: req.params.id });
-  if (t) {
-    if (t.room_number) {
-      await db.collection('properties').updateOne(
-        { property_id: t.property_id, "rooms.room_number": t.room_number },
-        { $set: { "rooms.$.status": 'vacant', "rooms.$.tenant_id": null, updated_at: new Date() } }
-      );
+  const query = { tenant_id: req.params.id };
+  if (req.user.role !== 'superadmin') {
+    query.company_id = req.user.company_id;
+  }
+  const t = await db.collection('tenants').findOne(query);
+  if (!t) return res.status(404).json({ detail: 'Not found' });
+  if (req.user.role === 'agent') {
+    const agentPropIds = await getAgentPropertyIds(req) || [];
+    if (!agentPropIds.includes(t.property_id)) {
+      return res.status(403).json({ detail: 'Unauthorized' });
     }
+  }
+  if (t.room_number) {
+    await db.collection('properties').updateOne(
+      { property_id: t.property_id, "rooms.room_number": t.room_number },
+      { $set: { "rooms.$.status": 'vacant', "rooms.$.tenant_id": null, updated_at: new Date() } }
+    );
   }
   await db.collection('tenants').deleteOne({ tenant_id: req.params.id });
 
   // Synchronize property-level status
-  if (t) await updatePropertyStatus(t.property_id);
+  await updatePropertyStatus(t.property_id);
 
   res.json({ message: 'Deleted' });
 });
@@ -1345,9 +1590,21 @@ apiRouter.delete('/tenants/:id', requireRole(['agent', 'admin']), async (req, re
 // Transactions
 apiRouter.post('/transactions', requireRole(['agent', 'admin']), async (req, res) => {
   const { property_id, tenant_id, amount, payment_method, transaction_type, breakdown } = req.body;
-  const p = await db.collection('properties').findOne({ property_id });
-  const t = await db.collection('tenants').findOne({ tenant_id });
-  if (!p || !t) return res.status(404).json({ detail: 'Not found' });
+
+  const propQuery = { property_id };
+  if (req.user.role !== 'superadmin') {
+    propQuery.company_id = req.user.company_id;
+  }
+  const p = await db.collection('properties').findOne(propQuery);
+  if (!p) return res.status(404).json({ detail: 'Property not found' });
+  if (req.user.role === 'agent' && p.owner_id !== req.user.user_id) return res.status(403).json({ detail: 'Unauthorized' });
+
+  const tenantQuery = { tenant_id, property_id };
+  if (req.user.role !== 'superadmin') {
+    tenantQuery.company_id = req.user.company_id;
+  }
+  const t = await db.collection('tenants').findOne(tenantQuery);
+  if (!t) return res.status(404).json({ detail: 'Tenant not found' });
 
   const txn = {
     transaction_id: generateUUID('txn'),
@@ -1406,7 +1663,7 @@ apiRouter.post('/transactions', requireRole(['agent', 'admin']), async (req, res
 
 apiRouter.get('/transactions', requireRole(['agent', 'admin']), async (req, res) => {
   const query = {};
-  
+
   if (req.user.role === 'superadmin') {
     // Global access
   } else {
@@ -1433,8 +1690,18 @@ apiRouter.get('/transactions', requireRole(['agent', 'admin']), async (req, res)
 
 apiRouter.put('/transactions/:id/verify', requireRole(['agent', 'admin']), async (req, res) => {
   try {
-    const txn = await db.collection('transactions').findOne({ transaction_id: req.params.id });
+    const query = { transaction_id: req.params.id };
+    if (req.user.role !== 'superadmin') {
+      query.company_id = req.user.company_id;
+    }
+    const txn = await db.collection('transactions').findOne(query);
     if (!txn) return res.status(404).json({ detail: 'Transaction not found' });
+    if (req.user.role === 'agent') {
+      const agentPropIds = await getAgentPropertyIds(req) || [];
+      if (!agentPropIds.includes(txn.property_id)) {
+        return res.status(403).json({ detail: 'Unauthorized' });
+      }
+    }
 
     await db.collection('transactions').updateOne(
       { transaction_id: req.params.id },
@@ -1606,7 +1873,8 @@ apiRouter.get('/analytics/dashboard', authenticate, async (req, res) => {
 
 // --- SUPERADMIN MANAGEMENT ---
 apiRouter.get('/superadmin/companies', requireRole(['superadmin']), async (req, res) => {
-  const companies = await db.collection('companies').find({}).toArray();
+  // FIX: exclude _id from response for consistent API output
+  const companies = await db.collection('companies').find({}, { projection: { _id: 0 } }).toArray();
   for (const c of companies) {
     c.property_count = await db.collection('properties').countDocuments({ company_id: c.company_id });
     c.tenant_count = await db.collection('tenants').countDocuments({ company_id: c.company_id });
@@ -1618,7 +1886,7 @@ apiRouter.put('/superadmin/companies/:id/status', requireRole(['superadmin']), a
   const { status } = req.body;
   if (!['active', 'pending', 'frozen', 'deleted'].includes(status)) return res.status(400).json({ detail: 'Invalid status' });
   await db.collection('companies').updateOne({ company_id: req.params.id }, { $set: { status, updated_at: new Date() } });
-  
+
   // If activating a company, also activate its primary admin users
   if (status === 'active') {
     await db.collection('users').updateMany(
@@ -1626,7 +1894,7 @@ apiRouter.put('/superadmin/companies/:id/status', requireRole(['superadmin']), a
       { $set: { status: 'active', updated_at: new Date() } }
     );
   }
-  
+
   res.json({ message: `Company ${status}` });
 });
 
@@ -1655,7 +1923,7 @@ apiRouter.post('/superadmin/billing/:id/invoice', requireRole(['superadmin']), a
   if (company.owner_id) {
     owner = await db.collection('users').findOne({ user_id: company.owner_id });
   }
-  
+
   // Fallback: If no owner_id, find the first active admin for this company
   if (!owner) {
     owner = await db.collection('users').findOne({ company_id: company.company_id, role: 'admin', status: 'active' });
@@ -1671,13 +1939,13 @@ apiRouter.post('/superadmin/billing/:id/invoice', requireRole(['superadmin']), a
   const pdfBuffer = await generateReceiptBuffer({
     type: 'PLATFORM SERVICE RECEIPT',
     receiptNumber: receiptNo,
-    date: new Date().toLocaleDateString(),
+    date: new Date().toLocaleDateString('en-KE'),
     billedTo: company.name,
     amount: due,
     items: [
-      { description: 'Monthly Platform Subscription', amount: due },
-      { description: 'Properties Managed', amount: propCount }
-    ]
+      { description: `Platform Subscription (${propCount} properties @ KES 2,000)`, amount: due },
+      { description: 'Properties Managed', amount: propCount, format: 'text' },
+    ],
   });
 
   await sendEmail({
@@ -1715,14 +1983,26 @@ apiRouter.post('/superadmin/billing/:id/invoice', requireRole(['superadmin']), a
 apiRouter.put('/superadmin/billing/:id/approve-setup', requireRole(['superadmin']), async (req, res) => {
   const company = await db.collection('companies').findOne({ company_id: req.params.id });
   if (!company) return res.status(404).json({ detail: 'Agency not found' });
-  
+
   await db.collection('companies').updateOne({ company_id: req.params.id }, { $set: { setup_fee_paid: true, updated_at: new Date() } });
   res.json({ message: 'Agency setup fee marked as Paid' });
 });
 
 apiRouter.get('/analytics/properties/:id', authenticate, async (req, res) => {
-  const p = await db.collection('properties').findOne({ property_id: req.params.id });
+  const query = { property_id: req.params.id };
+  if (req.user.role !== 'superadmin') {
+    query.company_id = req.user.company_id;
+  }
+  const p = await db.collection('properties').findOne(query);
   if (!p) return res.status(404).json({ detail: 'Not found' });
+  if (req.user.role === 'agent' && p.owner_id !== req.user.user_id) return res.status(403).json({ detail: 'Unauthorized' });
+  if (req.user.role === 'tenant') {
+    const tenant = await getTenantForUser(req.user);
+    if (!tenant || tenant.property_id !== p.property_id) {
+      return res.status(403).json({ detail: 'Unauthorized' });
+    }
+  }
+
   const txns = await db.collection('transactions').find({ property_id: req.params.id, status: 'completed' }).toArray();
   const rev = txns.reduce((s, t) => s + t.amount, 0);
   const yield_ = p.price > 0 ? (rev / p.price) * 100 : 0;
@@ -1755,6 +2035,7 @@ apiRouter.post('/transactions/me', authenticate, async (req, res) => {
 
     const txn = {
       transaction_id: generateUUID('txn'),
+      company_id: tenant.company_id, // FIX: include company_id for multi-tenant filtering
       property_id: tenant.property_id,
       tenant_id: tenant.tenant_id,
       amount: parseFloat(amount),
@@ -1791,11 +2072,26 @@ apiRouter.post('/transactions/me', authenticate, async (req, res) => {
 
 apiRouter.post('/tenants/:id/send-bill', requireRole(['agent', 'admin']), async (req, res) => {
   try {
-    const tenant = await db.collection('tenants').findOne({ tenant_id: req.params.id });
+    const query = { tenant_id: req.params.id };
+    if (req.user.role !== 'superadmin') {
+      query.company_id = req.user.company_id;
+    }
+    const tenant = await db.collection('tenants').findOne(query);
     if (!tenant) return res.status(404).json({ detail: 'Tenant not found' });
 
-    const property = await db.collection('properties').findOne({ property_id: tenant.property_id });
+    const propQuery = { property_id: tenant.property_id };
+    if (req.user.role !== 'superadmin') {
+      propQuery.company_id = req.user.company_id;
+    }
+    const property = await db.collection('properties').findOne(propQuery);
     if (!property) return res.status(404).json({ detail: 'Property not found' });
+
+    if (req.user.role === 'agent') {
+      const agentPropIds = await getAgentPropertyIds(req) || [];
+      if (!agentPropIds.includes(tenant.property_id)) {
+        return res.status(403).json({ detail: 'Unauthorized' });
+      }
+    }
 
     const phone = tenant.phone_number || tenant.phone;
     if (!phone) return res.status(400).json({ detail: 'Tenant has no phone number on record' });
@@ -1827,6 +2123,16 @@ apiRouter.get('/notifications', authenticate, async (req, res) => {
 
 apiRouter.put('/notifications/:id/read', authenticate, async (req, res) => {
   try {
+    const acc = await db.collection('tenant_accounts').findOne({ user_id: req.user.user_id });
+    const userIds = [req.user.user_id];
+    const tenantIds = acc ? [acc.tenant_id] : [];
+
+    const notif = await db.collection('notifications').findOne({ notification_id: req.params.id });
+    if (!notif) return res.status(404).json({ detail: 'Notification not found' });
+
+    const isOwned = (notif.user_id && userIds.includes(notif.user_id)) || (notif.tenant_id && tenantIds.includes(notif.tenant_id));
+    if (!isOwned) return res.status(403).json({ detail: 'Unauthorized' });
+
     await db.collection('notifications').updateOne({ notification_id: req.params.id }, { $set: { status: 'read' } });
     res.json({ message: 'Marked as read' });
   } catch (err) { res.status(500).json({ detail: err.message }); }
@@ -2029,34 +2335,97 @@ apiRouter.get('/maintenance/me', authenticate, async (req, res) => {
 apiRouter.get('/maintenance', requireRole(['agent', 'admin']), async (req, res) => {
   try {
     let query = {};
-    if (req.user.role === 'agent') {
-      const agentPropIds = await getAgentPropertyIds(req);
-      query.property_id = { $in: agentPropIds };
+    if (req.user.role !== 'superadmin') {
+      query.company_id = req.user.company_id;
+      if (req.user.role === 'agent') {
+        const agentPropIds = await getAgentPropertyIds(req);
+        query.property_id = { $in: agentPropIds };
+      }
     }
     const requests = await db.collection('maintenance_requests').find(query).sort({ created_at: -1 }).toArray();
     res.json(requests);
   } catch (err) { res.status(500).json({ detail: err.message }); }
 });
 
+apiRouter.post('/maintenance', authenticate, async (req, res) => {
+  try {
+    const tenant = await getTenantForUser(req.user);
+    if (!tenant) return res.status(404).json({ detail: 'Tenant record not found' });
+
+    const { title, description, priority } = req.body;
+    if (!title || !description) {
+      return res.status(400).json({ detail: 'Title and description are required' });
+    }
+
+    const m = {
+      request_id: `mnt_${generateUUID()}`,
+      tenant_id: tenant.tenant_id,
+      property_id: tenant.property_id,
+      company_id: tenant.company_id, // Multi-tenant link
+      title,
+      description,
+      priority: priority || 'medium',
+      status: 'open',
+      created_at: new Date()
+    };
+
+    await db.collection('maintenance_requests').insertOne(m);
+    res.json(m);
+  } catch (err) { res.status(500).json({ detail: err.message }); }
+});
+
 // Communities
 apiRouter.post('/communities', requireRole(['agent', 'admin']), async (req, res) => {
+  const propQuery = { property_id: req.body.property_id };
+  if (req.user.role !== 'superadmin') {
+    propQuery.company_id = req.user.company_id;
+  }
+  const p = await db.collection('properties').findOne(propQuery);
+  if (!p) return res.status(404).json({ detail: 'Property not found' });
+  if (req.user.role === 'agent' && p.owner_id !== req.user.user_id) return res.status(403).json({ detail: 'Unauthorized' });
+
   if (await db.collection('communities').findOne({ property_id: req.body.property_id })) return res.status(400).json({ detail: 'Exists' });
-  const c = { community_id: generateUUID('com'), ...req.body, maintenance_requests: [], created_at: new Date() };
+
+  const c = {
+    community_id: generateUUID('com'),
+    property_id: req.body.property_id,
+    name: req.body.name,
+    company_id: req.user.company_id, // Multi-tenant link
+    maintenance_requests: [],
+    created_at: new Date()
+  };
   await db.collection('communities').insertOne(c);
   const { _id, ...ret } = c; res.json(ret);
 });
 
 apiRouter.get('/communities', requireRole(['agent', 'admin']), async (req, res) => {
   const query = {};
-  if (req.user.role === 'agent') {
-    const agentPropIds = await getAgentPropertyIds(req);
-    query.property_id = { $in: agentPropIds };
+  if (req.user.role !== 'superadmin') {
+    query.company_id = req.user.company_id;
+    if (req.user.role === 'agent') {
+      const agentPropIds = await getAgentPropertyIds(req);
+      query.property_id = { $in: agentPropIds };
+    }
   }
   res.json(await db.collection('communities').find(query, { projection: { _id: 0 } }).toArray());
 });
 
 apiRouter.post('/communities/:id/maintenance', requireRole(['agent', 'admin']), async (req, res) => {
-  const m = { request_id: `mnt_${generateUUID()}`, ...req.query, priority: req.query.priority || 'medium', status: 'open', created_by: req.user.user_id, created_at: new Date().toISOString() };
+  const query = { community_id: req.params.id };
+  if (req.user.role !== 'superadmin') {
+    query.company_id = req.user.company_id;
+  }
+  const community = await db.collection('communities').findOne(query);
+  if (!community) return res.status(404).json({ detail: 'Community not found' });
+  if (req.user.role === 'agent') {
+    const agentPropIds = await getAgentPropertyIds(req) || [];
+    if (!agentPropIds.includes(community.property_id)) {
+      return res.status(403).json({ detail: 'Unauthorized' });
+    }
+  }
+
+  // FIX: read maintenance data from req.body (POST body), not req.query (URL params)
+  const m = { request_id: `mnt_${generateUUID()}`, ...req.body, priority: req.body.priority || 'medium', status: 'open', created_by: req.user.user_id, created_at: new Date().toISOString() };
   await db.collection('communities').updateOne({ community_id: req.params.id }, { $push: { maintenance_requests: m } });
   res.json(m);
 });
@@ -2116,10 +2485,10 @@ apiRouter.get('/settings/agency', requireRole(['admin', 'superadmin']), async (r
   try {
     const companyId = req.user.role === 'superadmin' ? req.query.company_id : req.user.company_id;
     if (!companyId) return res.status(400).json({ detail: 'Company ID required' });
-    
+
     const company = await db.collection('companies').findOne({ company_id: companyId }, { projection: { _id: 0 } });
     if (!company) return res.status(404).json({ detail: 'Agency configuration not found' });
-    
+
     res.json(company);
   } catch (err) { res.status(500).json({ detail: err.message }); }
 });
@@ -2135,7 +2504,7 @@ apiRouter.put('/settings/agency', requireRole(['admin', 'superadmin']), async (r
 
     await db.collection('companies').updateOne({ company_id: companyId }, { $set: updateData });
     await logAudit(req.user.user_id, req.user.email, 'update_agency_settings', 'company', companyId);
-    
+
     res.json({ message: 'Agency settings updated successfully' });
   } catch (err) { res.status(500).json({ detail: err.message }); }
 });
@@ -2207,23 +2576,13 @@ async function startServer() {
     db = client.db(dbName);
     console.log('Connected to MongoDB');
 
-    // SMS Test Route (Internal helper for presentation)
-    app.post('/api/public/test-sms', async (req, res) => {
-      const { phone, message } = req.body;
-      console.log(`[SMS_TEST] To: ${phone}`);
-      try {
-        await sendSMS(phone, message || 'RentChain Test SMS');
-        res.json({ message: 'SMS logic executed. Check server console for AT response.' });
-      } catch (err) {
-        res.status(500).json({ detail: err.message });
-      }
-    });
 
     // Indexes
     await db.collection('users').createIndex({ email: 1 }, { unique: true });
     await db.collection('users').createIndex({ user_id: 1 }, { unique: true });
     await db.collection('properties').createIndex({ property_id: 1 }, { unique: true });
-    await db.collection('properties').createIndex({ title_deed_number: 1 }, { unique: true });
+    // FIX: sparse: true prevents unique constraint from blocking properties with no title deed (null values)
+    await db.collection('properties').createIndex({ title_deed_number: 1 }, { unique: true, sparse: true });
     await db.collection('tenants').createIndex({ tenant_id: 1 }, { unique: true });
     await db.collection('transactions').createIndex({ transaction_id: 1 }, { unique: true });
 
@@ -2288,7 +2647,22 @@ async function startServer() {
       }
     });
 
-    app.listen(PORT, () => console.log(`${process.env.VITE_SITE_NAME || 'RentChain'} ${process.env.VITE_SITE_LOCALE || 'Kenya'} API running on port ${PORT}`));
+    // Start HTTPS server
+    const certDir = path.join(__dirname, 'certs');
+    const httpsOptions = {
+      key: fs.readFileSync(path.join(certDir, 'key.pem')),
+      cert: fs.readFileSync(path.join(certDir, 'cert.pem'))
+    };
+    https.createServer(httpsOptions, app).listen(PORT, () => console.log(`${process.env.VITE_SITE_NAME || 'RentChain'} ${process.env.VITE_SITE_LOCALE || 'Kenya'} API running on HTTPS port ${PORT}`));
+
+    // Optional HTTP server to redirect to HTTPS
+    const HTTP_PORT = process.env.HTTP_PORT || 80;
+    http.createServer((req, res) => {
+      const host = req.headers.host.replace(/:\d+$/, `:${PORT}`);
+      res.writeHead(301, { Location: `https://${host}${req.url}` });
+      res.end();
+    }).listen(HTTP_PORT, () => console.log(`HTTP redirect server listening on port ${HTTP_PORT}`));
+
   } catch (error) {
     console.error('Failed to start server:', error);
     process.exit(1);
