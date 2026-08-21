@@ -59,7 +59,7 @@ export default function PropertyDetailScreen() {
   if (loading) {
     return (
       <View className="flex-1 bg-black items-center justify-center">
-        <ActivityIndicator size="large" color="#10b981" />
+        <ActivityIndicator size="large" color="#1E3A2F" />
       </View>
     );
   }
@@ -101,10 +101,10 @@ export default function PropertyDetailScreen() {
         <View className="flex-row justify-between items-center bg-white/5 p-4 rounded-2xl border border-white/10 mb-6">
           <View>
             <Text className="text-xs uppercase tracking-widest text-white/60 mb-1">Monthly Rent</Text>
-            <Text className="text-3xl font-bold text-[#10b981]">{formatCurrency(property.price)}</Text>
+            <Text className="text-3xl font-bold text-[#1E3A2F]">{formatCurrency(property.price)}</Text>
           </View>
-          <View className={`px-4 py-2 rounded-lg ${property.status === 'available' ? 'bg-[#10b981]/20' : 'bg-orange-500/20'}`}>
-            <Text className={`font-bold capitalize ${property.status === 'available' ? 'text-[#10b981]' : 'text-orange-500'}`}>
+          <View className={`px-4 py-2 rounded-lg ${property.status === 'available' ? 'bg-[#1E3A2F]/20' : 'bg-orange-500/20'}`}>
+            <Text className={`font-bold capitalize ${property.status === 'available' ? 'text-[#1E3A2F]' : 'text-orange-500'}`}>
               {property.status}
             </Text>
           </View>
@@ -153,9 +153,9 @@ export default function PropertyDetailScreen() {
           <View className="mb-8">
             <Text className="text-xl font-bold text-white mb-4">Analytics</Text>
             <View className="flex-row gap-4">
-              <View className="flex-1 bg-[#10b981]/10 border border-[#10b981]/20 p-4 rounded-2xl">
+              <View className="flex-1 bg-[#1E3A2F]/10 border border-[#1E3A2F]/20 p-4 rounded-2xl">
                 <Text className="text-white/60 text-xs mb-1">Rental Yield</Text>
-                <Text className="text-[#10b981] font-bold text-xl">{analytics.rental_yield}%</Text>
+                <Text className="text-[#1E3A2F] font-bold text-xl">{analytics.rental_yield}%</Text>
               </View>
               <View className="flex-1 bg-white/5 border border-white/10 p-4 rounded-2xl">
                 <Text className="text-white/60 text-xs mb-1">Demand Index</Text>
@@ -188,7 +188,7 @@ export default function PropertyDetailScreen() {
                     <Text className="text-white/60 text-xs mt-1">{t.phone_number}</Text>
                   </View>
                   <View className="items-end">
-                    <Text className="text-[#10b981] font-bold">Score: {t.screening_score}</Text>
+                    <Text className="text-[#1E3A2F] font-bold">Score: {t.screening_score}</Text>
                     <Text className="text-white/40 text-[10px] uppercase tracking-wider mt-1">Lease Active</Text>
                   </View>
                 </View>
@@ -210,8 +210,8 @@ export default function PropertyDetailScreen() {
               {transactions.slice(0, 5).map(txn => (
                 <View key={txn.transaction_id} className="bg-white/5 border border-white/10 p-4 rounded-2xl flex-row items-center justify-between">
                   <View className="flex-row items-center">
-                    <View className={`w-10 h-10 rounded-full items-center justify-center mr-3 ${txn.status === 'completed' ? 'bg-[#10b981]/20' : 'bg-orange-500/20'}`}>
-                      <Receipt size={16} color={txn.status === 'completed' ? '#10b981' : '#f97316'} />
+                    <View className={`w-10 h-10 rounded-full items-center justify-center mr-3 ${txn.status === 'completed' ? 'bg-[#1E3A2F]/20' : 'bg-orange-500/20'}`}>
+                      <Receipt size={16} color={txn.status === 'completed' ? '#1E3A2F' : '#f97316'} />
                     </View>
                     <View>
                       <Text className="text-white font-bold text-base">{formatCurrency(txn.amount)}</Text>

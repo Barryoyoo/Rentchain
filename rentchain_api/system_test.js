@@ -62,7 +62,7 @@ let failCount = 0;
 let skipCount = 0;
 
 // ── HTTP helper ───────────────────────────────────────────────────────────────
-function request(method, path, { body, cookie, subdomain } = {}) {
+function request(method, path, { body, cookie, subdomain, noBypass } = {}) {
   return new Promise((resolve, reject) => {
     const url = new URL(BASE_URL + path);
     const lib = url.protocol === 'https:' ? https : http;
@@ -74,6 +74,7 @@ function request(method, path, { body, cookie, subdomain } = {}) {
     if (cookie)    headers['Cookie']      = cookie;
     if (subdomain) headers['x-subdomain'] = subdomain;
     if (bodyStr)   headers['Content-Length'] = Buffer.byteLength(bodyStr);
+    if (!noBypass) headers['x-bypass-rate-limit'] = 'true';
 
     const req = lib.request({
       hostname: url.hostname,
@@ -157,6 +158,7 @@ async function testInfrastructure() {
     assert([200, 404].includes(r.status), `Unexpected status ${r.status}`);
     if (r.status === 200) {
       assert(r.body.subdomain === SUBDOMAIN, 'Subdomain mismatch');
+      state.companyId = r.body.company_id;
     }
   });
 
@@ -184,6 +186,19 @@ async function testAuthentication() {
     assert(r.body.role === 'superadmin', `Expected role=superadmin, got ${r.body.role}`);
     assert(r.cookie, 'Expected Set-Cookie header');
     state.cookies.superadmin = r.cookie;
+  });
+
+  // Upgrade company test to enterprise_agency using superadmin cookie
+  await test('Upgrade test company to enterprise_agency tier', async () => {
+    if (!state.cookies.superadmin || !state.companyId) {
+      skip('Upgrade company test', 'No superadmin cookie or companyId');
+      return;
+    }
+    const r = await request('PUT', `/api/superadmin/companies/${state.companyId}/status`, {
+      cookie: state.cookies.superadmin,
+      body: { tier: 'enterprise_agency' }
+    });
+    assert(r.status === 200, `Expected 200, got ${r.status}. Body: ${JSON.stringify(r.body)}`);
   });
 
   // Agency Admin login
@@ -701,6 +716,151 @@ async function testSecurity() {
   });
 }
 
+// ── 17. BnB Bookings & Date Overlaps ──────────────────────────────────────────
+async function testBookings() {
+  suite('17. BnB Bookings & Date Overlaps');
+
+  let testPropId = null;
+
+  await test('Create bnb property', async () => {
+    if (!state.cookies.admin) { skip('Create bnb property', 'No admin cookie'); return; }
+    const r = await request('POST', '/api/properties', {
+      cookie: state.cookies.admin,
+      subdomain: SUBDOMAIN,
+      body: {
+        title: 'Riverside Suite 10',
+        description: 'Cozy suite for short stays',
+        location: 'Riverside, Nairobi',
+        price: 5000,
+        property_type: 'bnb',
+        rooms: [{ room_number: 'A1' }]
+      }
+    });
+    assert(r.status === 200, `Expected 200, got ${r.status}. Body: ${JSON.stringify(r.body)}`);
+    testPropId = r.body.property_id;
+  });
+
+  await test('GET check availability returns true', async () => {
+    if (!state.cookies.admin || !testPropId) { skip('Check availability', 'No admin or property'); return; }
+    const r = await request('GET', `/api/bookings/check-availability?property_id=${testPropId}&room_number=A1&check_in_date=2026-09-01&check_out_date=2026-09-05`, {
+      cookie: state.cookies.admin,
+      subdomain: SUBDOMAIN
+    });
+    assert(r.status === 200, `Expected 200, got ${r.status}`);
+    assert(r.body.available === true, 'Expected room to be available');
+  });
+
+  let testBookingId = null;
+  await test('POST create booking stay', async () => {
+    if (!state.cookies.admin || !testPropId) { skip('Create booking stay', 'No admin or property'); return; }
+    const r = await request('POST', '/api/bookings', {
+      cookie: state.cookies.admin,
+      subdomain: SUBDOMAIN,
+      body: {
+        property_id: testPropId,
+        room_number: 'A1',
+        guest_name: 'Jane Doe',
+        guest_phone: '+254700111222',
+        guest_email: 'jane.doe@example.com',
+        check_in_date: '2026-09-01',
+        check_out_date: '2026-09-05'
+      }
+    });
+    assert(r.status === 200, `Expected 200, got ${r.status}. Body: ${JSON.stringify(r.body)}`);
+    assert(r.body.status === 'pending_agreement', 'Expected status to be pending_agreement');
+    testBookingId = r.body.booking_id;
+  });
+
+  await test('GET check availability returns false for overlapped dates', async () => {
+    if (!state.cookies.admin || !testPropId) { skip('Check availability', 'No admin or property'); return; }
+    const r = await request('GET', `/api/bookings/check-availability?property_id=${testPropId}&room_number=A1&check_in_date=2026-09-03&check_out_date=2026-09-07`, {
+      cookie: state.cookies.admin,
+      subdomain: SUBDOMAIN
+    });
+    assert(r.status === 200, `Expected 200, got ${r.status}`);
+    assert(r.body.available === false, 'Expected room to be booked');
+  });
+
+  await test('POST overlapping booking request fails with 400', async () => {
+    if (!state.cookies.admin || !testPropId) { skip('Overlapping booking', 'No admin or property'); return; }
+    const r = await request('POST', '/api/bookings', {
+      cookie: state.cookies.admin,
+      subdomain: SUBDOMAIN,
+      body: {
+        property_id: testPropId,
+        room_number: 'A1',
+        guest_name: 'John Smith',
+        guest_phone: '+254700333444',
+        guest_email: 'john.smith@example.com',
+        check_in_date: '2026-09-03',
+        check_out_date: '2026-09-07'
+      }
+    });
+    assert(r.status === 400, `Expected 400, got ${r.status}`);
+  });
+
+  await test('PUT confirm booking stay', async () => {
+    if (!state.cookies.admin || !testBookingId) { skip('Confirm booking stay', 'No admin or booking'); return; }
+    const r = await request('PUT', `/api/bookings/${testBookingId}/confirm`, {
+      cookie: state.cookies.admin,
+      subdomain: SUBDOMAIN
+    });
+    assert(r.status === 200, `Expected 200, got ${r.status}`);
+  });
+
+  await test('PUT cancel booking stay', async () => {
+    if (!state.cookies.admin || !testBookingId) { skip('Cancel booking stay', 'No admin or booking'); return; }
+    const r = await request('PUT', `/api/bookings/${testBookingId}/cancel`, {
+      cookie: state.cookies.admin,
+      subdomain: SUBDOMAIN
+    });
+    assert(r.status === 200, `Expected 200, got ${r.status}`);
+  });
+
+  await test('GET check availability returns true after cancellation', async () => {
+    if (!state.cookies.admin || !testPropId) { skip('Check availability after cancel', 'No admin or property'); return; }
+    const r = await request('GET', `/api/bookings/check-availability?property_id=${testPropId}&room_number=A1&check_in_date=2026-09-01&check_out_date=2026-09-05`, {
+      cookie: state.cookies.admin,
+      subdomain: SUBDOMAIN
+    });
+    assert(r.status === 200, `Expected 200, got ${r.status}`);
+    assert(r.body.available === true, 'Expected room to be available again');
+  });
+}
+
+// ── 18. NoSQL Injection & Rate Limits ─────────────────────────────────────────
+async function testNoSQLAndRateLimits() {
+  suite('18. NoSQL Injection & Rate Limiting');
+
+  await test('NoSQL Injection check on login fails', async () => {
+    const r = await request('POST', '/api/auth/login', {
+      body: {
+        email: { '$gt': '' },
+        password: 'anypassword'
+      }
+    });
+    assert(r.status === 400 || r.status === 401, `Expected 400 or 401, got ${r.status}`);
+  });
+
+  await test('Rate limiting triggers on auth route after many requests', async () => {
+    let status429Triggered = false;
+    for (let i = 0; i < 12; i++) {
+      const r = await request('POST', '/api/auth/login', {
+        body: { email: 'ratelimit_test@example.com', password: 'password' },
+        noBypass: true
+      });
+      if (r.status === 429) {
+        status429Triggered = true;
+        break;
+      }
+    }
+    assert(status429Triggered, 'Expected rate limiter to trigger HTTP 429');
+
+    // Wait 1.1s for test rate window reset so next runs are clean
+    await new Promise(resolve => setTimeout(resolve, 1100));
+  });
+}
+
 // ══════════════════════════════════════════════════════════════════════════════
 //  MAIN RUNNER
 // ══════════════════════════════════════════════════════════════════════════════
@@ -731,6 +891,8 @@ async function run() {
     await testSuperAdmin();
     await testPublicEndpoints();
     await testSecurity();
+    await testBookings();
+    await testNoSQLAndRateLimits();
   } catch (fatalErr) {
     console.error(`\n${c.red}${c.bold}FATAL ERROR:${c.reset}`, fatalErr);
   }

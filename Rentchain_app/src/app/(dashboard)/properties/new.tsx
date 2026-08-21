@@ -88,7 +88,7 @@ export default function PropertyFormScreen() {
   if (fetchingProperty) {
     return (
       <View className="flex-1 bg-black items-center justify-center">
-        <ActivityIndicator size="large" color="#10b981" />
+        <ActivityIndicator size="large" color="#1E3A2F" />
       </View>
     );
   }
@@ -108,7 +108,7 @@ export default function PropertyFormScreen() {
         <TouchableOpacity 
           onPress={handleSubmit} 
           disabled={loading}
-          className="bg-[#10b981] px-4 py-2 rounded-xl flex-row items-center opacity-90"
+          className="bg-[#1E3A2F] px-4 py-2 rounded-xl flex-row items-center opacity-90"
         >
           {loading ? (
             <ActivityIndicator size="small" color="#fff" />

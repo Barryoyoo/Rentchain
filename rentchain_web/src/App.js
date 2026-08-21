@@ -17,21 +17,25 @@ import ResetPassword from './pages/auth/ResetPassword';
 import DashboardLayout from './components/layout/DashboardLayout';
 
 // Dashboard Pages
-import Dashboard from './pages/dashboard/Dashboard';
-import Properties from './pages/dashboard/Properties';
-import PropertyDetail from './pages/dashboard/PropertyDetail';
-import PropertyForm from './pages/dashboard/PropertyForm';
-import Tenants from './pages/dashboard/Tenants';
-import Transactions from './pages/dashboard/Transactions';
-import Verifications from './pages/dashboard/Verifications';
-import Analytics from './pages/dashboard/Analytics';
-import Communities from './pages/dashboard/Communities';
-import Users from './pages/dashboard/Users';
-import AuditLogs from './pages/dashboard/AuditLogs';
-import Settings from './pages/dashboard/Settings';
-import SuperAdminCompanies from './pages/dashboard/SuperAdminCompanies';
-import SuperAdminBilling from './pages/dashboard/SuperAdminBilling';
-import LeaseAgreement from './pages/dashboard/LeaseAgreement';
+import Dashboard from './pages/dashboard/core/Dashboard';
+import Properties from './pages/dashboard/properties/Properties';
+import PropertyDetail from './pages/dashboard/properties/PropertyDetail';
+import PropertyForm from './pages/dashboard/properties/PropertyForm';
+import Tenants from './pages/dashboard/tenants/Tenants';
+import Transactions from './pages/dashboard/transactions/Transactions';
+import Verifications from './pages/dashboard/verifications/Verifications';
+import Analytics from './pages/dashboard/analytics/Analytics';
+import Communities from './pages/dashboard/communities/Communities';
+import Users from './pages/dashboard/users/Users';
+import AuditLogs from './pages/dashboard/auditlogs/AuditLogs';
+import Settings from './pages/dashboard/settings/Settings';
+import SuperAdminCompanies from './pages/dashboard/superadmin/SuperAdminCompanies';
+import SuperAdminBilling from './pages/dashboard/superadmin/SuperAdminBilling';
+import LeaseAgreement from './pages/dashboard/tenants/LeaseAgreement';
+import TenantRent from './pages/dashboard/tenants/TenantRent';
+import MaintenanceRequests from './pages/dashboard/communities/MaintenanceRequests';
+
+// Public Pages
 import Home from './pages/public/Home';
 import LandlordLanding from './pages/public/LandlordLanding';
 import PublicPropertyView from './pages/public/PublicPropertyView';
@@ -40,11 +44,8 @@ import SuccessStories from './pages/public/SuccessStories';
 import HelpCenter from './pages/public/HelpCenter';
 import GetStarted from './pages/public/GetStarted';
 import PlatformPrivacy from './pages/public/PlatformPrivacy';
-import TenantRent from './pages/dashboard/TenantRent';
-import MaintenanceRequests from './pages/dashboard/MaintenanceRequests';
 import PublicProperties from './pages/public/PublicProperties';
 
-// Dynamic Index Route based on Subdomain
 const IndexRoute = () => {
   const { isSubdomain } = useCompany();
   return isSubdomain ? <LandlordLanding /> : <Home />;

@@ -40,7 +40,7 @@ export default function DashboardScreen() {
   if (loading) {
     return (
       <View className="flex-1 items-center justify-center bg-black">
-        <ActivityIndicator size="large" color="#10b981" />
+        <ActivityIndicator size="large" color="#1E3A2F" />
       </View>
     );
   }
@@ -65,11 +65,11 @@ export default function DashboardScreen() {
       <View className="flex-row flex-wrap justify-between gap-y-4">
         {isTenant ? (
           <>
-            <View className="w-[48%] bg-[#10b981]/10 border border-[#10b981]/20 rounded-2xl p-4">
+            <View className="w-[48%] bg-[#1E3A2F]/10 border border-[#1E3A2F]/20 rounded-2xl p-4">
               <Text className="text-xs font-bold uppercase tracking-widest text-white/70">Monthly Rent</Text>
               <Text className="text-2xl font-black text-white mt-2">{formatCurrency(overview.current_rent_due)}</Text>
-              <View className="absolute right-4 top-4 w-8 h-8 bg-[#10b981]/20 rounded-full items-center justify-center">
-                <DollarSign size={16} color="#10b981" />
+              <View className="absolute right-4 top-4 w-8 h-8 bg-[#1E3A2F]/20 rounded-full items-center justify-center">
+                <DollarSign size={16} color="#1E3A2F" />
               </View>
             </View>
 
@@ -89,8 +89,8 @@ export default function DashboardScreen() {
             >
               <Text className="text-xs font-medium text-white/60">Properties</Text>
               <Text className="text-3xl font-bold text-white mt-1">{overview.total_properties || 0}</Text>
-              <View className="absolute right-4 top-4 w-10 h-10 bg-[#10b981]/10 rounded-full items-center justify-center">
-                <Building2 size={20} color="#10b981" />
+              <View className="absolute right-4 top-4 w-10 h-10 bg-[#1E3A2F]/10 rounded-full items-center justify-center">
+                <Building2 size={20} color="#1E3A2F" />
               </View>
             </TouchableOpacity>
 
@@ -100,18 +100,18 @@ export default function DashboardScreen() {
             >
               <Text className="text-xs font-medium text-white/60">Tenants</Text>
               <Text className="text-3xl font-bold text-white mt-1">{overview.total_tenants || 0}</Text>
-              <View className="absolute right-4 top-4 w-10 h-10 bg-[#10b981]/10 rounded-full items-center justify-center">
-                <Users size={20} color="#10b981" />
+              <View className="absolute right-4 top-4 w-10 h-10 bg-[#1E3A2F]/10 rounded-full items-center justify-center">
+                <Users size={20} color="#1E3A2F" />
               </View>
             </TouchableOpacity>
 
             <View className="w-full mt-2 bg-white/5 border border-white/10 rounded-2xl p-4 flex-row items-center justify-between">
               <View>
                 <Text className="text-xs font-medium text-white/60">Total Revenue</Text>
-                <Text className="text-3xl font-bold text-[#10b981] mt-1">{formatCurrency(overview.total_revenue)}</Text>
+                <Text className="text-3xl font-bold text-[#1E3A2F] mt-1">{formatCurrency(overview.total_revenue)}</Text>
               </View>
-              <View className="w-12 h-12 bg-[#10b981]/10 rounded-full items-center justify-center">
-                <TrendingUp size={24} color="#10b981" />
+              <View className="w-12 h-12 bg-[#1E3A2F]/10 rounded-full items-center justify-center">
+                <TrendingUp size={24} color="#1E3A2F" />
               </View>
             </View>
           </>
@@ -125,8 +125,8 @@ export default function DashboardScreen() {
         {isTenant ? (
           <>
             <TouchableOpacity className="flex-row items-center bg-white/5 border border-white/10 rounded-2xl p-4 mb-3">
-              <View className="w-10 h-10 bg-[#10b981]/20 rounded-full items-center justify-center mr-4">
-                <DollarSign size={20} color="#10b981" />
+              <View className="w-10 h-10 bg-[#1E3A2F]/20 rounded-full items-center justify-center mr-4">
+                <DollarSign size={20} color="#1E3A2F" />
               </View>
               <View className="flex-1">
                 <Text className="text-white font-bold text-base">Pay My Rent</Text>
@@ -164,10 +164,10 @@ export default function DashboardScreen() {
             
             <TouchableOpacity 
               onPress={() => router.push('/(dashboard)/superadmin-billing')}
-              className="flex-row items-center bg-[#10b981]/10 border border-[#10b981]/20 rounded-2xl p-4 mb-3"
+              className="flex-row items-center bg-[#1E3A2F]/10 border border-[#1E3A2F]/20 rounded-2xl p-4 mb-3"
             >
-              <View className="w-10 h-10 bg-[#10b981]/20 rounded-full items-center justify-center mr-4">
-                <DollarSign size={20} color="#10b981" />
+              <View className="w-10 h-10 bg-[#1E3A2F]/20 rounded-full items-center justify-center mr-4">
+                <DollarSign size={20} color="#1E3A2F" />
               </View>
               <View className="flex-1">
                 <Text className="text-white font-bold text-base">Platform Billing</Text>
@@ -180,10 +180,10 @@ export default function DashboardScreen() {
           <>
             <TouchableOpacity 
               onPress={() => router.push('/(dashboard)/properties')}
-              className="flex-row items-center bg-[#10b981]/10 border border-[#10b981]/20 rounded-2xl p-4 mb-3"
+              className="flex-row items-center bg-[#1E3A2F]/10 border border-[#1E3A2F]/20 rounded-2xl p-4 mb-3"
             >
-              <View className="w-10 h-10 bg-[#10b981]/20 rounded-full items-center justify-center mr-4">
-                <Building2 size={20} color="#10b981" />
+              <View className="w-10 h-10 bg-[#1E3A2F]/20 rounded-full items-center justify-center mr-4">
+                <Building2 size={20} color="#1E3A2F" />
               </View>
               <View className="flex-1">
                 <Text className="text-white font-bold text-base">Add New Property</Text>

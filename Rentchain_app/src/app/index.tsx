@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ActivityIndicator, FlatList, TouchableOpacity, RefreshControl, Platform } from 'react-native';
+import { View, Text, ActivityIndicator, FlatList, TouchableOpacity, RefreshControl } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { useAuth } from '../contexts/AuthContext';
 import { publicAPI } from '../services/api';
@@ -39,8 +39,8 @@ export default function Index() {
 
   if (authLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-black">
-        <ActivityIndicator size="large" color="#10b981" />
+      <View className="flex-1 items-center justify-center bg-brand-cream dark:bg-brand-charcoal">
+        <ActivityIndicator size="large" color="#1E3A2F" />
       </View>
     );
   }
@@ -50,16 +50,16 @@ export default function Index() {
   }
 
   return (
-    <View className="flex-1 bg-[#050a0f]">
-      <StatusBar style="light" />
+    <View className="flex-1 bg-brand-cream dark:bg-brand-charcoal">
+      <StatusBar style="auto" />
       {/* Header */}
-      <View className="pt-14 pb-4 px-6 flex-row items-center justify-between border-b border-white/5 bg-black/40">
+      <View className="pt-14 pb-4 px-6 flex-row items-center justify-between border-b border-brand-borderLight dark:border-brand-borderDark bg-white/40 dark:bg-brand-cardDark/40">
         <BrandLogo />
         <View className="flex-row items-center gap-x-4">
           <ThemeToggle />
           <TouchableOpacity 
             onPress={() => router.push('/(auth)/login')}
-            className="bg-[#10b981] px-4 py-2 rounded-full"
+            className="bg-brand-green px-5 py-2.5 rounded-xl border border-brand-greenLight/15"
           >
             <Text className="text-white font-bold">Login</Text>
           </TouchableOpacity>
@@ -71,28 +71,28 @@ export default function Index() {
         data={properties}
         keyExtractor={(item) => item.property_id}
         contentContainerStyle={{ padding: 24, paddingBottom: 100 }}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#10b981" />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#1E3A2F" />}
         ListHeaderComponent={() => (
           <View className="mb-8 items-center mt-4">
-            <View className="bg-[#10b981]/20 px-4 py-1.5 rounded-full mb-6 border border-[#10b981]/30">
-              <Text className="text-[#10b981] font-bold text-xs">Kenya's #1 Verified Property Platform</Text>
+            <View className="bg-brand-green/10 px-4 py-1.5 rounded-lg mb-6 border border-brand-green/25">
+              <Text className="text-brand-green font-bold text-xs">Verified Property Directory</Text>
             </View>
-            <Text className="text-white font-black text-4xl text-center leading-tight mb-4">
-              Find Your{'\n'}
-              <Text className="text-[#10b981]">Perfect Home</Text>{'\n'}
-              in Kenya
+            <Text className="text-brand-charcoal dark:text-brand-cream font-black text-4xl text-center leading-tight mb-4">
+              Explore{'\n'}
+              <Text className="text-brand-terracotta">Verified Listings</Text>{'\n'}
+              and Stays
             </Text>
-            <Text className="text-white/60 text-center mb-8">
-              Verified listings. Digital leases. M-Pesa payments.
+            <Text className="text-brand-charcoal/60 dark:text-brand-cream/60 text-center mb-8">
+              Digital lease registrations, verified property files, and agreement stay books.
             </Text>
-            <Text className="text-white font-bold text-xl mb-4 self-start">Live Listings</Text>
+            <Text className="text-brand-charcoal dark:text-brand-cream font-bold text-xl mb-4 self-start">Active Registry</Text>
           </View>
         )}
         ListEmptyComponent={() => (
           !loading ? (
-            <View className="py-20 items-center justify-center border-2 border-dashed border-white/10 rounded-3xl">
-              <Text className="text-white/50 mb-2">No listings yet</Text>
-              <Text className="text-white/30 text-xs">Properties are being verified.</Text>
+            <View className="py-20 items-center justify-center border-2 border-dashed border-brand-borderLight dark:border-brand-borderDark rounded-3xl">
+              <Text className="text-brand-charcoal/50 dark:text-brand-cream/50 mb-2">No active listings</Text>
+              <Text className="text-brand-charcoal/30 dark:text-brand-cream/30 text-xs">Properties are verified upon validation.</Text>
             </View>
           ) : null
         )}

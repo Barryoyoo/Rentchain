@@ -6,6 +6,7 @@ import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { Buildings, Eye, EyeSlash, ShieldCheck } from '@phosphor-icons/react';
+import { Dot } from 'lucide-react';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '../../components/ui/input-otp';
 import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { useCompany } from '../../contexts/CompanyContext';
@@ -201,7 +202,7 @@ const Login = () => {
                     className="flex flex-col items-start p-4 border border-border rounded-lg bg-surface-alt hover:border-primary hover:bg-primary/5 transition-colors text-left"
                   >
                     <span className="font-medium text-text-primary">{profile.name}</span>
-                    <span className="text-xs text-text-secondary capitalize">{profile.role} • {profile.type}</span>
+                    <span className="text-xs text-text-secondary capitalize flex items-center gap-0.5">{profile.role}<Dot size={12} />{profile.type}</span>
                   </button>
                 ))}
               </div>

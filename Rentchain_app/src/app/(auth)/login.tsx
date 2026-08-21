@@ -83,7 +83,7 @@ export default function LoginScreen() {
                 <View className="space-y-2 gap-y-1">
                   <Text className="text-white/90 font-medium ml-1">Code</Text>
                   <TextInput
-                    className="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3.5 text-white placeholder:text-white/30 focus:border-[#10b981]"
+                    className="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3.5 text-white placeholder:text-white/30 focus:border-[#1E3A2F]"
                     placeholder="123456"
                     placeholderTextColor="rgba(255,255,255,0.3)"
                     value={otpCode}
@@ -91,7 +91,7 @@ export default function LoginScreen() {
                     keyboardType="number-pad"
                   />
                 </View>
-                <TouchableOpacity onPress={handle2FASubmit} className="w-full bg-[#10b981] rounded-xl py-4 items-center justify-center mt-2">
+                <TouchableOpacity onPress={handle2FASubmit} className="w-full bg-[#1E3A2F] rounded-xl py-4 items-center justify-center mt-2">
                   <Text className="text-white font-bold text-lg">Verify & Login</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => setRequires2FA(false)} className="w-full border border-white/20 rounded-xl py-4 items-center justify-center mt-2">
@@ -123,7 +123,7 @@ export default function LoginScreen() {
                   <TouchableOpacity
                     key={profile.profile_id}
                     onPress={() => handleProfileSelect(profile.profile_id)}
-                    className="flex-col items-start p-4 border border-white/10 rounded-xl bg-black/30 hover:bg-[#10b981]/10"
+                    className="flex-col items-start p-4 border border-white/10 rounded-xl bg-black/30 hover:bg-[#1E3A2F]/10"
                   >
                     <Text className="font-bold text-white text-base">{profile.name}</Text>
                     <Text className="text-xs text-white/60 capitalize">{profile.role} • {profile.type}</Text>
@@ -168,7 +168,7 @@ export default function LoginScreen() {
               <View className="space-y-2 gap-y-1">
                 <Text className="text-white/90 font-medium ml-1">Email</Text>
                 <TextInput
-                  className="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3.5 text-white placeholder:text-white/30 focus:border-[#10b981]"
+                  className="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3.5 text-white placeholder:text-white/30 focus:border-[#1E3A2F]"
                   placeholder="your@email.com"
                   placeholderTextColor="rgba(255,255,255,0.3)"
                   value={email}
@@ -181,7 +181,7 @@ export default function LoginScreen() {
               <View className="space-y-2 gap-y-1">
                 <Text className="text-white/90 font-medium ml-1">Password</Text>
                 <TextInput
-                  className="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3.5 text-white placeholder:text-white/30 focus:border-[#10b981]"
+                  className="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3.5 text-white placeholder:text-white/30 focus:border-[#1E3A2F]"
                   placeholder="Enter your password"
                   placeholderTextColor="rgba(255,255,255,0.3)"
                   value={password}
@@ -192,9 +192,25 @@ export default function LoginScreen() {
 
               <TouchableOpacity 
                 onPress={handleLogin}
-                className="w-full bg-[#10b981] rounded-xl py-4 items-center justify-center mt-2 shadow-[0_4px_20px_rgba(16,185,129,0.4)]"
+                className="w-full bg-[#1E3A2F] rounded-xl py-4 items-center justify-center mt-2 border border-[#2D5B45]/20"
               >
                 <Text className="text-white font-bold text-lg">Sign In</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity 
+                onPress={() => router.push('/(auth)/forgot-password' as any)} 
+                className="py-2 items-center justify-center mt-2"
+              >
+                <Text className="text-white/60 font-semibold text-sm">Forgot Password?</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity 
+                onPress={() => router.push('/(auth)/register' as any)} 
+                className="py-2 items-center justify-center mt-1"
+              >
+                <Text className="text-white/80 text-sm">
+                  Don't have an account? <Text className="text-[#C87A53] font-bold">Sign Up</Text>
+                </Text>
               </TouchableOpacity>
             </View>
           </View>

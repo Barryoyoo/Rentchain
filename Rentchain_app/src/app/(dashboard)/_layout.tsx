@@ -5,7 +5,7 @@ export default function DashboardLayout() {
   return (
     <Tabs screenOptions={{ 
       headerShown: true,
-      tabBarActiveTintColor: '#10b981',
+      tabBarActiveTintColor: '#1E3A2F',
       headerStyle: { backgroundColor: '#000' },
       headerTintColor: '#fff',
       tabBarStyle: { backgroundColor: '#000', borderTopColor: '#333' }
