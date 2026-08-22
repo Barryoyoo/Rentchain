@@ -167,4 +167,8 @@ Continuous Integration is configured via **GitHub Actions** in `.github/workflow
 RentChain Kenya is built to align with the **Kenya Data Protection Act, 2019**:
 - Users hold complete control over personal data logs.
 - Automatic logs masking in the console protects PII from unauthorized process views.
+<<<<<<< HEAD
 - Secure escrow deposit flows align with local tenant-landlord laws.
+=======
+- Secure escrow deposit flows align with local tenant-landlord laws.
+>>>>>>> 1560feb4d8595a9fe75067192e2d49eff267a967
