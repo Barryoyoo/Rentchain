@@ -1,11 +1,11 @@
-ï»¿import React from 'react';
+import React from 'react';
 import { Reveal, RevealLine } from '../components/HomeAnimations';
 import { Star, CheckCircle } from '@phosphor-icons/react';
 
 const TESTIMONIALS = [
-  { name: 'Amina Waweru', role: 'Tenant Â· Kilimani', text: 'Moving into my apartment was completely stress-free. Digital lease, SMS reminders before due date. Absolutely brilliant.', av: 'AW', c: '#1E3A2F' },
-  { name: 'David Otieno', role: 'Landlord Â· Westlands', text: 'Managing 3 properties used to be a nightmare. Now I get M-Pesa rent, automated receipts, and instant tenant scores.', av: 'DO', c: '#3b82f6' },
-  { name: 'Sarah Njoki', role: 'Tenant Â· Lavington', text: 'Found my apartment in under a week. Verified title deed, clear charges, zero hidden costs. Nothing beats this.', av: 'SN', c: '#8b5cf6' },
+  { name: 'Amina Waweru', role: 'Tenant · Kilimani', text: 'Moving into my apartment was completely stress-free. Digital lease, SMS reminders before due date. Absolutely brilliant.', av: 'AW', c: '#10B981' },
+  { name: 'David Otieno', role: 'Landlord · Westlands', text: 'Managing 3 properties used to be a nightmare. Now I get M-Pesa rent, automated receipts, and instant tenant scores.', av: 'DO', c: '#3b82f6' },
+  { name: 'Sarah Njoki', role: 'Tenant · Lavington', text: 'Found my apartment in under a week. Verified title deed, clear charges, zero hidden costs. Nothing beats this.', av: 'SN', c: '#8b5cf6' },
 ];
 
 export default function TestimonialsSection() {
@@ -14,7 +14,7 @@ export default function TestimonialsSection() {
       <div className="absolute top-0 left-0 right-0 h-px" style={{ background: 'linear-gradient(90deg,transparent,rgba(30,58,47,0.3),transparent)' }} />
       <div className="max-w-7xl mx-auto px-6 relative">
         <Reveal><RevealLine /></Reveal>
-        <Reveal delay={100}><p className="text-sm font-bold uppercase tracking-widest mt-4 mb-4" style={{ color: '#1E3A2F' }}>Real Stories</p></Reveal>
+        <Reveal delay={100}><p className="text-sm font-bold uppercase tracking-widest mt-4 mb-4" style={{ color: '#10B981' }}>Real Stories</p></Reveal>
         <Reveal delay={150} className="mb-16">
           <h2 className="text-4xl md:text-5xl font-heading font-black" style={{ color: 'hsl(var(--text-primary))' }}>Trusted Across Kenya</h2>
         </Reveal>

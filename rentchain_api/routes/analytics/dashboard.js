@@ -49,7 +49,7 @@ router.get('/analytics/dashboard', authenticate, async (req, res) => {
       ]).toArray();
 
       res.json({
-        overview: { current_rent_due: tenant.rent_amount || 0, total_paid, status: tenant.status || 'active', lease_end: tenant.lease_end_date || 'N/A', unit: tenant.unit_number || 'N/A' },
+        overview: { current_rent_due: tenant.rent_amount || 0, total_paid, status: tenant.status || 'active', lease_start: tenant.lease_start_date || 'N/A', lease_end: tenant.lease_end_date || 'N/A', unit: tenant.unit_number || 'N/A', agreement_accepted: tenant.agreement_accepted || false },
         property_details: property ? { title: property.title, location: property.location, type: property.property_type } : null,
         monthly_revenue: monthly.map(m => ({ month: m._id, revenue: m.revenue }))
       });

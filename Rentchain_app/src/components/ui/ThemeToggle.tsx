@@ -1,21 +1,25 @@
 import React from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity } from 'react-native';
 import { Sun, Moon } from 'lucide-react-native';
-import { useColorScheme } from 'nativewind';
+import { useAppTheme } from '../../contexts/ThemeContext';
 
 export const ThemeToggle = () => {
-  const { colorScheme, toggleColorScheme } = useColorScheme();
+  const { isDark, toggleTheme } = useAppTheme();
 
   return (
     <TouchableOpacity 
-      onPress={toggleColorScheme}
-      className="w-10 h-10 rounded-full bg-black/20 dark:bg-white/10 items-center justify-center border border-black/10 dark:border-white/10"
+      onPress={toggleTheme}
+      className={`w-10 h-10 rounded-full items-center justify-center border active:scale-95 ${
+        isDark 
+          ? 'bg-neutral-800/80 border-white/20' 
+          : 'bg-neutral-200 border-neutral-300'
+      }`}
       activeOpacity={0.7}
     >
-      {colorScheme === 'dark' ? (
-        <Sun size={20} color="#fff" />
+      {isDark ? (
+        <Sun size={18} color="#10B981" />
       ) : (
-        <Moon size={20} color="#000" />
+        <Moon size={18} color="#1E293B" />
       )}
     </TouchableOpacity>
   );

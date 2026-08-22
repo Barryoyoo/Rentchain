@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 export function useInView(rootMargin = '0px 0px -80px 0px') {
   const ref = useRef(null);
@@ -39,7 +39,7 @@ export function RevealLine({ delay = 0 }) {
   return (
     <div ref={ref} style={{
       height: 2,
-      background: 'linear-gradient(90deg, #1E3A2F, #3b82f6)',
+      background: 'linear-gradient(90deg, #10B981, #3b82f6)',
       width: vis ? '80px' : '0px',
       transition: `width 800ms ${easings.spring} ${delay}ms`,
       borderRadius: 99,

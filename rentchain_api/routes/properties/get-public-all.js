@@ -4,7 +4,13 @@ const router = express.Router();
 
 router.get('/public/properties', async (req, res) => {
   try {
-    const filter = { status: 'available' };
+    const filter = {
+      $or: [
+        { status: 'available' },
+        { status: 'active' },
+        { status: { $exists: false } }
+      ]
+    };
     const queryParams = req.query;
 
     if (queryParams.type) filter.property_type = queryParams.type;
@@ -15,12 +21,20 @@ router.get('/public/properties', async (req, res) => {
     }
     if (queryParams.location) filter.location = { $regex: queryParams.location, $options: 'i' };
 
-    if (req.headers['x-subdomain']) {
-      const company = await db.collection('companies').findOne({ subdomain: req.headers['x-subdomain'].toLowerCase() });
+    const subdomainHeader = req.headers['x-subdomain'];
+    if (subdomainHeader && subdomainHeader.toLowerCase() !== 'www') {
+      const company = await db.collection('companies').findOne({ subdomain: subdomainHeader.toLowerCase() });
       if (company) filter.company_id = company.company_id;
     }
 
-    const properties = await db.collection('properties').find(filter).toArray();
+    let properties = await db.collection('properties').find(filter).toArray();
+
+    // Fallback: If filtered by company_id and 0 properties found, return all available public properties
+    if (properties.length === 0 && filter.company_id) {
+      delete filter.company_id;
+      properties = await db.collection('properties').find(filter).toArray();
+    }
+
     const enriched = properties.map(p => {
       const vacantCount = (p.rooms || []).filter(r => r.status === 'vacant').length;
       return { ...p, vacant_rooms: vacantCount, available: vacantCount > 0 };

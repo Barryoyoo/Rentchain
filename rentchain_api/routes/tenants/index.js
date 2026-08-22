@@ -6,6 +6,7 @@ router.use(require('./get-all'));
 router.use(require('./get-me'));
 router.use(require('./get-by-id'));
 router.use(require('./update'));
+router.use(require('./accept-agreement'));
 router.use(require('./delete'));
 router.use(require('./get-maintenance-me'));
 router.use(require('./get-maintenance'));

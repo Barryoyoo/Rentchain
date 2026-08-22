@@ -1,14 +1,13 @@
-﻿import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { publicAPI } from '../../services/api';
 import { PublicFooter } from '../../components/layout/PublicFooter';
 import { toast } from 'sonner';
 
 import HeroSection       from './home/sections/HeroSection';
-import StatsSection      from './home/sections/StatsSection';
+import HowItWorksSection from './home/sections/HowItWorksSection';
 import FeaturesSection   from './home/sections/FeaturesSection';
-import ListingsSection   from './home/sections/ListingsSection';
-import TestimonialsSection from './home/sections/TestimonialsSection';
+import ServicesSection   from './home/sections/ServicesSection';
 import CtaSection        from './home/sections/CtaSection';
 
 export default function Home() {
@@ -84,14 +83,11 @@ export default function Home() {
         doSearch={doSearch} doCat={doCat}
         fetchProperties={fetchProperties}
       />
-      <StatsSection />
+      <HowItWorksSection />
+      <ServicesSection />
       <FeaturesSection />
-      <ListingsSection
-        properties={properties} loading={loading}
-        category={category} doCat={doCat}
-      />
-      <TestimonialsSection />
       <CtaSection />
+
       <PublicFooter />
 
       <style>{`

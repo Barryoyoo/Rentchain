@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BrandLogo } from '../../../../components/ui/BrandLogo';
 import { ThemeToggle } from '../../../../components/ui/ThemeToggle';
@@ -23,21 +23,11 @@ export default function HeroSection({
       >
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <BrandLogo />
-          <div className="hidden md:flex items-center gap-8">
-            {[['Features', '#features'], ['Listings', '#listings'], ['Reviews', '#reviews']].map(([n, h]) => (
-              <a key={n} href={h} className="text-sm font-semibold transition-colors duration-200"
-                style={{ color: scrolled ? 'hsl(var(--text-secondary))' : 'rgba(255,255,255,0.8)' }}
-                onMouseEnter={e => e.target.style.color = '#1E3A2F'}
-                onMouseLeave={e => e.target.style.color = scrolled ? 'hsl(var(--text-secondary))' : 'rgba(255,255,255,0.8)'}>
-                {n}
-              </a>
-            ))}
-          </div>
+          {/* Middle links removed as requested */}
           <div className="flex items-center gap-3">
             <ThemeToggle />
             <Link to="/login"
-              className="h-10 px-5 flex items-center justify-center rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 active:scale-95"
-              style={{ background: 'linear-gradient(135deg,#1E3A2F,#059669)', boxShadow: '0 2px 16px rgba(30,58,47,0.4)' }}>
+              className="h-10 px-5 flex items-center justify-center rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition-all active:scale-95 shadow-md shadow-emerald-950/40">
               Login
             </Link>
           </div>
@@ -65,15 +55,15 @@ export default function HeroSection({
         <div className="relative z-10 max-w-7xl mx-auto px-6 pt-32 pb-16 flex flex-col lg:flex-row items-center gap-16">
           {/* Left: copy */}
           <div className="flex-1 text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-8 glass-hero-badge" style={{ animation: 'fadeDown 0.8s ease both' }}>
-              <SealCheck size={15} weight="fill" style={{ color: '#1E3A2F' }} />
-              <span className="text-xs font-bold tracking-wide" style={{ color: '#1E3A2F' }}>Kenya's #1 Verified Property Platform</span>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-8 glass-hero-badge bg-emerald-950/60 border border-emerald-500/30 shadow-md">
+              <SealCheck size={16} weight="fill" className="text-emerald-400" />
+              <span className="text-xs font-bold tracking-wide text-emerald-300">Kenya's #1 Verified Property Platform</span>
             </div>
 
             <h1 className="font-heading font-black text-white mb-6 tracking-tight leading-[1.05]"
               style={{ fontSize: 'clamp(2.8rem, 6vw, 5.5rem)', animation: 'fadeUp 1s ease 0.1s both' }}>
               Find Your<br />
-              <span style={{ color: '#1E3A2F' }}>Perfect Home</span><br />
+              <span className="text-emerald-400 drop-shadow-sm">Perfect Home</span><br />
               in Kenya
             </h1>
 
@@ -83,18 +73,16 @@ export default function HeroSection({
             </p>
 
             <div className="flex flex-wrap gap-4 justify-center lg:justify-start" style={{ animation: 'fadeUp 1s ease 0.4s both' }}>
-              <a href="/get-started"
-                className="h-14 px-8 rounded-2xl font-black text-white flex items-center gap-2 transition-all hover:opacity-90 active:scale-95"
-                style={{ background: 'linear-gradient(135deg,#1E3A2F,#2D5B45)', boxShadow: '0 8px 32px rgba(30,58,47,0.5)', fontSize: '1rem' }}>
+              <Link to="/get-started"
+                className="h-14 px-8 rounded-2xl font-black bg-primary text-primary-foreground flex items-center gap-2 transition-all hover:bg-primary/90 active:scale-95 shadow-lg shadow-primary/20 text-base"
+              >
                 Get Started Free <ArrowUpRight size={20} />
-              </a>
-              <a href="#listings"
-                className="h-14 px-8 rounded-2xl font-bold flex items-center gap-2 transition-all glass-btn-outline"
-                style={{ fontSize: '1rem' }}
-                onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.08)'}
-                onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
-                View Listings
-              </a>
+              </Link>
+              <Link to="/properties"
+                className="h-14 px-8 rounded-2xl font-bold flex items-center gap-2 transition-all border border-white/20 text-white hover:bg-white/10 text-base"
+              >
+                View All Listings <ArrowRight size={20} />
+              </Link>
             </div>
 
             <div className="flex flex-wrap items-center gap-6 mt-10 justify-center lg:justify-start" style={{ animation: 'fadeUp 1s ease 0.55s both' }}>
@@ -109,12 +97,15 @@ export default function HeroSection({
 
           {/* Right: search card */}
           <div className="flex-shrink-0 w-full max-w-md lg:max-w-sm" style={{ animation: 'fadeLeft 1s ease 0.3s both' }}>
-            <div className="p-6 rounded-3xl glass-dark">
-              <p className="text-white font-bold text-lg mb-5">Find a Property</p>
-              <form onSubmit={doSearch} className="space-y-3">
+            <div className="p-6 rounded-3xl bg-black/80 backdrop-blur-2xl border border-white/20 shadow-2xl">
+              <p className="text-white font-heading font-black text-xl mb-5 flex items-center gap-2">
+                <MagnifyingGlass size={22} className="text-emerald-400" />
+                Find a Property
+              </p>
+              <form onSubmit={doSearch} className="space-y-4">
                 <div className="relative">
-                  <MagnifyingGlass size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: '#1E3A2F' }} />
-                  <input className="w-full h-12 pl-10 pr-4 rounded-xl text-white placeholder-white/40 text-sm outline-none glass-input"
+                  <MagnifyingGlass size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70" />
+                  <input className="w-full h-12 pl-11 pr-4 rounded-xl text-white placeholder-white/70 text-sm outline-none bg-white/10 border border-white/20 focus:border-emerald-400 focus:bg-white/15 transition-all font-medium"
                     placeholder="Search title, type, features..."
                     value={search}
                     onChange={e => { setSearch(e.target.value); setShowSuggestions(true); }}
@@ -125,25 +116,25 @@ export default function HeroSection({
                     {showSuggestions && search.length >= 2 && (
                       <motion.div
                         initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
-                        className="absolute top-full left-0 w-full mt-2 glass-dark border border-white/10 rounded-xl overflow-hidden z-50 shadow-2xl"
+                        className="absolute top-full left-0 w-full mt-2 bg-neutral-900 border border-white/20 rounded-xl overflow-hidden z-50 shadow-2xl"
                       >
                         {loadingSuggestions ? (
-                          <div className="p-4 text-center text-white/50 text-xs">Searching...</div>
+                          <div className="p-4 text-center text-white/70 text-xs">Searching...</div>
                         ) : suggestions.length > 0 ? (
                           <div className="max-h-60 overflow-y-auto custom-scrollbar">
                             {suggestions.map(s => (
                               <div key={s.property_id}
-                                className="px-4 py-3 hover:bg-white/10 cursor-pointer border-b border-white/5 last:border-0 transition-colors"
+                                className="px-4 py-3 hover:bg-white/10 cursor-pointer border-b border-white/10 last:border-0 transition-colors"
                                 onClick={() => { setSearch(s.title); setShowSuggestions(false); }}>
                                 <p className="text-sm font-bold text-white truncate">{s.title}</p>
-                                <p className="text-xs text-white/50 truncate flex items-center gap-1 mt-0.5">
-                                  <MapPin size={12} /> {s.location} &middot; {s.property_type}
+                                <p className="text-xs text-white/70 truncate flex items-center gap-1 mt-0.5">
+                                  <MapPin size={12} className="text-emerald-400" /> {s.location} &middot; {s.property_type}
                                 </p>
                               </div>
                             ))}
                           </div>
                         ) : (
-                          <div className="p-4 text-center text-white/50 text-xs">No matching properties</div>
+                          <div className="p-4 text-center text-white/70 text-xs">No matching properties</div>
                         )}
                       </motion.div>
                     )}
@@ -151,8 +142,8 @@ export default function HeroSection({
                 </div>
 
                 <div className="relative">
-                  <MapPin size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: '#1E3A2F' }} />
-                  <input className="w-full h-12 pl-10 pr-4 rounded-xl text-white placeholder-white/40 text-sm outline-none glass-input"
+                  <MapPin size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70" />
+                  <input className="w-full h-12 pl-11 pr-4 rounded-xl text-white placeholder-white/70 text-sm outline-none bg-white/10 border border-white/20 focus:border-emerald-400 focus:bg-white/15 transition-all font-medium"
                     placeholder="Nairobi, Westlands, Kilimani..."
                     value={location} onChange={e => setLocation(e.target.value)} />
                 </div>
@@ -160,28 +151,25 @@ export default function HeroSection({
                 <div className="flex flex-wrap gap-2">
                   {['Nairobi', 'Westlands', 'Kilimani', 'Lavington'].map(l => (
                     <button key={l} type="button" onClick={() => { setLocation(l); fetchProperties({ location: l }); }}
-                      className="px-3 py-1 rounded-full text-xs font-bold transition-all glass-chip"
-                      style={{ color: 'rgba(255,255,255,0.65)' }}
-                      onMouseEnter={e => { e.currentTarget.style.borderColor = '#1E3A2F'; e.currentTarget.style.color = '#1E3A2F'; }}
-                      onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(255,255,255,0.12)'; e.currentTarget.style.color = 'rgba(255,255,255,0.65)'; }}>
+                      className="px-3 py-1.5 rounded-full text-xs font-bold transition-all bg-white/10 hover:bg-emerald-700 text-white border border-white/20">
                       {l}
                     </button>
                   ))}
                 </div>
 
-                <button type="submit" className="w-full h-12 rounded-xl font-bold text-sm text-white flex items-center justify-center gap-2 transition-all active:scale-95"
-                  style={{ background: 'linear-gradient(135deg,#1E3A2F,#2D5B45)', boxShadow: '0 4px 20px rgba(30,58,47,0.4)' }}>
+                <button type="submit" className="w-full h-12 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-2 transition-all active:scale-95 shadow-lg shadow-emerald-950/50">
                   Search Properties <ArrowRight size={16} />
                 </button>
               </form>
 
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-4 flex flex-wrap gap-2 pt-3 border-t border-white/10">
                 {CATS.map(c => (
                   <button key={c} onClick={() => doCat(c)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-bold transition-all"
-                    style={category === c
-                      ? { background: '#1E3A2F', color: 'white' }
-                      : { background: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.6)', border: '1px solid rgba(255,255,255,0.1)' }}>
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                      category === c
+                        ? 'bg-emerald-600 text-white shadow-md'
+                        : 'bg-white/10 hover:bg-white/20 text-white/90 border border-white/20'
+                    }`}>
                     {c}
                   </button>
                 ))}

@@ -70,24 +70,24 @@ app.use(helmet({
   frameguard: { action: 'deny' } // Block clickjacking
 }));
 
-// Rate limiting - 100 requests per 15 minutes per IP (Global)
+// Rate limiting - 2000 requests per 15 minutes per IP (Global)
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 100,
+  max: process.env.NODE_ENV === 'production' ? 1000 : 5000,
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) => req.headers['x-bypass-rate-limit'] === 'true'
+  skip: (req) => req.headers['x-bypass-rate-limit'] === 'true' || process.env.NODE_ENV !== 'production'
 });
 app.use(limiter);
 
-// Strict Rate Limiting for Authentication
+// Auth Rate Limiting
 const authLimiter = rateLimit({
-  windowMs: process.env.NODE_ENV === 'test' ? 1000 : 15 * 60 * 1000,
-  max: process.env.NODE_ENV === 'test' ? 5 : 10,
+  windowMs: 15 * 60 * 1000,
+  max: process.env.NODE_ENV === 'production' ? 100 : 1000,
   message: { detail: 'Too many authentication attempts. Please try again in 15 minutes.' },
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) => req.headers['x-bypass-rate-limit'] === 'true'
+  skip: (req) => req.headers['x-bypass-rate-limit'] === 'true' || req.path === '/me' || process.env.NODE_ENV !== 'production'
 });
 app.use('/api/auth', authLimiter);
 
@@ -222,7 +222,7 @@ async function startServer() {
     });
 
     // Start HTTP server
-    app.listen(PORT, () => logger.info(`${process.env.VITE_SITE_NAME || 'RentChain'} ${process.env.VITE_SITE_LOCALE || 'Kenya'} API running on HTTP port ${PORT}`));
+    app.listen(PORT, '0.0.0.0', () => logger.info(`${process.env.VITE_SITE_NAME || 'RentChain'} ${process.env.VITE_SITE_LOCALE || 'Kenya'} API running on HTTP port ${PORT} (0.0.0.0)`));
 
   } catch (error) {
     logger.error(`Failed to start server: ${error.message}`);

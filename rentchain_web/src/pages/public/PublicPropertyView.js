@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { publicAPI } from '../../services/api';
 import { Card, CardContent } from '../../components/ui/card';
@@ -91,7 +91,7 @@ export default function PublicPropertyView() {
             <ThemeToggle />
             <Button onClick={() => navigate('/login')}
               className="h-10 px-5 flex items-center justify-center rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 active:scale-95 border-none"
-              style={{ background: 'linear-gradient(135deg,#1E3A2F,#2D5B45)', boxShadow: '0 2px 16px rgba(30,58,47,0.4)' }}>
+              style={{ background: 'linear-gradient(135deg,#10B981,#059669)', boxShadow: '0 2px 16px rgba(30,58,47,0.4)' }}>
               Login
             </Button>
           </div>
@@ -108,9 +108,14 @@ export default function PublicPropertyView() {
             </p>
           </div>
           <div className="glass-panel p-5 rounded-2xl border border-primary/20 bg-primary/5 shadow-lg max-w-xs">
-            <p className="text-[10px] text-text-secondary uppercase tracking-widest font-black mb-1 opacity-70">Starting From</p>
+            <p className="text-[10px] text-text-secondary uppercase tracking-widest font-black mb-1 opacity-70">
+              {(property.property_type === 'bnb' || property.listing_type === 'bnb' || property.property_type === 'short_term') ? 'Nightly Rate' : 'Starting From'}
+            </p>
             <p className="text-3xl font-heading font-black text-primary">
-              {formatCurrency(property.price)}<span className="text-xs font-normal text-text-secondary">/mo</span>
+              {formatCurrency(property.price)}
+              <span className="text-xs font-normal text-text-secondary">
+                {(property.property_type === 'bnb' || property.listing_type === 'bnb' || property.property_type === 'short_term') ? '/night' : '/mo'}
+              </span>
             </p>
           </div>
         </div>
@@ -141,7 +146,7 @@ export default function PublicPropertyView() {
           <div className="absolute bottom-6 right-6">
             <button onClick={() => setShowInquiry(true)}
               className="flex items-center gap-2 px-5 py-3 rounded-2xl font-black text-sm text-white shadow-xl backdrop-blur-md transition-all hover:scale-105 active:scale-95"
-              style={{ background: 'linear-gradient(135deg,#1E3A2F,#2D5B45)', boxShadow: '0 4px 24px rgba(30,58,47,0.5)' }}>
+              style={{ background: 'linear-gradient(135deg,#10B981,#059669)', boxShadow: '0 4px 24px rgba(30,58,47,0.5)' }}>
               <CalendarBlank size={18} weight="bold" />
               Book a Viewing
             </button>

@@ -1,54 +1,125 @@
-﻿import React from 'react';
+import React from 'react';
+import { Link } from 'react-router-dom';
 import { Reveal, RevealLine } from '../components/HomeAnimations';
-import { ShieldCheck, CurrencyDollar, SealCheck, Receipt, ArrowRight } from '@phosphor-icons/react';
+import {
+  ShieldCheck,
+  CurrencyCircleDollar,
+  SealCheck,
+  Receipt,
+  Wrench,
+  FileText,
+  HouseLine,
+  Handshake,
+  ArrowRight
+} from '@phosphor-icons/react';
 
 const FEATURES = [
-  { icon: ShieldCheck, title: 'Title Deed Verified', desc: 'Every listing cross-referenced with official Kenya land registry before going live.', accent: '#1E3A2F' },
-  { icon: CurrencyDollar, title: 'M-Pesa Payments', desc: 'Pay rent directly via M-Pesa STK push. No middlemen, instant receipts on your phone.', accent: '#3b82f6' },
-  { icon: SealCheck, title: 'Digital Leases', desc: 'Legally binding agreements generated and signed online. No printing, no queues.', accent: '#8b5cf6' },
-  { icon: Receipt, title: 'Smart Billing', desc: 'Automated SMS reminders 2 days before rent due — never miss a payment deadline.', accent: '#f59e0b' },
+  {
+    icon: ShieldCheck,
+    title: 'Title Deed Verified',
+    desc: 'Every listing is cross-referenced with official land registries before going live.',
+    link: '/platform-security',
+    cta: 'Security Specs'
+  },
+  {
+    icon: CurrencyCircleDollar,
+    title: 'M-Pesa STK Push',
+    desc: 'Pay rent or booking deposits directly via instant M-Pesa mobile push. Zero middleman fees.',
+    link: '/properties',
+    cta: 'Browse Properties'
+  },
+  {
+    icon: SealCheck,
+    title: 'Digital Leases',
+    desc: 'Legally binding lease contracts generated and e-signed online in minutes.',
+    link: '/platform-privacy',
+    cta: 'Legal & Privacy'
+  },
+  {
+    icon: Receipt,
+    title: 'Smart Billing & SMS',
+    desc: 'Automated rent reminders sent via SMS before due dates — avoid late fees effortlessy.',
+    link: '/get-started',
+    cta: 'Manager Portal'
+  },
+  {
+    icon: Wrench,
+    title: 'Maintenance Tracking',
+    desc: 'Log maintenance tickets with photos and track repairs in real-time with property managers.',
+    link: '/help-center',
+    cta: 'Help Center'
+  },
+  {
+    icon: Handshake,
+    title: 'Tenant Protection',
+    desc: 'Transparent deposit holding and dispute resolution aligned with Kenya Rent Laws.',
+    link: '/platform-security',
+    cta: 'Protection Guarantee'
+  },
+  {
+    icon: FileText,
+    title: 'Automated Receipts',
+    desc: 'Download instant PDF payment receipts for tax, accounting, or record keeping anytime.',
+    link: '/properties',
+    cta: 'Payment Portal'
+  },
+  {
+    icon: HouseLine,
+    title: 'Serviced BnB Stays',
+    desc: 'Book verified short-term stays, vacation homes, and serviced apartments instantly.',
+    link: '/properties?type=bnb',
+    cta: 'Explore BnBs'
+  }
 ];
 
 export default function FeaturesSection() {
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
-    <section id="features" className="py-28 relative overflow-hidden" style={{ background: 'hsl(var(--background))' }}>
-      <div className="absolute pointer-events-none inset-0" style={{
-        background: 'radial-gradient(ellipse at 80% 20%, rgba(139,92,246,0.05) 0%, transparent 50%), radial-gradient(ellipse at 20% 80%, rgba(30,58,47,0.05) 0%, transparent 50%)',
-      }} />
+    <section id="features" className="py-28 relative overflow-hidden bg-background">
       <div className="max-w-7xl mx-auto px-6 relative">
         <Reveal className="mb-4"><RevealLine /></Reveal>
         <Reveal delay={100} className="mb-4">
-          <p className="text-sm font-bold uppercase tracking-widest mt-4" style={{ color: '#1E3A2F' }}>Why RentChain</p>
+          <p className="text-sm font-bold uppercase tracking-widest mt-4 text-primary">Why RentChain</p>
         </Reveal>
         <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-16 gap-8">
           <Reveal delay={150} className="max-w-xl">
-            <h2 className="text-4xl md:text-5xl font-heading font-black" style={{ color: 'hsl(var(--text-primary))' }}>
-              Everything You Need,<br />One Platform
+            <h2 className="text-4xl md:text-5xl font-heading font-black text-text-primary">
+              Everything You Need,<br />One Seamless Platform
             </h2>
           </Reveal>
           <Reveal delay={250}>
-            <p className="text-lg max-w-sm" style={{ color: 'hsl(var(--text-secondary))' }}>
-              No middlemen, no hidden fees, no paperwork. Just seamless property management.
+            <p className="text-lg max-w-sm text-text-secondary">
+              No brokers, no hidden fees, no tedious paperwork. Just modern real estate made simple.
             </p>
           </Reveal>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {FEATURES.map((f, i) => (
-            <Reveal key={i} delay={i * 120} y={50}>
-              <div className="group relative p-8 rounded-3xl cursor-default h-full overflow-hidden transition-all duration-500 hover:-translate-y-2 glass-panel"
-                style={{ background: `${f.accent}08`, borderColor: `${f.accent}20` }}>
-                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                  style={{ background: `radial-gradient(ellipse at 20% 20%, ${f.accent}18, transparent 60%)` }} />
-                <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 transition-all duration-300 group-hover:scale-110"
-                  style={{ background: `${f.accent}15`, border: `1px solid ${f.accent}25` }}>
-                  <f.icon size={26} weight="duotone" style={{ color: f.accent }} />
+            <Reveal key={i} delay={i * 80} y={40}>
+              <div className="group relative p-8 rounded-3xl cursor-default h-full flex flex-col justify-between transition-all duration-300 hover:-translate-y-2 hover:shadow-xl bg-surface-alt/40 border border-border/60 hover:border-primary/40">
+                {/* Content */}
+                <div>
+                  <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110 bg-primary/10 border border-primary/20 text-primary">
+                    <f.icon size={28} weight="duotone" />
+                  </div>
+
+                  <h3 className="text-lg font-heading font-black mb-3 text-text-primary">{f.title}</h3>
+                  <p className="text-sm leading-relaxed text-text-secondary font-medium">{f.desc}</p>
                 </div>
-                <h3 className="text-base font-heading font-black mb-3" style={{ color: 'hsl(var(--text-primary))' }}>{f.title}</h3>
-                <p className="text-sm leading-relaxed" style={{ color: 'hsl(var(--text-secondary))' }}>{f.desc}</p>
-                <div className="flex items-center gap-1 text-xs font-bold mt-5 transition-all duration-300 opacity-0 group-hover:opacity-100" style={{ color: f.accent }}>
-                  Learn more <ArrowRight size={11} />
-                </div>
+
+                {/* Unique link leading to respective service, scrolling to top */}
+                <Link
+                  to={f.link}
+                  onClick={scrollToTop}
+                  className="flex items-center gap-2 text-xs font-black uppercase tracking-wider mt-6 text-primary hover:text-primary-hover transition-all group-hover:translate-x-1"
+                >
+                  <span>{f.cta}</span>
+                  <ArrowRight size={14} />
+                </Link>
               </div>
             </Reveal>
           ))}

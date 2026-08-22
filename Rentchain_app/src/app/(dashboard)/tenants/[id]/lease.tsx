@@ -44,7 +44,7 @@ export default function LeaseAgreementScreen() {
   if (loading) {
     return (
       <View className="flex-1 bg-black items-center justify-center">
-        <ActivityIndicator size="large" color="#1E3A2F" />
+        <ActivityIndicator size="large" color="#10B981" />
       </View>
     );
   }
@@ -68,7 +68,7 @@ export default function LeaseAgreementScreen() {
           <Text className="text-xl font-bold text-white">Lease Agreement</Text>
         </View>
         <TouchableOpacity 
-          className="bg-[#1E3A2F] px-4 py-2 rounded-xl flex-row items-center opacity-90"
+          className="bg-[#10B981] px-4 py-2 rounded-xl flex-row items-center opacity-90"
         >
           <Printer size={16} color="#fff" />
           <Text className="text-white font-bold ml-2 text-xs">Print</Text>
@@ -174,7 +174,7 @@ export default function LeaseAgreementScreen() {
               </View>
               <View className="gap-y-2">
                 {property.custom_value_properties.map((term: any, index: number) => (
-                  <View key={index} className="bg-black/5 p-3 rounded border-l-4 border-[#1E3A2F]">
+                  <View key={index} className="bg-black/5 p-3 rounded border-l-4 border-[#10B981]">
                     <Text className="text-black/60 text-[10px] uppercase font-bold mb-1 tracking-widest">{term.condition}</Text>
                     <Text className="text-black text-xs font-medium">{term.value}</Text>
                   </View>

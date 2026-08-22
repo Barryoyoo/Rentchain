@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
 import { api } from '../services/api';
 import * as SecureStore from 'expo-secure-store';
 
@@ -30,7 +29,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   useEffect(() => {
+    let isMounted = true;
     checkAuth();
+    const timer = setTimeout(() => {
+      if (isMounted) setLoading(false);
+    }, 3000);
+    return () => { isMounted = false; clearTimeout(timer); };
   }, [checkAuth]);
 
   const login = async (email: any, password: any, selected_profile: any = null) => {
@@ -50,10 +54,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       }
 
       setUser(response.data);
-      // Since backend might use cookies, Axios will handle them automatically if properly configured.
-      // Alternatively, if there's a token returned, we'd save it here.
       if (response.data.token) {
-        await SecureStore.setItemAsync('rentchain_token', response.data.token);
+        await SecureStore.setItemAsync('rentchain_token', response.data.token).catch(() => {});
       }
       
       return { success: true };
@@ -72,7 +74,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const response = await api.post('/auth/login-2fa', payload);
       setUser(response.data);
       if (response.data.token) {
-        await SecureStore.setItemAsync('rentchain_token', response.data.token);
+        await SecureStore.setItemAsync('rentchain_token', response.data.token).catch(() => {});
       }
       return { success: true };
     } catch (err: any) {
@@ -88,7 +90,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const response = await api.post('/auth/register', userData);
       setUser(response.data);
       if (response.data.token) {
-        await SecureStore.setItemAsync('rentchain_token', response.data.token);
+        await SecureStore.setItemAsync('rentchain_token', response.data.token).catch(() => {});
       }
       return { success: true };
     } catch (err: any) {
@@ -104,7 +106,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const response = await api.post('/auth/register-landlord', landlordData);
       setUser(response.data);
       if (response.data.token) {
-        await SecureStore.setItemAsync('rentchain_token', response.data.token);
+        await SecureStore.setItemAsync('rentchain_token', response.data.token).catch(() => {});
       }
       return { success: true };
     } catch (err: any) {
@@ -116,12 +118,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const logout = async () => {
     try {
-      await api.post('/auth/logout', {});
-      await SecureStore.deleteItemAsync('rentchain_token');
-      await SecureStore.deleteItemAsync('rentchain_subdomain');
+      await api.post('/auth/logout', {}).catch(() => {});
     } catch (err) {
-      console.error('Logout error:', err);
+      // ignore
     } finally {
+      try {
+        await SecureStore.deleteItemAsync('rentchain_token').catch(() => {});
+        await SecureStore.deleteItemAsync('rentchain_subdomain').catch(() => {});
+      } catch (e) {}
       setUser(null);
     }
   };

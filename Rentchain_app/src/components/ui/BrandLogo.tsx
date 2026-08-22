@@ -9,7 +9,7 @@ export const BrandLogo = ({ companyName, logoUrl, href = "/" }: { companyName?: 
   
   // Exact colors from the web app's globals.css
   // Exact colors matching the earthy theme
-  const primaryColor = '#1E3A2F'; // Forest Green
+  const primaryColor = '#10B981'; // Forest Green
   const accentColor = '#C87A53';  // Terracotta
   const textColor = colorScheme === 'dark' ? 'text-[#FAF8F5]' : 'text-[#121614]';
 
@@ -31,8 +31,8 @@ export const BrandLogo = ({ companyName, logoUrl, href = "/" }: { companyName?: 
         <View 
           className="w-10 h-10 rounded-xl items-center justify-center border"
           style={{
-            backgroundColor: 'rgba(30, 58, 47, 0.1)',
-            borderColor: 'rgba(30, 58, 47, 0.2)'
+            backgroundColor: 'rgba(16, 185, 129, 0.15)',
+            borderColor: 'rgba(16, 185, 129, 0.3)'
           }}
         >
           <Building2 size={24} color={primaryColor} />

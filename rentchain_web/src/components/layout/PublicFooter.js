@@ -50,7 +50,7 @@ export const PublicFooter = () => {
   return (
     <footer className="relative bg-background border-t border-border pt-24 pb-12 font-sans overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-16 mb-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
           {/* Brand & Mission */}
           <div className="space-y-8">
             <BrandLogo />
@@ -69,6 +69,32 @@ export const PublicFooter = () => {
                 </a>
               ))}
             </div>
+          </div>
+
+          {/* Explore Links */}
+          <div>
+            <h4 className="text-xl font-heading font-black mb-8 tracking-tight flex items-center gap-2 text-foreground">
+              <MapPin size={24} className="text-primary" />
+              Explore
+            </h4>
+            <ul className="space-y-4">
+              {[
+                { label: 'Long-term Rentals', icon: Buildings, path: '/properties' },
+                { label: 'Short-term Stays', icon: Camera, path: '/properties?type=bnb' },
+                { label: 'For Landlords', icon: UsersThree, path: '/get-started' },
+                { label: 'Verified Agencies', icon: ShieldCheck, path: '/' },
+              ].map((item) => (
+                <li key={item.label}>
+                  <Link
+                    to={item.path}
+                    className="text-muted-foreground hover:text-primary font-bold text-sm transition-colors flex items-center gap-3 group"
+                  >
+                    <item.icon size={18} className="text-primary opacity-70 group-hover:opacity-100 transition-opacity" />
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {/* Platform Resources */}

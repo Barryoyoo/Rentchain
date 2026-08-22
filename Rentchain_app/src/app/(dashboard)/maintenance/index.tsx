@@ -58,7 +58,7 @@ export default function MaintenanceRequestsScreen() {
     switch (status) {
       case 'open': return <Clock size={12} color="#eab308" />;
       case 'in-progress': return <Info size={12} color="#3b82f6" />;
-      case 'resolved': return <CheckCircle size={12} color="#1E3A2F" />;
+      case 'resolved': return <CheckCircle size={12} color="#10B981" />;
       default: return <Clock size={12} color="#ffffff60" />;
     }
   };
@@ -67,7 +67,7 @@ export default function MaintenanceRequestsScreen() {
     switch (status) {
       case 'open': return 'text-yellow-500';
       case 'in-progress': return 'text-blue-500';
-      case 'resolved': return 'text-[#1E3A2F]';
+      case 'resolved': return 'text-[#10B981]';
       default: return 'text-white/60';
     }
   };
@@ -76,7 +76,7 @@ export default function MaintenanceRequestsScreen() {
     switch (priority) {
       case 'high': return 'text-red-500';
       case 'medium': return 'text-yellow-500';
-      case 'low': return 'text-[#1E3A2F]';
+      case 'low': return 'text-[#10B981]';
       default: return 'text-white/60';
     }
   };
@@ -95,7 +95,7 @@ export default function MaintenanceRequestsScreen() {
       {isTenant && (
         <View className="bg-white/5 border border-white/10 rounded-2xl p-4 mb-6">
           <View className="flex-row items-center mb-4">
-            <Plus size={20} color="#1E3A2F" />
+            <Plus size={20} color="#10B981" />
             <Text className="text-lg font-bold text-white ml-2">New Request</Text>
           </View>
 
@@ -118,9 +118,9 @@ export default function MaintenanceRequestsScreen() {
                   <TouchableOpacity
                     key={p}
                     onPress={() => setFormData(f => ({ ...f, priority: p }))}
-                    className={`flex-1 py-2 rounded-lg items-center border ${formData.priority === p ? 'border-[#1E3A2F] bg-[#1E3A2F]/20' : 'border-white/20'}`}
+                    className={`flex-1 py-2 rounded-lg items-center border ${formData.priority === p ? 'border-[#10B981] bg-[#10B981]/20' : 'border-white/20'}`}
                   >
-                    <Text className={`capitalize font-bold text-xs ${formData.priority === p ? 'text-[#1E3A2F]' : 'text-white/60'}`}>{p}</Text>
+                    <Text className={`capitalize font-bold text-xs ${formData.priority === p ? 'text-[#10B981]' : 'text-white/60'}`}>{p}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
@@ -142,7 +142,7 @@ export default function MaintenanceRequestsScreen() {
             <TouchableOpacity 
               onPress={handleSubmit}
               disabled={submitting || !formData.title || !formData.description}
-              className={`w-full py-3 rounded-xl flex-row justify-center items-center ${submitting || !formData.title || !formData.description ? 'bg-white/10' : 'bg-[#1E3A2F]'}`}
+              className={`w-full py-3 rounded-xl flex-row justify-center items-center ${submitting || !formData.title || !formData.description ? 'bg-white/10' : 'bg-[#10B981]'}`}
             >
               {submitting ? (
                 <ActivityIndicator size="small" color="#fff" />
@@ -164,7 +164,7 @@ export default function MaintenanceRequestsScreen() {
       </Text>
 
       {loading ? (
-        <ActivityIndicator size="large" color="#1E3A2F" className="mt-4" />
+        <ActivityIndicator size="large" color="#10B981" className="mt-4" />
       ) : requests.length === 0 ? (
         <View className="bg-white/5 rounded-2xl p-8 items-center justify-center">
           <Text className="text-white/60 italic text-sm">No active service requests.</Text>

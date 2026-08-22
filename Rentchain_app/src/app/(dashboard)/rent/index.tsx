@@ -55,7 +55,7 @@ export default function RentPaymentScreen() {
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'completed': return <CheckCircle size={14} color="#1E3A2F" />;
+      case 'completed': return <CheckCircle size={14} color="#10B981" />;
       case 'pending': return <Clock size={14} color="#eab308" />;
       case 'failed': return <XCircle size={14} color="#ef4444" />;
       default: return <Clock size={14} color="#ffffff60" />;
@@ -64,7 +64,7 @@ export default function RentPaymentScreen() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'completed': return 'text-[#1E3A2F]';
+      case 'completed': return 'text-[#10B981]';
       case 'pending': return 'text-yellow-500';
       case 'failed': return 'text-red-500';
       default: return 'text-white/60';
@@ -74,7 +74,7 @@ export default function RentPaymentScreen() {
   if (loading) {
     return (
       <View className="flex-1 bg-black items-center justify-center">
-        <ActivityIndicator size="large" color="#1E3A2F" />
+        <ActivityIndicator size="large" color="#10B981" />
       </View>
     );
   }
@@ -88,9 +88,9 @@ export default function RentPaymentScreen() {
         <Text className="text-white/60 mt-1">Manage payments & history</Text>
       </View>
 
-      <View className="bg-[#1E3A2F]/10 border border-[#1E3A2F]/20 rounded-2xl p-6 mb-6 items-center">
-        <View className="bg-[#1E3A2F]/20 p-3 rounded-full mb-4">
-          <DollarSign size={24} color="#1E3A2F" />
+      <View className="bg-[#10B981]/10 border border-[#10B981]/20 rounded-2xl p-6 mb-6 items-center">
+        <View className="bg-[#10B981]/20 p-3 rounded-full mb-4">
+          <DollarSign size={24} color="#10B981" />
         </View>
         <Text className="text-4xl font-bold text-white mb-1">
           {formatCurrency(overview.balance || 0)}
@@ -113,7 +113,7 @@ export default function RentPaymentScreen() {
           <TouchableOpacity 
             onPress={handleSTKPush}
             disabled={paying || overview.balance <= 0 || !phoneNumber}
-            className={`w-full py-4 rounded-xl flex-row justify-center items-center ${paying || overview.balance <= 0 || !phoneNumber ? 'bg-white/10' : 'bg-[#1E3A2F]'}`}
+            className={`w-full py-4 rounded-xl flex-row justify-center items-center ${paying || overview.balance <= 0 || !phoneNumber ? 'bg-white/10' : 'bg-[#10B981]'}`}
           >
             {paying ? (
               <ActivityIndicator size="small" color="#fff" />
@@ -129,7 +129,7 @@ export default function RentPaymentScreen() {
         </View>
 
         <View className="bg-white/5 w-full mt-6 p-4 rounded-xl flex-row items-start">
-          <Info size={16} color="#1E3A2F" className="mt-0.5 mr-3" />
+          <Info size={16} color="#10B981" className="mt-0.5 mr-3" />
           <View className="flex-1">
             <Text className="text-white text-xs font-bold mb-1">Payment Deadlines</Text>
             <Text className="text-white/60 text-[10px]">Rent is due by the 5th of every month. Late payments may attract a penalty fee.</Text>
@@ -171,8 +171,8 @@ export default function RentPaymentScreen() {
                   </Text>
                 </View>
                 <TouchableOpacity className="bg-white/10 px-3 py-1.5 rounded-lg flex-row items-center">
-                  <Download size={10} color="#1E3A2F" />
-                  <Text className="text-[#1E3A2F] font-bold text-[10px] ml-1">RECEIPT</Text>
+                  <Download size={10} color="#10B981" />
+                  <Text className="text-[#10B981] font-bold text-[10px] ml-1">RECEIPT</Text>
                 </TouchableOpacity>
               </View>
             </View>

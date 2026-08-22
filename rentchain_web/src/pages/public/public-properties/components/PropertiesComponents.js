@@ -1,11 +1,11 @@
-﻿import React from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { BrandLogo } from '../../../../components/ui/BrandLogo';
 import { ThemeToggle } from '../../../../components/ui/ThemeToggle';
 import { MagnifyingGlass, MapPin, SlidersHorizontal, Buildings } from '@phosphor-icons/react';
 import { PropertyCard } from '../../../../components/ui/PropertyCard';
 
-const CATS = ['all', 'apartment', 'house', 'studio', 'commercial'];
+const CATS = ['all', 'apartment', 'house', 'studio', 'commercial', 'bnb'];
 
 export function PropertiesNav() {
   return (
@@ -14,13 +14,12 @@ export function PropertiesNav() {
         <BrandLogo />
         <div className="hidden md:flex items-center gap-8">
           <Link to="/" className="text-sm font-semibold text-text-secondary hover:text-primary transition-colors">Home</Link>
-          <Link to="/properties" className="text-sm font-bold text-primary transition-colors">Listings</Link>
+          <Link to="/properties" className="text-sm font-bold text-primary transition-colors">Stays & Listings</Link>
         </div>
         <div className="flex items-center gap-3">
           <ThemeToggle />
           <Link to="/login"
-            className="h-10 px-5 flex items-center justify-center rounded-xl text-sm font-bold text-white transition-all hover:opacity-90 active:scale-95"
-            style={{ background: 'linear-gradient(135deg,#1E3A2F,#059669)', boxShadow: '0 2px 16px rgba(30,58,47,0.4)' }}>
+            className="h-10 px-5 flex items-center justify-center rounded-xl text-sm font-bold bg-primary text-primary-foreground transition-all hover:bg-primary/90 active:scale-95 shadow-md shadow-primary/20">
             Login
           </Link>
         </div>
@@ -29,50 +28,111 @@ export function PropertiesNav() {
   );
 }
 
-export function PropertyFilters({ search, setSearch, location, setLocation, category, doSearch, handleCategoryChange }) {
+export function PropertyFilters({
+  search, setSearch,
+  location, setLocation,
+  category, handleCategoryChange,
+  minPrice, setMinPrice,
+  maxPrice, setMaxPrice,
+  roomType, setRoomType,
+  occupancyType, setOccupancyType,
+  doSearch
+}) {
   return (
     <aside className="w-full lg:w-80 flex-shrink-0">
-      <div className="glass-card p-6 rounded-2xl sticky top-28">
-        <h2 className="text-lg font-bold flex items-center gap-2 mb-6">
+      <div className="glass-card p-6 rounded-2xl sticky top-28 space-y-6 max-h-[85vh] overflow-y-auto">
+        <h2 className="text-lg font-bold flex items-center gap-2 mb-2">
           <SlidersHorizontal size={20} className="text-primary" />
-          Search Filters
+          Filter Stays
         </h2>
         <form onSubmit={doSearch} className="space-y-5">
+          {/* Keywords */}
           <div>
             <label className="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2 block">Keywords</label>
             <div className="relative">
               <MagnifyingGlass size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 className="w-full h-11 pl-9 pr-4 rounded-xl text-sm outline-none border border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-                placeholder="Search by name, features..."
+                placeholder="e.g. Wi-Fi, Pool, Gym"
                 value={search} onChange={e => setSearch(e.target.value)} />
             </div>
           </div>
+
+          {/* Location */}
           <div>
-            <label className="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2 block">Location</label>
+            <label className="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2 block">Destination / City</label>
             <div className="relative">
               <MapPin size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 className="w-full h-11 pl-9 pr-4 rounded-xl text-sm outline-none border border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-                placeholder="e.g. Westlands, Kilimani"
+                placeholder="e.g. Kilimani, Diani"
                 value={location} onChange={e => setLocation(e.target.value)} />
             </div>
           </div>
+
+          {/* Category */}
           <div>
-            <label className="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2 block">Property Type</label>
+            <label className="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2 block">Type of Stay</label>
             <div className="flex flex-wrap gap-2">
               {CATS.map(c => (
                 <button key={c} type="button" onClick={() => handleCategoryChange(c)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-all ${
                     category === c ? 'bg-primary text-white shadow-md' : 'bg-secondary text-text-secondary hover:bg-border'
                   }`}>
-                  {c}
+                  {c.replace('_', ' ')}
                 </button>
               ))}
             </div>
           </div>
-          <button type="submit" className="w-full h-11 mt-4 rounded-xl font-bold text-sm text-white bg-primary hover:bg-primary/90 transition-all active:scale-95 shadow-lg shadow-primary/20">
-            Apply Filters
+
+          {/* Room Type */}
+          <div>
+            <label className="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2 block">Unit / Room Type</label>
+            <select
+              value={roomType} onChange={e => setRoomType(e.target.value)}
+              className="w-full h-11 px-4 rounded-xl text-sm outline-none border border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+            >
+              <option value="all">Any Room Type</option>
+              <option value="bedsitter">Bedsitter (B/S)</option>
+              <option value="studio">Studio</option>
+              <option value="1_bedroom">1 Bedroom</option>
+              <option value="2_bedroom">2 Bedroom</option>
+              <option value="3_bedroom">3 Bedroom</option>
+              <option value="commercial">Office / Commercial</option>
+            </select>
+          </div>
+
+          {/* Occupancy Status */}
+          <div>
+            <label className="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2 block">Availability Status</label>
+            <select
+              value={occupancyType} onChange={e => setOccupancyType(e.target.value)}
+              className="w-full h-11 px-4 rounded-xl text-sm outline-none border border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+            >
+              <option value="all">Any Status</option>
+              <option value="vacant">Vacant / Available Now</option>
+              <option value="occupied">Occupied</option>
+            </select>
+          </div>
+
+          {/* Price Range */}
+          <div>
+            <label className="text-xs font-bold text-text-secondary uppercase tracking-wider mb-2 block">Price Range (KES)</label>
+            <div className="flex gap-2 items-center">
+              <input
+                type="number" placeholder="Min" value={minPrice} onChange={e => setMinPrice(e.target.value)}
+                className="w-1/2 h-11 px-3 rounded-xl text-sm outline-none border border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+              />
+              <span className="text-text-secondary text-sm">—</span>
+              <input
+                type="number" placeholder="Max" value={maxPrice} onChange={e => setMaxPrice(e.target.value)}
+                className="w-1/2 h-11 px-3 rounded-xl text-sm outline-none border border-border bg-background focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+              />
+            </div>
+          </div>
+
+          <button type="submit" className="w-full h-12 mt-4 rounded-2xl font-black text-sm text-white bg-primary hover:bg-primary/90 transition-all active:scale-95 shadow-lg shadow-primary/20">
+            Search Properties
           </button>
         </form>
       </div>

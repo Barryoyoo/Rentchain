@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useAppTheme } from '../../../contexts/ThemeContext';
 import { verificationsAPI, propertiesAPI } from '../../../services/api';
 import { ShieldCheck, Clock, CheckCircle, XCircle, Link as LinkIcon, Info } from 'lucide-react-native';
 import * as Clipboard from 'expo-clipboard';
 
 export default function VerificationsScreen() {
   const { isAdmin, isAgent } = useAuth();
+  const { isDark } = useAppTheme();
   const [verifications, setVerifications] = useState<any[]>([]);
   const [properties, setProperties] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -18,8 +20,8 @@ export default function VerificationsScreen() {
         verificationsAPI.getAll({}),
         propertiesAPI.getAll({}),
       ]);
-      setVerifications(verificationsRes.data);
-      setProperties(propertiesRes.data);
+      setVerifications(verificationsRes.data || []);
+      setProperties(propertiesRes.data || []);
     } catch (err) {
       console.error(err);
     } finally {
@@ -71,110 +73,139 @@ export default function VerificationsScreen() {
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'verified': return <CheckCircle size={16} color="#1E3A2F" />;
+      case 'verified': return <CheckCircle size={16} color="#10B981" />;
       case 'pending': return <Clock size={16} color="#eab308" />;
       case 'rejected': return <XCircle size={16} color="#ef4444" />;
-      default: return <Clock size={16} color="#ffffff60" />;
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'verified': return 'text-[#1E3A2F]';
-      case 'pending': return 'text-yellow-500';
-      case 'rejected': return 'text-red-500';
-      default: return 'text-white/60';
+      default: return <Clock size={16} color={isDark ? "#ffffff60" : "#94a3b8"} />;
     }
   };
 
   if (!isAdmin && !isAgent) {
     return (
-      <View className="flex-1 bg-black items-center justify-center">
-        <Text className="text-white">You don't have permission to access this page.</Text>
+      <View className={`flex-1 items-center justify-center p-6 ${isDark ? 'bg-black' : 'bg-neutral-50'}`}>
+        <Text className={`font-bold ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+          You don't have permission to access this page.
+        </Text>
       </View>
     );
   }
 
   return (
-    <ScrollView className="flex-1 bg-black px-4 pt-6" contentContainerStyle={{ paddingBottom: 100 }}>
+    <ScrollView 
+      className={`flex-1 px-4 pt-6 ${isDark ? 'bg-black' : 'bg-neutral-50'}`} 
+      contentContainerStyle={{ paddingBottom: 100 }}
+    >
       <View className="mb-6">
-        <Text className="text-3xl font-bold text-white">Verifications</Text>
-        <Text className="text-white/60 mt-1">Blockchain property verification</Text>
+        <Text className={`text-3xl font-black ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+          Verifications
+        </Text>
+        <Text className={`${isDark ? 'text-white/60' : 'text-neutral-500'} mt-1 text-sm`}>
+          Property title deed and blockchain registration
+        </Text>
       </View>
 
-      <View className="bg-[#1E3A2F]/10 border border-[#1E3A2F]/20 rounded-xl p-4 flex-row items-start mb-6">
-        <View className="bg-[#1E3A2F]/20 p-2 rounded-lg mr-3">
-          <ShieldCheck size={20} color="#1E3A2F" />
+      {/* Info Card */}
+      <View className={`border rounded-2xl p-4 flex-row items-start mb-6 ${
+        isDark ? 'bg-emerald-500/10 border-emerald-500/25' : 'bg-emerald-50 border-emerald-200'
+      }`}>
+        <View className="p-2 rounded-xl mr-3 bg-emerald-500/20">
+          <ShieldCheck size={20} color="#10B981" />
         </View>
         <View className="flex-1">
-          <Text className="font-bold text-white mb-1">Blockchain Verification</Text>
-          <Text className="text-white/60 text-xs leading-relaxed">
-            Once verified, a unique blockchain hash is generated for each property's title deed providing an immutable record of ownership.
+          <Text className={`font-black mb-1 ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+            Blockchain Verification
+          </Text>
+          <Text className={`text-xs leading-relaxed ${isDark ? 'text-white/70' : 'text-neutral-600'}`}>
+            Property verification hashes are written to the ledger for immutable audit trail.
           </Text>
         </View>
       </View>
 
+      {/* List */}
       {loading ? (
-        <ActivityIndicator size="large" color="#1E3A2F" className="mt-10" />
+        <ActivityIndicator size="large" color="#10B981" className="mt-10" />
       ) : verifications.length === 0 ? (
-        <View className="bg-white/5 rounded-2xl p-8 items-center justify-center mt-4">
-          <ShieldCheck size={48} color="#ffffff60" />
-          <Text className="text-white/60 text-lg mt-4">No verifications found</Text>
+        <View className={`items-center justify-center mt-6 p-8 border border-dashed rounded-3xl ${
+          isDark ? 'border-white/15 bg-neutral-900/50' : 'border-neutral-200 bg-white'
+        }`}>
+          <ShieldCheck size={48} color={isDark ? "#ffffff40" : "#94a3b8"} />
+          <Text className={`font-bold text-base mt-3 ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+            No verifications found
+          </Text>
         </View>
       ) : (
         <View className="gap-y-4">
           {verifications.map((verification) => (
-            <View key={verification.verification_id} className="bg-white/5 border border-white/10 rounded-2xl p-4">
-              <View className="flex-row justify-between items-start mb-3 border-b border-white/10 pb-3">
+            <View 
+              key={verification.verification_id} 
+              className={`border rounded-3xl p-5 shadow-lg ${
+                isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+              }`}
+            >
+              <View className={`flex-row justify-between items-start mb-4 border-b pb-4 ${
+                isDark ? 'border-white/10' : 'border-neutral-200'
+              }`}>
                 <View className="flex-1 pr-2">
-                  <Text className="text-white/60 text-[10px] uppercase font-bold tracking-widest mb-1">Property</Text>
-                  <Text className="font-bold text-white">{getPropertyTitle(verification.property_id)}</Text>
+                  <Text className={`text-[10px] uppercase font-bold tracking-widest mb-1 ${
+                    isDark ? 'text-white/50' : 'text-neutral-500'
+                  }`}>Property</Text>
+                  <Text className={`font-bold text-base ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+                    {getPropertyTitle(verification.property_id)}
+                  </Text>
                 </View>
-                <View className="items-end">
-                  <View className="flex-row items-center gap-1 mb-1">
-                    {getStatusIcon(verification.verification_status)}
-                    <Text className={`font-bold text-xs capitalize ${getStatusColor(verification.verification_status)}`}>
-                      {verification.verification_status}
-                    </Text>
-                  </View>
-                  <Text className="text-white/60 text-[10px]">{new Date(verification.verified_at || verification.created_at).toLocaleDateString()}</Text>
+                <View className="flex-row items-center gap-1 bg-emerald-500/10 px-2.5 py-1 rounded-xl border border-emerald-500/30">
+                  {getStatusIcon(verification.status)}
+                  <Text className="text-emerald-500 font-bold text-xs capitalize ml-1">
+                    {verification.status}
+                  </Text>
                 </View>
               </View>
 
               <View className="mb-4">
-                <Text className="text-white/60 text-[10px] uppercase font-bold tracking-widest mb-1">Title Deed</Text>
-                <Text className="font-mono text-white bg-black/50 self-start px-2 py-1 rounded">{verification.title_deed_number}</Text>
+                <Text className={`text-[10px] uppercase font-bold tracking-widest mb-1 ${
+                  isDark ? 'text-white/50' : 'text-neutral-500'
+                }`}>Title Deed #</Text>
+                <Text className={`font-mono text-xs px-2.5 py-1.5 rounded-xl self-start border ${
+                  isDark ? 'bg-black/50 text-white border-white/10' : 'bg-neutral-100 text-neutral-900 border-neutral-200'
+                }`}>
+                  {verification.title_deed_number || 'N/A'}
+                </Text>
               </View>
 
               {verification.blockchain_hash && (
-                <View className="bg-black/40 p-3 rounded-lg flex-row items-center justify-between border border-white/5">
-                  <View className="flex-1 mr-2">
-                    <Text className="text-white/40 text-[10px] uppercase font-bold tracking-widest mb-1">Hash</Text>
-                    <Text className="text-[#1E3A2F] font-mono text-xs" numberOfLines={1} ellipsizeMode="middle">
+                <View className="mb-4">
+                  <Text className={`text-[10px] uppercase font-bold tracking-widest mb-1 ${
+                    isDark ? 'text-white/50' : 'text-neutral-500'
+                  }`}>Hash</Text>
+                  <TouchableOpacity 
+                    onPress={() => copyToClipboard(verification.blockchain_hash)}
+                    className={`flex-row items-center justify-between p-2.5 rounded-xl border ${
+                      isDark ? 'bg-white/5 border-white/10' : 'bg-neutral-50 border-neutral-200'
+                    }`}
+                  >
+                    <Text className="text-emerald-500 font-mono text-xs flex-1 mr-2" numberOfLines={1}>
                       {verification.blockchain_hash}
                     </Text>
-                  </View>
-                  <TouchableOpacity onPress={() => copyToClipboard(verification.blockchain_hash)} className="p-2 bg-white/10 rounded-lg">
-                    <LinkIcon size={14} color="#1E3A2F" />
+                    <LinkIcon size={14} color="#10B981" />
                   </TouchableOpacity>
                 </View>
               )}
 
-              {isAdmin && verification.verification_status === 'pending' && (
-                <View className="flex-row gap-2 mt-4 pt-4 border-t border-white/10">
-                  <TouchableOpacity 
-                    onPress={() => handleAction(verification.verification_id, 'reject')}
-                    className="flex-1 bg-red-500/20 py-2 rounded-xl flex-row items-center justify-center"
-                  >
-                    <XCircle size={14} color="#ef4444" />
-                    <Text className="text-red-500 font-bold ml-1 text-xs">Reject</Text>
-                  </TouchableOpacity>
+              {isAdmin && verification.status === 'pending' && (
+                <View className="flex-row gap-2 pt-3 border-t border-white/10">
                   <TouchableOpacity 
                     onPress={() => handleAction(verification.verification_id, 'approve')}
-                    className="flex-1 bg-[#1E3A2F] py-2 rounded-xl flex-row items-center justify-center"
+                    className="flex-1 bg-emerald-600 py-2.5 rounded-xl flex-row items-center justify-center active:scale-95 shadow-md"
                   >
-                    <CheckCircle size={14} color="#fff" />
-                    <Text className="text-white font-bold ml-1 text-xs">Approve</Text>
+                    <CheckCircle size={16} color="#fff" />
+                    <Text className="text-white font-bold ml-1.5 text-xs">Approve</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity 
+                    onPress={() => handleAction(verification.verification_id, 'reject')}
+                    className="flex-1 bg-red-500/15 border border-red-500/30 py-2.5 rounded-xl flex-row items-center justify-center active:scale-95"
+                  >
+                    <XCircle size={16} color="#ef4444" />
+                    <Text className="text-red-500 font-bold ml-1.5 text-xs">Reject</Text>
                   </TouchableOpacity>
                 </View>
               )}

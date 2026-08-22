@@ -165,73 +165,18 @@ const Register = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="role" className="text-text-primary">Account Type</Label>
-                <Select value={formData.role} onValueChange={(value) => setFormData(prev => ({ ...prev, role: value }))}>
+                <Label htmlFor="role" className="text-text-primary">I am a...</Label>
+                <Select value={formData.role === 'tenant' ? 'guest' : formData.role} onValueChange={(value) => setFormData(prev => ({ ...prev, role: value }))}>
                   <SelectTrigger className="bg-surface-alt border-border">
                     <SelectValue placeholder="Select account type" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="guest">Guest (Browse Only)</SelectItem>
-                    <SelectItem value="tenant">Tenant (Pre-registered)</SelectItem>
-                    <SelectItem value="agent">Agent (Owner/Manager)</SelectItem>
+                    <SelectItem value="guest">Renter / Guest (Looking for a home)</SelectItem>
+                    <SelectItem value="agent">Property Owner / Manager</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
-
-            {formData.role === 'tenant' && (
-              <div className="p-4 bg-surface-alt rounded-xl border border-border space-y-4">
-                <p className="text-xs text-text-primary font-bold flex items-center gap-2">
-                  <Key size={14} className="text-primary" />
-                  TENANT VERIFICATION REQUIRED
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="property_id" className="text-text-primary text-xs">Assigned Property</Label>
-                    <Select value={formData.property_id} onValueChange={(v) => {
-                      const prop = properties.find(p => p.property_id === v);
-                      console.log('[DEBUG] Selected property:', prop);
-                      console.log('[DEBUG] Rooms available:', prop?.rooms);
-                      setFormData(f => ({ ...f, property_id: v, room_number: '' }));
-                    }}>
-                      <SelectTrigger className="bg-surface-alt border-border text-sm">
-                        <SelectValue placeholder="Select property" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {properties.map(p => (
-                          <SelectItem key={p.property_id} value={p.property_id}>{p.title}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="room_number" className="text-text-primary text-xs">Unit / Room Number</Label>
-                    <Select 
-                      value={formData.room_number} 
-                      onValueChange={(v) => setFormData(f => ({ ...f, room_number: v }))}
-                      disabled={!formData.property_id}
-                    >
-                      <SelectTrigger className="bg-surface-alt border-border text-sm">
-                        <SelectValue placeholder={formData.property_id ? "Select your unit" : "Select property first"} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {properties.find(p => p.property_id === formData.property_id)?.rooms
-                          ?.filter(r => !r.is_registered)
-                          .map((room, idx) => (
-                            <SelectItem key={idx} value={room.room_number}>{room.room_number}</SelectItem>
-                          ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div className="p-3 bg-primary/5 rounded-lg border border-primary/20">
-                  <p className="text-[10px] text-primary font-bold uppercase tracking-widest mb-1">Important Note</p>
-                  <p className="text-[10px] text-text-secondary leading-relaxed">
-                    The <strong>Full Name</strong> entered above must match exactly what your Agent recorded. If registration fails, verify your official name with your Landlord.
-                  </p>
-                </div>
-              </div>
-            )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">

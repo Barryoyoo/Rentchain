@@ -15,9 +15,9 @@
         --popover: 0 0% 100%;
         --popover-foreground: 150 10% 8%;
         
-        /* Forest Green */
-        --primary: 156 32% 17%;
-        --primary-foreground: 36 29% 97%;
+        /* Vibrant Emerald Green — consistent with dark mode & mobile */
+        --primary: 154 65% 38%;
+        --primary-foreground: 0 0% 100%;
         
         --secondary: 38 20% 93%;
         --secondary-foreground: 150 10% 8%;
@@ -40,7 +40,7 @@
         
         --border: 38 12% 86%;
         --input: 38 12% 86%;
-        --ring: 156 32% 17%;
+        --ring: 154 65% 38%;
         --radius: 1rem;
 
         --surface: 0 0% 100%;
@@ -51,46 +51,46 @@
     }
 
     .dark {
-        /* Warm Charcoal & Alabaster - Organic Earthy Dark Theme */
-        --background: 150 10% 8%;
+        /* Fully Black & Alabaster - Organic Earthy Dark Theme */
+        --background: 0 0% 0%;
         --foreground: 36 29% 97%;
-        --card: 154 10% 13%;
+        --card: 154 10% 11%;
         --card-foreground: 36 29% 97%;
-        --popover: 154 10% 13%;
+        --popover: 154 10% 11%;
         --popover-foreground: 36 29% 97%;
         
-        /* Forest Green Light */
-        --primary: 154 25% 28%;
-        --primary-foreground: 36 29% 97%;
+        /* Vibrant Glowing Emerald Green for High Dark Mode Contrast */
+        --primary: 154 65% 42%;
+        --primary-foreground: 0 0% 100%;
         
-        --secondary: 154 10% 15%;
+        --secondary: 154 15% 15%;
         --secondary-foreground: 36 29% 97%;
         
-        --muted: 154 10% 15%;
-        --muted-foreground: 154 8% 70%;
+        --muted: 154 15% 15%;
+        --muted-foreground: 154 10% 75%;
         
         /* Clay Terracotta */
-        --accent: 20 53% 55%;
-        --accent-foreground: 36 29% 97%;
+        --accent: 20 65% 58%;
+        --accent-foreground: 0 0% 100%;
         
-        --destructive: 350 65% 55%;
+        --destructive: 350 70% 55%;
         --destructive-foreground: 0 0% 100%;
         
-        --success: 150 50% 40%;
-        --success-foreground: 36 29% 97%;
+        --success: 150 70% 45%;
+        --success-foreground: 0 0% 100%;
         
-        --warning: 38 90% 50%;
-        --warning-foreground: 36 29% 97%;
+        --warning: 38 95% 50%;
+        --warning-foreground: 0 0% 100%;
         
-        --border: 154 13% 21%;
-        --input: 154 13% 21%;
-        --ring: 154 25% 28%;
+        --border: 154 15% 22%;
+        --input: 154 15% 22%;
+        --ring: 154 65% 42%;
 
-        --surface: 154 10% 13%;
-        --surface-alt: 154 10% 15%;
+        --surface: 154 12% 13%;
+        --surface-alt: 154 15% 16%;
         
         --text-primary: 36 29% 97%;
-        --text-secondary: 154 8% 70%;
+        --text-secondary: 154 10% 75%;
     }
 }
 

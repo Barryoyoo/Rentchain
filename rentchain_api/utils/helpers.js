@@ -4,8 +4,7 @@ const { v4: uuidv4 } = require('uuid');
 const { db } = require('../db');
 const logger = require('./logger');
 
-// Import split modules
-const { sendEmail, sendApprovalEmail, SUPPORT_EMAIL } = require('./email');
+const { sendEmail, sendApprovalEmail, sendBookingConfirmationEmail, SUPPORT_EMAIL } = require('./email');
 const { sendSMS, normalizePhone, formatBillingMessage, SUPPORT_PHONE } = require('./sms');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'default-secret-change-in-production';
@@ -84,6 +83,7 @@ module.exports = {
   updatePropertyStatus,
   sendEmail,
   sendApprovalEmail,
+  sendBookingConfirmationEmail,
   normalizePhone,
   sendSMS,
   formatBillingMessage,

@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, TextInput, Alert, Modal } from 'react-native';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useAppTheme } from '../../../contexts/ThemeContext';
 import { authAPI, settingsAPI } from '../../../services/api';
 import { User, Building2, DollarSign, Globe, Lock, ShieldCheck, QrCode } from 'lucide-react-native';
 
 export default function SettingsScreen() {
   const { user, checkAuth, isAdmin, isSuper } = useAuth();
+  const { isDark } = useAppTheme();
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<'account' | 'agency' | 'billing' | 'system'>('account');
   
@@ -95,49 +97,80 @@ export default function SettingsScreen() {
   };
 
   return (
-    <ScrollView className="flex-1 bg-black px-4 pt-6" contentContainerStyle={{ paddingBottom: 100 }}>
+    <ScrollView 
+      className={`flex-1 px-4 pt-6 ${isDark ? 'bg-black' : 'bg-neutral-50'}`} 
+      contentContainerStyle={{ paddingBottom: 100 }}
+    >
       <View className="mb-6">
-        <Text className="text-3xl font-bold text-white">Configuration Hub</Text>
-        <Text className="text-white/60 mt-1">Identity & platform preferences</Text>
+        <Text className={`text-3xl font-black ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+          Configuration
+        </Text>
+        <Text className={`${isDark ? 'text-white/60' : 'text-neutral-500'} mt-1 text-sm`}>
+          Identity, agency & account preferences
+        </Text>
       </View>
 
       {/* Tabs */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-6 h-12" contentContainerStyle={{ gap: 8 }}>
         <TouchableOpacity 
           onPress={() => setActiveTab('account')}
-          className={`px-4 py-2 rounded-xl flex-row items-center h-10 ${activeTab === 'account' ? 'bg-[#1E3A2F]/20 border border-[#1E3A2F]' : 'bg-white/5 border border-white/10'}`}
+          className={`px-4 py-2 rounded-2xl flex-row items-center h-10 border ${
+            activeTab === 'account' 
+              ? 'bg-emerald-600 border-emerald-400' 
+              : isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200 shadow-sm'
+          }`}
         >
-          <User size={16} color={activeTab === 'account' ? '#1E3A2F' : '#ffffff60'} />
-          <Text className={`ml-2 font-bold ${activeTab === 'account' ? 'text-[#1E3A2F]' : 'text-white/60'}`}>Account</Text>
+          <User size={16} color={activeTab === 'account' ? '#fff' : isDark ? '#ffffff60' : '#64748b'} />
+          <Text className={`ml-2 font-bold text-xs ${activeTab === 'account' ? 'text-white' : isDark ? 'text-white/60' : 'text-neutral-700'}`}>
+            Account
+          </Text>
         </TouchableOpacity>
 
         {isAdmin && (
           <TouchableOpacity 
             onPress={() => setActiveTab('agency')}
-            className={`px-4 py-2 rounded-xl flex-row items-center h-10 ${activeTab === 'agency' ? 'bg-[#1E3A2F]/20 border border-[#1E3A2F]' : 'bg-white/5 border border-white/10'}`}
+            className={`px-4 py-2 rounded-2xl flex-row items-center h-10 border ${
+              activeTab === 'agency' 
+                ? 'bg-emerald-600 border-emerald-400' 
+                : isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200 shadow-sm'
+            }`}
           >
-            <Building2 size={16} color={activeTab === 'agency' ? '#1E3A2F' : '#ffffff60'} />
-            <Text className={`ml-2 font-bold ${activeTab === 'agency' ? 'text-[#1E3A2F]' : 'text-white/60'}`}>Agency</Text>
+            <Building2 size={16} color={activeTab === 'agency' ? '#fff' : isDark ? '#ffffff60' : '#64748b'} />
+            <Text className={`ml-2 font-bold text-xs ${activeTab === 'agency' ? 'text-white' : isDark ? 'text-white/60' : 'text-neutral-700'}`}>
+              Agency
+            </Text>
           </TouchableOpacity>
         )}
 
         {isAdmin && (
           <TouchableOpacity 
             onPress={() => setActiveTab('billing')}
-            className={`px-4 py-2 rounded-xl flex-row items-center h-10 ${activeTab === 'billing' ? 'bg-[#1E3A2F]/20 border border-[#1E3A2F]' : 'bg-white/5 border border-white/10'}`}
+            className={`px-4 py-2 rounded-2xl flex-row items-center h-10 border ${
+              activeTab === 'billing' 
+                ? 'bg-emerald-600 border-emerald-400' 
+                : isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200 shadow-sm'
+            }`}
           >
-            <DollarSign size={16} color={activeTab === 'billing' ? '#1E3A2F' : '#ffffff60'} />
-            <Text className={`ml-2 font-bold ${activeTab === 'billing' ? 'text-[#1E3A2F]' : 'text-white/60'}`}>Billing</Text>
+            <DollarSign size={16} color={activeTab === 'billing' ? '#fff' : isDark ? '#ffffff60' : '#64748b'} />
+            <Text className={`ml-2 font-bold text-xs ${activeTab === 'billing' ? 'text-white' : isDark ? 'text-white/60' : 'text-neutral-700'}`}>
+              Billing
+            </Text>
           </TouchableOpacity>
         )}
 
         {isSuper && (
           <TouchableOpacity 
             onPress={() => setActiveTab('system')}
-            className={`px-4 py-2 rounded-xl flex-row items-center h-10 ${activeTab === 'system' ? 'bg-[#1E3A2F]/20 border border-[#1E3A2F]' : 'bg-white/5 border border-white/10'}`}
+            className={`px-4 py-2 rounded-2xl flex-row items-center h-10 border ${
+              activeTab === 'system' 
+                ? 'bg-emerald-600 border-emerald-400' 
+                : isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200 shadow-sm'
+            }`}
           >
-            <Globe size={16} color={activeTab === 'system' ? '#1E3A2F' : '#ffffff60'} />
-            <Text className={`ml-2 font-bold ${activeTab === 'system' ? 'text-[#1E3A2F]' : 'text-white/60'}`}>System</Text>
+            <Globe size={16} color={activeTab === 'system' ? '#fff' : isDark ? '#ffffff60' : '#64748b'} />
+            <Text className={`ml-2 font-bold text-xs ${activeTab === 'system' ? 'text-white' : isDark ? 'text-white/60' : 'text-neutral-700'}`}>
+              System
+            </Text>
           </TouchableOpacity>
         )}
       </ScrollView>
@@ -145,136 +178,136 @@ export default function SettingsScreen() {
       {/* Content */}
       {activeTab === 'account' && (
         <View className="gap-y-6">
-          <View className="bg-white/5 border border-white/10 rounded-2xl p-4">
+          <View className={`border rounded-3xl p-5 shadow-lg ${
+            isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+          }`}>
             <View className="flex-row items-center mb-4">
-              <User size={20} color="#1E3A2F" />
-              <Text className="text-white font-bold ml-2">Personal Profile</Text>
+              <User size={20} color="#10B981" />
+              <Text className={`font-black ml-2 text-base ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+                Personal Profile
+              </Text>
             </View>
             <View className="gap-y-4">
               <View>
-                <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Full Name</Text>
-                <TextInput className="bg-black/40 border border-white/10 text-white p-3 rounded-xl" value={user?.name || ''} editable={false} />
+                <Text className={`text-xs font-bold uppercase tracking-widest mb-1 ${
+                  isDark ? 'text-white/60' : 'text-neutral-500'
+                }`}>Full Name</Text>
+                <TextInput 
+                  className={`p-3 rounded-xl font-medium border ${
+                    isDark ? 'bg-black/40 border-white/10 text-white' : 'bg-neutral-50 border-neutral-200 text-neutral-900'
+                  }`} 
+                  value={user?.name || ''} 
+                  editable={false} 
+                />
               </View>
               <View>
-                <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Email Address</Text>
-                <TextInput className="bg-black/40 border border-white/10 text-white p-3 rounded-xl" value={user?.email || ''} editable={false} />
-              </View>
-              <View>
-                <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Linked Agency</Text>
-                <TextInput className="bg-black/40 border border-white/10 text-white p-3 rounded-xl" value={user?.company_id || 'System Native'} editable={false} />
+                <Text className={`text-xs font-bold uppercase tracking-widest mb-1 ${
+                  isDark ? 'text-white/60' : 'text-neutral-500'
+                }`}>Email Address</Text>
+                <TextInput 
+                  className={`p-3 rounded-xl font-medium border ${
+                    isDark ? 'bg-black/40 border-white/10 text-white' : 'bg-neutral-50 border-neutral-200 text-neutral-900'
+                  }`} 
+                  value={user?.email || ''} 
+                  editable={false} 
+                />
               </View>
             </View>
           </View>
 
-          <View className="bg-white/5 border border-white/10 rounded-2xl p-4">
+          <View className={`border rounded-3xl p-5 shadow-lg ${
+            isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+          }`}>
             <View className="flex-row items-center mb-4">
-              <Lock size={20} color="#1E3A2F" />
-              <Text className="text-white font-bold ml-2">Security Keys</Text>
+              <Lock size={20} color="#10B981" />
+              <Text className={`font-black ml-2 text-base ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+                Security & Password
+              </Text>
             </View>
             <View className="gap-y-4">
               <View>
-                <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Current Password</Text>
-                <TextInput className="bg-black/40 border border-white/10 text-white p-3 rounded-xl" secureTextEntry value={passwordState.currentPassword} onChangeText={(t) => setPasswordState(p => ({...p, currentPassword: t}))} />
+                <Text className={`text-xs font-bold uppercase tracking-widest mb-1 ${
+                  isDark ? 'text-white/60' : 'text-neutral-500'
+                }`}>Current Password</Text>
+                <TextInput 
+                  className={`p-3 rounded-xl border ${
+                    isDark ? 'bg-white/10 border-white/20 text-white' : 'bg-neutral-50 border-neutral-300 text-neutral-900'
+                  }`} 
+                  secureTextEntry 
+                  value={passwordState.currentPassword} 
+                  onChangeText={(t) => setPasswordState(p => ({...p, currentPassword: t}))} 
+                />
               </View>
               <View>
-                <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">New Password</Text>
-                <TextInput className="bg-black/40 border border-white/10 text-white p-3 rounded-xl" secureTextEntry value={passwordState.newPassword} onChangeText={(t) => setPasswordState(p => ({...p, newPassword: t}))} />
+                <Text className={`text-xs font-bold uppercase tracking-widest mb-1 ${
+                  isDark ? 'text-white/60' : 'text-neutral-500'
+                }`}>New Password</Text>
+                <TextInput 
+                  className={`p-3 rounded-xl border ${
+                    isDark ? 'bg-white/10 border-white/20 text-white' : 'bg-neutral-50 border-neutral-300 text-neutral-900'
+                  }`} 
+                  secureTextEntry 
+                  value={passwordState.newPassword} 
+                  onChangeText={(t) => setPasswordState(p => ({...p, newPassword: t}))} 
+                />
               </View>
-              <View>
-                <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Confirm Password</Text>
-                <TextInput className="bg-black/40 border border-white/10 text-white p-3 rounded-xl" secureTextEntry value={passwordState.confirmPassword} onChangeText={(t) => setPasswordState(p => ({...p, confirmPassword: t}))} />
-              </View>
-              <TouchableOpacity onPress={handleChangePassword} disabled={loading} className="bg-[#1E3A2F] p-3 rounded-xl items-center">
-                <Text className="text-white font-bold">Update Credentials</Text>
+              <TouchableOpacity 
+                onPress={handleChangePassword}
+                disabled={loading}
+                className="bg-emerald-600 py-3 rounded-2xl items-center justify-center shadow-md active:scale-95 mt-2"
+              >
+                <Text className="text-white font-black text-xs">Update Password</Text>
               </TouchableOpacity>
             </View>
           </View>
-
         </View>
       )}
 
-      {activeTab === 'agency' && isAdmin && (
-        <View className="bg-white/5 border border-white/10 rounded-2xl p-4">
+      {activeTab === 'agency' && (
+        <View className={`border rounded-3xl p-5 shadow-lg ${
+          isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+        }`}>
           <View className="flex-row items-center mb-4">
-            <Building2 size={20} color="#1E3A2F" />
-            <Text className="text-white font-bold ml-2">Agency Foundation</Text>
+            <Building2 size={20} color="#10B981" />
+            <Text className={`font-black ml-2 text-base ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+              Agency Profile
+            </Text>
           </View>
           <View className="gap-y-4">
             <View>
-              <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Agency Name</Text>
-              <TextInput className="bg-black/40 border border-white/10 text-white p-3 rounded-xl" value={agencySettings.name} onChangeText={(t) => setAgencySettings(p => ({...p, name: t}))} />
+              <Text className={`text-xs font-bold uppercase tracking-widest mb-1 ${
+                isDark ? 'text-white/60' : 'text-neutral-500'
+              }`}>Agency Name</Text>
+              <TextInput 
+                className={`p-3 rounded-xl border font-medium ${
+                  isDark ? 'bg-white/10 border-white/20 text-white' : 'bg-neutral-50 border-neutral-300 text-neutral-900'
+                }`}
+                value={agencySettings.name} 
+                onChangeText={(t) => setAgencySettings(p => ({...p, name: t}))} 
+              />
             </View>
             <View>
-              <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Official Email</Text>
-              <TextInput className="bg-black/40 border border-white/10 text-white p-3 rounded-xl" value={agencySettings.email} onChangeText={(t) => setAgencySettings(p => ({...p, email: t}))} keyboardType="email-address" />
+              <Text className={`text-xs font-bold uppercase tracking-widest mb-1 ${
+                isDark ? 'text-white/60' : 'text-neutral-500'
+              }`}>Contact Email</Text>
+              <TextInput 
+                className={`p-3 rounded-xl border font-medium ${
+                  isDark ? 'bg-white/10 border-white/20 text-white' : 'bg-neutral-50 border-neutral-300 text-neutral-900'
+                }`}
+                value={agencySettings.email} 
+                onChangeText={(t) => setAgencySettings(p => ({...p, email: t}))} 
+              />
             </View>
-            <View>
-              <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Support Phone</Text>
-              <TextInput className="bg-black/40 border border-white/10 text-white p-3 rounded-xl" value={agencySettings.phone} onChangeText={(t) => setAgencySettings(p => ({...p, phone: t}))} keyboardType="phone-pad" />
-            </View>
-            <View>
-              <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Physical Address</Text>
-              <TextInput className="bg-black/40 border border-white/10 text-white p-3 rounded-xl" value={agencySettings.address} onChangeText={(t) => setAgencySettings(p => ({...p, address: t}))} />
-            </View>
-            <TouchableOpacity onPress={handleUpdateAgency} disabled={loading} className="bg-[#1E3A2F] p-3 rounded-xl items-center mt-2">
-              <Text className="text-white font-bold">Save Business Profile</Text>
+            <TouchableOpacity 
+              onPress={handleUpdateAgency}
+              disabled={loading}
+              className="bg-emerald-600 py-3 rounded-2xl items-center justify-center shadow-md active:scale-95 mt-2"
+            >
+              <Text className="text-white font-black text-xs">Save Agency Details</Text>
             </TouchableOpacity>
           </View>
         </View>
       )}
-
-      {activeTab === 'billing' && isAdmin && (
-        <View className="bg-white/5 border border-white/10 rounded-2xl p-4">
-          <View className="flex-row items-center mb-4">
-            <DollarSign size={20} color="#1E3A2F" />
-            <Text className="text-white font-bold ml-2">M-Pesa Collections</Text>
-          </View>
-          <View className="gap-y-4">
-            <View>
-              <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">M-Pesa Till Number</Text>
-              <TextInput className="bg-black/40 border border-white/10 text-white p-3 rounded-xl" value={agencySettings.mpesa_till} onChangeText={(t) => setAgencySettings(p => ({...p, mpesa_till: t}))} keyboardType="number-pad" />
-            </View>
-            <View>
-              <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">M-Pesa Paybill</Text>
-              <TextInput className="bg-black/40 border border-white/10 text-white p-3 rounded-xl" value={agencySettings.mpesa_paybill} onChangeText={(t) => setAgencySettings(p => ({...p, mpesa_paybill: t}))} keyboardType="number-pad" />
-            </View>
-            <TouchableOpacity onPress={handleUpdateAgency} disabled={loading} className="bg-[#1E3A2F] p-3 rounded-xl items-center mt-2">
-              <Text className="text-white font-bold">Save Billing Config</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      )}
-
-      {activeTab === 'system' && isSuper && (
-        <View className="bg-white/5 border border-white/10 rounded-2xl p-4">
-          <View className="flex-row items-center mb-4">
-            <Globe size={20} color="#1E3A2F" />
-            <Text className="text-white font-bold ml-2">Global Platform Config</Text>
-          </View>
-          <View className="gap-y-4">
-            <View>
-              <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Platform Name</Text>
-              <TextInput className="bg-black/40 border border-white/10 text-white p-3 rounded-xl" value={systemSettings.site_name} onChangeText={(t) => setSystemSettings(p => ({...p, site_name: t}))} />
-            </View>
-            <View>
-              <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Support Email</Text>
-              <TextInput className="bg-black/40 border border-white/10 text-white p-3 rounded-xl" value={systemSettings.support_email} onChangeText={(t) => setSystemSettings(p => ({...p, support_email: t}))} />
-            </View>
-            <View>
-              <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Support Phone</Text>
-              <TextInput className="bg-black/40 border border-white/10 text-white p-3 rounded-xl" value={systemSettings.support_phone} onChangeText={(t) => setSystemSettings(p => ({...p, support_phone: t}))} />
-            </View>
-            <View>
-              <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Revenue Fee (%)</Text>
-              <TextInput className="bg-black/40 border border-white/10 text-white p-3 rounded-xl" value={systemSettings.platform_fee} onChangeText={(t) => setSystemSettings(p => ({...p, platform_fee: t}))} keyboardType="numeric" />
-            </View>
-            <TouchableOpacity onPress={handleUpdateSystem} disabled={loading} className="bg-[#1E3A2F] p-3 rounded-xl items-center mt-2">
-              <Text className="text-white font-bold">Apply Global Changes</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      )}
-
     </ScrollView>
   );
 }

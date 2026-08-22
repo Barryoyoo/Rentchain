@@ -33,7 +33,7 @@ export default function AuditLogsScreen() {
   const getActionColor = (action: string) => {
     const baseAction = action.split('_')[0];
     switch (baseAction) {
-      case 'login': case 'login_2fa': case 'create': case 'approve': case 'unfreeze': return 'text-[#1E3A2F]';
+      case 'login': case 'login_2fa': case 'create': case 'approve': case 'unfreeze': return 'text-[#10B981]';
       case 'update': case 'freeze': return 'text-yellow-500';
       case 'delete': case 'reject': return 'text-red-500';
       default: return 'text-white/60';
@@ -42,12 +42,12 @@ export default function AuditLogsScreen() {
 
   const getResourceIcon = (resourceType: string) => {
     switch (resourceType) {
-      case 'user': return <User size={14} color="#1E3A2F" />;
+      case 'user': return <User size={14} color="#10B981" />;
       case 'property': return <Building2 size={14} color="#3b82f6" />;
       case 'verification': return <ShieldCheck size={14} color="#eab308" />;
       case 'transaction': return <DollarSign size={14} color="#a855f7" />;
-      case 'tenant': return <Users size={14} color="#1E3A2F" />;
-      case 'auth': return <ShieldCheck size={14} color="#1E3A2F" />;
+      case 'tenant': return <Users size={14} color="#10B981" />;
+      case 'auth': return <ShieldCheck size={14} color="#10B981" />;
       default: return <FileText size={14} color="#ffffff60" />;
     }
   };
@@ -85,7 +85,7 @@ export default function AuditLogsScreen() {
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color="#1E3A2F" className="mt-10" />
+        <ActivityIndicator size="large" color="#10B981" className="mt-10" />
       ) : filteredLogs.length === 0 ? (
         <View className="bg-white/5 rounded-2xl p-8 items-center justify-center mt-4">
           <FileText size={48} color="#ffffff60" />
@@ -97,8 +97,8 @@ export default function AuditLogsScreen() {
             <View key={log.log_id} className="bg-white/5 border border-white/10 rounded-2xl p-4">
               <View className="flex-row justify-between items-start mb-2">
                 <View className="flex-row items-center gap-2 flex-1">
-                  <View className="w-6 h-6 rounded-full bg-[#1E3A2F]/20 items-center justify-center">
-                    <Text className="text-[#1E3A2F] text-[10px] font-bold">
+                  <View className="w-6 h-6 rounded-full bg-[#10B981]/20 items-center justify-center">
+                    <Text className="text-[#10B981] text-[10px] font-bold">
                       {log.user_email?.charAt(0).toUpperCase()}
                     </Text>
                   </View>

@@ -152,39 +152,67 @@ const TenantRent = () => {
               </p>
             </div>
 
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="phoneNumber" className="text-sm font-bold text-text-primary">M-Pesa Phone Number</Label>
-                <Input
-                  id="phoneNumber"
-                  placeholder="e.g. 0712345678 or 254712345678"
-                  value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  className="bg-surface-alt border-border text-lg tracking-wide"
-                />
-              </div>
+            {overview.agreement_accepted ? (
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="phoneNumber" className="text-sm font-bold text-text-primary">M-Pesa Phone Number</Label>
+                  <Input
+                    id="phoneNumber"
+                    placeholder="e.g. 0712345678 or 254712345678"
+                    value={phoneNumber}
+                    onChange={(e) => setPhoneNumber(e.target.value)}
+                    className="bg-surface-alt border-border text-lg tracking-wide"
+                  />
+                </div>
 
-              <Button 
-                onClick={handleSTKPush} 
-                disabled={paying || (overview.balance <= 0) || !phoneNumber}
-                className="w-full bg-primary hover:bg-primary-hover text-white py-6 text-lg font-bold shadow-xl shadow-primary/20"
-              >
-                {paying ? (
-                  <span className="flex items-center gap-2">
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                    Processing...
-                  </span>
-                ) : (
-                  <span className="flex items-center gap-2">
-                    <DeviceMobile size={24} />
-                    Pay via M-Pesa
-                  </span>
-                )}
-              </Button>
-              <p className="text-[10px] text-center text-text-secondary leading-relaxed">
-                Clicking pay will trigger a secure STK push to the phone number entered above.
-              </p>
-            </div>
+                <Button 
+                  onClick={handleSTKPush} 
+                  disabled={paying || (overview.balance <= 0) || !phoneNumber}
+                  className="w-full bg-primary hover:bg-primary-hover text-white py-6 text-lg font-bold shadow-xl shadow-primary/20"
+                >
+                  {paying ? (
+                    <span className="flex items-center gap-2">
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                      Processing...
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-2">
+                      <DeviceMobile size={24} />
+                      Pay via M-Pesa
+                    </span>
+                  )}
+                </Button>
+                <p className="text-[10px] text-center text-text-secondary leading-relaxed">
+                  Clicking pay will trigger a secure STK push to the phone number entered above.
+                </p>
+              </div>
+            ) : (
+              <div className="bg-warning/10 border border-warning/30 rounded-xl p-6 text-center space-y-4">
+                <Info size={32} className="text-warning mx-auto" />
+                <div>
+                  <h3 className="font-bold text-text-primary mb-1">Agreement Required</h3>
+                  <p className="text-xs text-text-secondary">You must accept your lease agreement before you can make payments.</p>
+                </div>
+                <Button 
+                  onClick={async () => {
+                    try {
+                      setPaying(true);
+                      await import('../../../services/api').then(m => m.tenantsAPI.acceptAgreement());
+                      toast.success('Agreement accepted');
+                      fetchData();
+                    } catch(err) {
+                      toast.error('Failed to accept agreement');
+                    } finally {
+                      setPaying(false);
+                    }
+                  }}
+                  disabled={paying}
+                  className="w-full bg-warning hover:bg-warning-hover text-white font-bold"
+                >
+                  {paying ? 'Processing...' : 'Accept Lease Agreement'}
+                </Button>
+              </div>
+            )}
 
             <div className="p-4 bg-surface rounded-xl border border-primary/10 flex items-start gap-3">
               <Info size={16} className="text-primary mt-0.5" />

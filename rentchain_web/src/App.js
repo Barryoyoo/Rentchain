@@ -4,6 +4,7 @@ import { ThemeProvider } from 'next-themes';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { CompanyProvider, useCompany } from './contexts/CompanyContext';
 import { Toaster } from './components/ui/sonner';
+import { ChatbotWidget } from './components/ui/ChatbotWidget';
 
 // Auth Pages
 import Login from './pages/auth/Login';
@@ -34,6 +35,7 @@ import SuperAdminBilling from './pages/dashboard/superadmin/SuperAdminBilling';
 import LeaseAgreement from './pages/dashboard/tenants/LeaseAgreement';
 import TenantRent from './pages/dashboard/tenants/TenantRent';
 import MaintenanceRequests from './pages/dashboard/communities/MaintenanceRequests';
+import Bookings from './pages/dashboard/bookings/Bookings';
 
 // Public Pages
 import Home from './pages/public/Home';
@@ -202,11 +204,11 @@ function AppRoutes() {
       />
       <Route
         path="/get-started"
-        element={
-          <PublicRoute>
-            <GetStarted />
-          </PublicRoute>
-        }
+        element={<GetStarted />}
+      />
+      <Route
+        path="/platform-security"
+        element={<PlatformSecurity />}
       />
       <Route
         path="/pending"
@@ -251,6 +253,7 @@ function AppRoutes() {
         <Route path="verifications" element={<Verifications />} />
         <Route path="analytics" element={<Analytics />} />
         <Route path="communities" element={<Communities />} />
+        <Route path="bookings" element={<Bookings />} />
         <Route path="settings" element={<Settings />} />
         <Route path="tenants/:id/lease" element={<LeaseAgreement />} />
         <Route path="lease" element={<LeaseAgreement />} />
@@ -309,6 +312,7 @@ function App() {
         <CompanyProvider>
           <AuthProvider>
             <AppRoutes />
+            <ChatbotWidget />
             <Toaster position="top-right" richColors />
           </AuthProvider>
         </CompanyProvider>

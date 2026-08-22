@@ -1,10 +1,9 @@
 const express = require('express');
 const { db } = require('../../db');
-const { requireRole } = require('../../middleware/auth');
 
 const router = express.Router();
 
-router.get('/bookings/check-availability', requireRole(['agent', 'admin']), async (req, res) => {
+router.get('/bookings/check-availability', async (req, res) => {
   try {
     const { property_id, room_number, check_in_date, check_out_date } = req.query;
 

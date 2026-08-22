@@ -50,6 +50,7 @@ export const AuthProvider = ({ children }) => {
     try {
       const response = await axios.get(`${API_URL}/api/auth/me`, {
         withCredentials: true,
+        timeout: 4000,
       });
       setUser(response.data);
     } catch (err) {
@@ -60,7 +61,13 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
+    let isMounted = true;
     checkAuth();
+    // Safety fallback: Force disable loading spinner after 3.5 seconds if network hangs
+    const timer = setTimeout(() => {
+      if (isMounted) setLoading(false);
+    }, 3500);
+    return () => { isMounted = false; clearTimeout(timer); };
   }, [checkAuth]);
 
   const login = async (email, password, selected_profile = null) => {

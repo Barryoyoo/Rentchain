@@ -8,4 +8,5 @@ export const tenantsAPI = {
   delete: (tenantId) => api.delete(`/tenants/${tenantId}`),
   getMe: () => api.get('/tenants/me'),
   sendBill: (tenantId) => api.post(`/tenants/${tenantId}/send-bill`),
+  acceptAgreement: () => api.post('/tenants/accept-agreement'),
 };

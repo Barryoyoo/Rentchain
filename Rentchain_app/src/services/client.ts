@@ -4,20 +4,20 @@ import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 const getBackendURL = () => {
-  if (process.env.EXPO_PUBLIC_BACKEND_URL) {
-    return process.env.EXPO_PUBLIC_BACKEND_URL;
-  }
-  
   if (__DEV__) {
     const hostUri = Constants?.expoConfig?.hostUri;
     if (hostUri) {
       const hostIp = hostUri.split(':')[0];
-      return `http://${hostIp}:8000`;
+      return `http://${hostIp}:8080`;
     }
     if (Platform.OS === 'android') {
-      return 'http://10.0.2.2:8000';
+      return 'http://10.0.2.2:8080';
     }
-    return 'http://localhost:8000';
+    return 'http://localhost:8080';
+  }
+
+  if (process.env.EXPO_PUBLIC_BACKEND_URL) {
+    return process.env.EXPO_PUBLIC_BACKEND_URL;
   }
   
   return 'https://api.rentchain.co';
@@ -28,6 +28,7 @@ const API_URL = getBackendURL();
 export const api = axios.create({
   baseURL: `${API_URL}/api`,
   withCredentials: true,
+  timeout: 8000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -52,5 +53,19 @@ api.interceptors.request.use(async (config) => {
 }, (error) => {
   return Promise.reject(error);
 });
+
+// Clean response interceptor to handle session expiration seamlessly
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    if (error.response?.status === 401) {
+      // Cleanly ignore 401 on status check without crashing app
+      if (error.config?.url?.includes('/auth/me') || error.config?.url?.includes('/auth/logout')) {
+        return Promise.reject({ isAuthCheck: true, ...error });
+      }
+    }
+    return Promise.reject(error);
+  }
+);
 
 export default api;

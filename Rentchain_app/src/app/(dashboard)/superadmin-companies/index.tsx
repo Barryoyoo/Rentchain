@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, ActivityIndicator, TouchableOpacity, RefreshControl } from 'react-native';
 import { Building2, CheckCircle, Clock, Link as LinkIcon, ShieldCheck } from 'lucide-react-native';
-import { api } from '@/services/api';
+import { api } from '../../../services/api';
+import { useAppTheme } from '../../../contexts/ThemeContext';
 
 export default function SuperAdminCompanies() {
+  const { isDark } = useAppTheme();
   const [companies, setCompanies] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -41,29 +43,35 @@ export default function SuperAdminCompanies() {
 
   if (loading) {
     return (
-      <View className="flex-1 items-center justify-center bg-gray-50 dark:bg-gray-900">
-        <ActivityIndicator size="large" color="#1E3A2F" />
+      <View className={`flex-1 items-center justify-center ${isDark ? 'bg-black' : 'bg-neutral-50'}`}>
+        <ActivityIndicator size="large" color="#10B981" />
       </View>
     );
   }
 
   return (
-    <View className="flex-1 bg-gray-50 dark:bg-gray-900">
-      <View className="p-4 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
-        <Text className="text-2xl font-bold text-gray-900 dark:text-white">Agency Registry</Text>
-        <Text className="text-gray-500 dark:text-gray-400 mt-1">Manage and approve real estate companies.</Text>
+    <View className={`flex-1 ${isDark ? 'bg-black' : 'bg-neutral-50'}`}>
+      <View className={`p-4 border-b ${isDark ? 'bg-neutral-900 border-white/10' : 'bg-white border-neutral-200'}`}>
+        <Text className={`text-2xl font-black ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+          Agency Registry
+        </Text>
+        <Text className={`${isDark ? 'text-white/60' : 'text-neutral-500'} mt-1 text-xs`}>
+          Manage and approve real estate companies.
+        </Text>
         
-        <View className="flex-row mt-4 bg-gray-100 dark:bg-gray-700 rounded-lg p-1">
+        <View className={`flex-row mt-4 rounded-xl p-1 border ${
+          isDark ? 'bg-white/5 border-white/10' : 'bg-neutral-100 border-neutral-200'
+        }`}>
           {['all', 'pending', 'active', 'frozen'].map((f) => (
             <TouchableOpacity
               key={f}
               onPress={() => setFilter(f)}
-              className={`flex-1 items-center py-2 rounded-md ${
-                filter === f ? 'bg-[#1E3A2F] shadow-sm' : ''
+              className={`flex-1 items-center py-2 rounded-lg ${
+                filter === f ? 'bg-emerald-600 shadow-sm' : ''
               }`}
             >
               <Text className={`text-xs font-bold uppercase tracking-wider ${
-                filter === f ? 'text-white' : 'text-gray-500 dark:text-gray-400'
+                filter === f ? 'text-white' : isDark ? 'text-white/60' : 'text-neutral-600'
               }`}>
                 {f}
               </Text>
@@ -74,89 +82,39 @@ export default function SuperAdminCompanies() {
 
       <ScrollView 
         className="flex-1 p-4"
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchCompanies(); }} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); fetchCompanies(); }} tintColor="#10B981" />}
       >
-        <View className="space-y-4 pb-20">
+        <View className="gap-y-4 pb-20">
           {filteredCompanies.map((c) => (
-            <View key={c.company_id} className="bg-white dark:bg-gray-800 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-700">
-              <View className={`h-1.5 w-full ${
-                c.status === 'active' ? 'bg-[#1E3A2F]' : 
-                c.status === 'pending' ? 'bg-[#f59e0b]' : 'bg-[#ef4444]'
-              }`} />
-              <View className="p-4">
-                <View className="flex-row justify-between items-start">
-                  <View className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-xl items-center justify-center border border-gray-200 dark:border-gray-600">
-                    <Building2 size={24} color="#9ca3af" />
-                  </View>
-                  <View className={`px-2 py-1 rounded-full ${
-                    c.status === 'active' ? 'bg-green-100 dark:bg-green-900/30' : 
-                    c.status === 'pending' ? 'bg-amber-100 dark:bg-amber-900/30' : 'bg-red-100 dark:bg-red-900/30'
-                  }`}>
-                    <Text className={`text-[10px] font-black uppercase tracking-widest ${
-                      c.status === 'active' ? 'text-green-700 dark:text-green-400' : 
-                      c.status === 'pending' ? 'text-amber-700 dark:text-amber-400' : 'text-red-700 dark:text-red-400'
-                    }`}>
-                      {c.status}
-                    </Text>
-                  </View>
-                </View>
-
-                <Text className="text-xl font-bold text-gray-900 dark:text-white mt-3">{c.name}</Text>
-                <View className="flex-row items-center mt-1">
-                  <LinkIcon size={12} color="#6b7280" />
-                  <Text className="text-xs text-gray-500 dark:text-gray-400 ml-1">{c.subdomain}.rentchain.co.ke</Text>
-                </View>
-
-                <View className="flex-row gap-4 mt-4">
-                  <View className="flex-1 bg-gray-50 dark:bg-gray-700/50 p-3 rounded-xl border border-gray-100 dark:border-gray-700">
-                    <Text className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Properties</Text>
-                    <Text className="text-xl font-bold text-gray-900 dark:text-white mt-1">{c.property_count || 0}</Text>
-                  </View>
-                  <View className="flex-1 bg-gray-50 dark:bg-gray-700/50 p-3 rounded-xl border border-gray-100 dark:border-gray-700">
-                    <Text className="text-[10px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Tenants</Text>
-                    <Text className="text-xl font-bold text-gray-900 dark:text-white mt-1">{c.tenant_count || 0}</Text>
-                  </View>
-                </View>
-
-                <View className="flex-row gap-2 mt-4">
-                  {c.status === 'pending' && (
-                    <TouchableOpacity 
-                      className="flex-1 flex-row items-center justify-center bg-[#1E3A2F] rounded-lg py-2"
-                      onPress={() => handleStatusUpdate(c.company_id, 'active')}
-                    >
-                      <CheckCircle size={16} color="white" className="mr-1" />
-                      <Text className="text-white font-bold ml-1">Approve</Text>
-                    </TouchableOpacity>
-                  )}
-                  {c.status === 'active' && (
-                    <TouchableOpacity 
-                      className="flex-1 flex-row items-center justify-center border border-red-200 dark:border-red-900/50 rounded-lg py-2"
-                      onPress={() => handleStatusUpdate(c.company_id, 'frozen')}
-                    >
-                      <Clock size={16} color="#ef4444" className="mr-1" />
-                      <Text className="text-red-500 dark:text-red-400 font-bold ml-1">Freeze</Text>
-                    </TouchableOpacity>
-                  )}
-                  {c.status === 'frozen' && (
-                    <TouchableOpacity 
-                      className="flex-1 flex-row items-center justify-center bg-[#1E3A2F] rounded-lg py-2"
-                      onPress={() => handleStatusUpdate(c.company_id, 'active')}
-                    >
-                      <CheckCircle size={16} color="white" className="mr-1" />
-                      <Text className="text-white font-bold ml-1">Activate</Text>
-                    </TouchableOpacity>
-                  )}
+            <View 
+              key={c.company_id || c._id}
+              className={`p-5 rounded-3xl border shadow-md ${
+                isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+              }`}
+            >
+              <View className="flex-row items-center justify-between mb-3">
+                <Text className={`font-black text-lg ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+                  {c.name}
+                </Text>
+                <View className="bg-emerald-500/10 px-2.5 py-1 rounded-xl border border-emerald-500/30">
+                  <Text className="text-emerald-500 font-bold text-xs capitalize">{c.status}</Text>
                 </View>
               </View>
+
+              <Text className={`text-xs mb-4 ${isDark ? 'text-white/70' : 'text-neutral-600'}`}>
+                {c.contact_email} • {c.contact_phone || 'No phone'}
+              </Text>
+
+              {c.status === 'pending' && (
+                <TouchableOpacity 
+                  onPress={() => handleStatusUpdate(c.company_id || c._id, 'active')}
+                  className="bg-emerald-600 py-2.5 rounded-xl items-center justify-center shadow-sm active:scale-95"
+                >
+                  <Text className="text-white font-black text-xs">Approve Agency</Text>
+                </TouchableOpacity>
+              )}
             </View>
           ))}
-
-          {filteredCompanies.length === 0 && (
-            <View className="py-20 items-center">
-              <Building2 size={48} color="#9ca3af" opacity={0.5} />
-              <Text className="text-lg font-bold text-gray-500 dark:text-gray-400 mt-4">No agencies found</Text>
-            </View>
-          )}
         </View>
       </ScrollView>
     </View>

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Reveal, RevealLine } from '../components/HomeAnimations';
 import { PropertyCard } from '../../../../components/ui/PropertyCard';
 import { Buildings } from '@phosphor-icons/react';
@@ -12,7 +12,7 @@ export default function ListingsSection({ properties, loading, category, doCat }
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
           <div>
             <Reveal><RevealLine /></Reveal>
-            <Reveal delay={100}><p className="text-sm font-bold uppercase tracking-widest mt-4 mb-3" style={{ color: '#1E3A2F' }}>Live Now</p></Reveal>
+            <Reveal delay={100}><p className="text-sm font-bold uppercase tracking-widest mt-4 mb-3" style={{ color: '#10B981' }}>Live Now</p></Reveal>
             <Reveal delay={150}><h2 className="text-4xl md:text-5xl font-heading font-black" style={{ color: 'hsl(var(--text-primary))' }}>Featured Properties</h2></Reveal>
           </div>
           <Reveal delay={200}>
@@ -21,7 +21,7 @@ export default function ListingsSection({ properties, loading, category, doCat }
                 <button key={c} onClick={() => doCat(c)}
                   className="px-4 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap"
                   style={category === c
-                    ? { background: '#1E3A2F', color: 'white', boxShadow: '0 2px 12px rgba(30,58,47,0.4)' }
+                    ? { background: '#10B981', color: 'white', boxShadow: '0 2px 12px rgba(30,58,47,0.4)' }
                     : { color: 'hsl(var(--text-secondary))' }}>
                   {c}
                 </button>

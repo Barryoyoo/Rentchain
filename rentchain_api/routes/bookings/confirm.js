@@ -1,7 +1,7 @@
 const express = require('express');
 const { db } = require('../../db');
 const { requireRole, logAudit } = require('../../middleware/auth');
-const { logger } = require('../../utils/helpers');
+const { logger, sendBookingConfirmationEmail, generateUUID } = require('../../utils/helpers');
 
 const router = express.Router();
 
@@ -20,6 +20,7 @@ router.put('/bookings/:id/confirm', requireRole(['agent', 'admin']), async (req,
 
     // Check one final time for date overlaps before confirming
     const overlapping = await db.collection('bookings').findOne({
+      booking_id: { $ne: booking.booking_id },
       property_id: booking.property_id,
       room_number: booking.room_number,
       status: 'confirmed',
@@ -31,15 +32,60 @@ router.put('/bookings/:id/confirm', requireRole(['agent', 'admin']), async (req,
       return res.status(400).json({ detail: 'The dates are no longer available for this room' });
     }
 
+    // Update status to confirmed
     await db.collection('bookings').updateOne(
       { booking_id: booking.booking_id },
-      { $set: { status: 'confirmed', updated_at: new Date() } }
+      { 
+        $set: { 
+          status: 'confirmed', 
+          confirmed_by: req.user.user_id,
+          confirmed_at: new Date(),
+          updated_at: new Date() 
+        } 
+      }
     );
 
-    await logAudit(req.user.user_id, req.user.email, 'confirm_booking', 'booking', booking.booking_id);
-    logger.info(`Booking request confirmed: ${booking.booking_id}`);
+    // Fetch property details for the confirmation notification
+    const property = await db.collection('properties').findOne({ property_id: booking.property_id });
 
-    res.json({ message: 'Booking confirmed successfully' });
+    // Send rich email confirmation to the guest
+    if (booking.guest_email) {
+      try {
+        await sendBookingConfirmationEmail({
+          booking,
+          property,
+          manager: req.user
+        });
+      } catch (emailErr) {
+        logger.error(`Error sending booking confirmation email: ${emailErr.message}`);
+      }
+    }
+
+    // Check if guest has a user account in the system to deliver an in-app notification
+    if (booking.guest_email) {
+      try {
+        const guestUser = await db.collection('users').findOne({ email: booking.guest_email });
+        if (guestUser) {
+          await db.collection('notifications').insertOne({
+            notification_id: generateUUID('notif'),
+            user_id: guestUser.user_id,
+            company_id: booking.company_id,
+            title: 'Booking Confirmed!',
+            message: `Your booking for ${property?.title || 'property'} (Unit ${booking.room_number}) has been approved and confirmed.`,
+            type: 'booking_confirmed',
+            read: false,
+            created_at: new Date()
+          });
+        }
+      } catch (notifErr) {
+        logger.error(`Failed to create in-app notification for booking: ${notifErr.message}`);
+      }
+    }
+
+    await logAudit(req.user.user_id, req.user.email, 'confirm_booking', 'booking', booking.booking_id);
+    logger.info(`Booking request confirmed and email notification dispatched: ${booking.booking_id}`);
+
+    res.json({ message: 'Booking confirmed successfully and confirmation email sent to guest.' });
   } catch (error) {
     logger.error(`Failed to confirm booking: ${error.message}`);
     res.status(500).json({ detail: error.message });

@@ -4,11 +4,21 @@ const {
   generateUUID,
   logger
 } = require('../../utils/helpers');
-const { requireRole } = require('../../middleware/auth');
+const { requireRole, getCurrentUser } = require('../../middleware/auth');
 
 const router = express.Router();
 
-router.post('/bookings', requireRole(['agent', 'admin']), async (req, res) => {
+// Optional authentication - sets req.user if logged in, otherwise continues as guest
+const optionalAuthenticate = async (req, res, next) => {
+  try {
+    req.user = await getCurrentUser(req);
+  } catch {
+    req.user = null; // Guest user
+  }
+  next();
+};
+
+router.post('/bookings', optionalAuthenticate, async (req, res) => {
   try {
     const { property_id, room_number, guest_name, guest_phone, guest_email, check_in_date, check_out_date } = req.body;
 
@@ -27,7 +37,7 @@ router.post('/bookings', requireRole(['agent', 'admin']), async (req, res) => {
     const roomNumStr = String(room_number);
 
     const propQuery = { property_id: propIdStr };
-    if (req.user.role !== 'superadmin') {
+    if (req.user && req.user.role !== 'superadmin') {
       propQuery.company_id = req.user.company_id;
     }
     const p = await db.collection('properties').findOne(propQuery);
@@ -58,7 +68,7 @@ router.post('/bookings', requireRole(['agent', 'admin']), async (req, res) => {
     const bookingId = generateUUID('bkg');
     const bookingDoc = {
       booking_id: bookingId,
-      company_id: req.user.company_id,
+      company_id: req.user ? req.user.company_id : p.company_id,
       property_id: propIdStr,
       room_number: roomNumStr,
       guest_name,
@@ -70,7 +80,7 @@ router.post('/bookings', requireRole(['agent', 'admin']), async (req, res) => {
       price_per_night: pricePerNight,
       total_amount: totalAmount,
       status: 'pending_agreement',
-      created_by: req.user.user_id,
+      created_by: req.user ? req.user.user_id : 'guest',
       created_at: new Date(),
       updated_at: new Date()
     };

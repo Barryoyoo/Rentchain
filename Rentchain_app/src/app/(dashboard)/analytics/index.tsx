@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useAppTheme } from '../../../contexts/ThemeContext';
 import { analyticsAPI, propertiesAPI } from '../../../services/api';
 import { DollarSign, Building2, Users, LineChart as ChartLine, TrendingUp, TrendingDown } from 'lucide-react-native';
 
 export default function AnalyticsScreen() {
   const { user } = useAuth();
+  const { isDark } = useAppTheme();
   const [dashboardData, setDashboardData] = useState<any>(null);
   const [properties, setProperties] = useState<any[]>([]);
   const [selectedProperty, setSelectedProperty] = useState<string>('');
@@ -30,8 +32,8 @@ export default function AnalyticsScreen() {
         propertiesAPI.getAll({}),
       ]);
       setDashboardData(dashboardRes.data);
-      setProperties(propertiesRes.data);
-      if (propertiesRes.data.length > 0) {
+      setProperties(propertiesRes.data || []);
+      if (propertiesRes.data?.length > 0) {
         setSelectedProperty(propertiesRes.data[0].property_id);
       }
     } catch (err) {
@@ -56,8 +58,8 @@ export default function AnalyticsScreen() {
 
   if (loading) {
     return (
-      <View className="flex-1 bg-black items-center justify-center">
-        <ActivityIndicator size="large" color="#1E3A2F" />
+      <View className={`flex-1 items-center justify-center ${isDark ? 'bg-black' : 'bg-neutral-50'}`}>
+        <ActivityIndicator size="large" color="#10B981" />
       </View>
     );
   }
@@ -65,93 +67,126 @@ export default function AnalyticsScreen() {
   const overview = dashboardData?.overview || {};
 
   return (
-    <ScrollView className="flex-1 bg-black px-4 pt-6" contentContainerStyle={{ paddingBottom: 100 }}>
+    <ScrollView 
+      className={`flex-1 px-4 pt-6 ${isDark ? 'bg-black' : 'bg-neutral-50'}`} 
+      contentContainerStyle={{ paddingBottom: 100 }}
+    >
       <View className="mb-6">
-        <Text className="text-3xl font-bold text-white">Analytics</Text>
-        <Text className="text-white/60 mt-1">Market insights & performance</Text>
+        <Text className={`text-3xl font-black ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+          Analytics
+        </Text>
+        <Text className={`${isDark ? 'text-white/60' : 'text-neutral-500'} mt-1 text-sm`}>
+          Financial & occupancy metrics
+        </Text>
       </View>
 
-      <View className="flex-row flex-wrap justify-between">
-        <View className="w-[48%] bg-white/5 border border-white/10 p-4 rounded-2xl mb-4">
-          <View className="flex-row justify-between items-start mb-2">
-            <Text className="text-white/60 text-xs font-bold uppercase tracking-widest">Revenue</Text>
-            <View className="bg-[#1E3A2F]/20 p-1.5 rounded-lg">
-              <DollarSign size={14} color="#1E3A2F" />
-            </View>
-          </View>
-          <Text className="text-xl font-bold text-white">{formatCurrency(overview.total_revenue || 0)}</Text>
+      {/* Overview Grid */}
+      <View className="flex-row flex-wrap justify-between gap-y-4 mb-6">
+        <View className={`w-[48%] border rounded-3xl p-4 shadow-sm ${
+          isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+        }`}>
+          <Text className={`text-[10px] uppercase font-bold tracking-widest ${
+            isDark ? 'text-white/50' : 'text-neutral-500'
+          }`}>Total Revenue</Text>
+          <Text className="text-xl font-black text-emerald-500 mt-1">
+            {formatCurrency(overview.total_collected)}
+          </Text>
         </View>
 
-        <View className="w-[48%] bg-white/5 border border-white/10 p-4 rounded-2xl mb-4">
-          <View className="flex-row justify-between items-start mb-2">
-            <Text className="text-white/60 text-xs font-bold uppercase tracking-widest">Properties</Text>
-            <View className="bg-blue-500/20 p-1.5 rounded-lg">
-              <Building2 size={14} color="#3b82f6" />
-            </View>
-          </View>
-          <Text className="text-xl font-bold text-white">{overview.total_properties || 0}</Text>
-          <Text className="text-[#1E3A2F] text-[10px] mt-1">{overview.verified_properties || 0} verified</Text>
+        <View className={`w-[48%] border rounded-3xl p-4 shadow-sm ${
+          isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+        }`}>
+          <Text className={`text-[10px] uppercase font-bold tracking-widest ${
+            isDark ? 'text-white/50' : 'text-neutral-500'
+          }`}>Expected Rent</Text>
+          <Text className={`text-xl font-black mt-1 ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+            {formatCurrency(overview.total_rent_roll)}
+          </Text>
         </View>
 
-        <View className="w-[48%] bg-white/5 border border-white/10 p-4 rounded-2xl mb-4">
-          <View className="flex-row justify-between items-start mb-2">
-            <Text className="text-white/60 text-xs font-bold uppercase tracking-widest">Tenants</Text>
-            <View className="bg-purple-500/20 p-1.5 rounded-lg">
-              <Users size={14} color="#a855f7" />
-            </View>
-          </View>
-          <Text className="text-xl font-bold text-white">{overview.total_tenants || 0}</Text>
+        <View className={`w-[48%] border rounded-3xl p-4 shadow-sm ${
+          isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+        }`}>
+          <Text className={`text-[10px] uppercase font-bold tracking-widest ${
+            isDark ? 'text-white/50' : 'text-neutral-500'
+          }`}>Occupancy Rate</Text>
+          <Text className="text-xl font-black text-emerald-500 mt-1">
+            {overview.occupancy_rate || 0}%
+          </Text>
         </View>
 
-        <View className="w-[48%] bg-white/5 border border-white/10 p-4 rounded-2xl mb-4">
-          <View className="flex-row justify-between items-start mb-2">
-            <Text className="text-white/60 text-xs font-bold uppercase tracking-widest">Transactions</Text>
-            <View className="bg-yellow-500/20 p-1.5 rounded-lg">
-              <ChartLine size={14} color="#eab308" />
-            </View>
-          </View>
-          <Text className="text-xl font-bold text-white">{overview.total_transactions || 0}</Text>
+        <View className={`w-[48%] border rounded-3xl p-4 shadow-sm ${
+          isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+        }`}>
+          <Text className={`text-[10px] uppercase font-bold tracking-widest ${
+            isDark ? 'text-white/50' : 'text-neutral-500'
+          }`}>Active Units</Text>
+          <Text className={`text-xl font-black mt-1 ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+            {overview.total_units || 0}
+          </Text>
         </View>
       </View>
 
-      <Text className="text-xl font-bold text-white mb-4 mt-4">Property Analytics</Text>
-
-      {propertyAnalytics && (
-        <View className="bg-[#1E3A2F]/10 border border-[#1E3A2F]/20 p-4 rounded-2xl mb-6">
-          <View className="flex-row justify-between mb-6">
-            <View className="flex-1">
-              <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Rental Yield</Text>
-              <View className="flex-row items-center">
-                <Text className="text-2xl font-bold text-white">{propertyAnalytics.rental_yield}%</Text>
-                {propertyAnalytics.rental_yield > 5 ? (
-                  <TrendingUp size={16} color="#1E3A2F" className="ml-2" />
-                ) : (
-                  <TrendingDown size={16} color="#ef4444" className="ml-2" />
-                )}
-              </View>
-              <Text className="text-white/40 text-[10px] mt-1">Annual ROI</Text>
-            </View>
-
-            <View className="flex-1 items-end">
-              <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Demand Index</Text>
-              <View className="flex-row items-center">
-                <Text className="text-2xl font-bold text-white">{propertyAnalytics.demand_index}</Text>
-                <Text className="text-white/40 text-xs ml-1">/ 100</Text>
-              </View>
-              <View className="w-full bg-black/40 h-1.5 rounded-full mt-2">
-                <View className="bg-[#1E3A2F] h-1.5 rounded-full" style={{ width: `${propertyAnalytics.demand_index}%` }} />
-              </View>
-            </View>
-          </View>
-
-          <View className="bg-black/20 p-4 rounded-xl">
-            <Text className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Total Revenue</Text>
-            <Text className="text-2xl font-bold text-white">{formatCurrency(propertyAnalytics.total_revenue || 0)}</Text>
-            <Text className="text-[#1E3A2F] text-xs font-bold mt-1">{propertyAnalytics.transaction_count || 0} transactions</Text>
-          </View>
+      {/* Property Selector */}
+      {properties.length > 0 && (
+        <View className="mb-6">
+          <Text className={`text-lg font-black mb-3 ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+            Property Performance
+          </Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row gap-2 py-1">
+            {properties.map((p) => {
+              const isSelected = selectedProperty === p.property_id;
+              return (
+                <TouchableOpacity
+                  key={p.property_id}
+                  onPress={() => setSelectedProperty(p.property_id)}
+                  className={`px-4 py-2.5 rounded-2xl border ${
+                    isSelected
+                      ? 'bg-emerald-600 border-emerald-400'
+                      : isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+                  }`}
+                >
+                  <Text className={`text-xs font-bold ${
+                    isSelected ? 'text-white' : isDark ? 'text-white/70' : 'text-neutral-700'
+                  }`}>
+                    {p.title}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
         </View>
       )}
 
+      {/* Property Specific Stats */}
+      {propertyAnalytics && (
+        <View className={`border rounded-3xl p-5 shadow-lg ${
+          isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+        }`}>
+          <Text className={`font-black text-lg mb-4 ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+            Performance Breakdown
+          </Text>
+
+          <View className="gap-y-3">
+            <View className={`flex-row justify-between p-3 rounded-xl ${isDark ? 'bg-white/5' : 'bg-neutral-50'}`}>
+              <Text className={`text-xs ${isDark ? 'text-white/70' : 'text-neutral-600'}`}>Rental Yield</Text>
+              <Text className="text-emerald-500 font-bold text-xs">{propertyAnalytics.rental_yield}%</Text>
+            </View>
+            <View className={`flex-row justify-between p-3 rounded-xl ${isDark ? 'bg-white/5' : 'bg-neutral-50'}`}>
+              <Text className={`text-xs ${isDark ? 'text-white/70' : 'text-neutral-600'}`}>Demand Index</Text>
+              <Text className={`font-bold text-xs ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+                {propertyAnalytics.demand_index}/100
+              </Text>
+            </View>
+            <View className={`flex-row justify-between p-3 rounded-xl ${isDark ? 'bg-white/5' : 'bg-neutral-50'}`}>
+              <Text className={`text-xs ${isDark ? 'text-white/70' : 'text-neutral-600'}`}>Average Stay Duration</Text>
+              <Text className={`font-bold text-xs ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+                {propertyAnalytics.avg_stay_duration || '12 months'}
+              </Text>
+            </View>
+          </View>
+        </View>
+      )}
     </ScrollView>
   );
 }

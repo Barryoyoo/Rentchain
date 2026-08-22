@@ -29,6 +29,7 @@ import {
   UsersThree,
   FileText,
   Handshake,
+  CalendarBlank,
 } from '@phosphor-icons/react';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { BrandLogo } from '../ui/BrandLogo';
@@ -80,6 +81,7 @@ const DashboardLayout = () => {
   const agentNavigation = [
     { name: 'My Dashboard', href: '/dashboard', icon: House },
     { name: 'My Portfolio', href: '/dashboard/properties', icon: Buildings },
+    { name: 'Stay Bookings', href: '/dashboard/bookings', icon: CalendarBlank },
     { name: 'My Tenants', href: '/dashboard/tenants', icon: Users },
     { name: 'My Income', href: '/dashboard/transactions', icon: CurrencyDollar },
     { name: 'Verification Requests', href: '/dashboard/verifications', icon: ShieldCheck },
@@ -90,6 +92,7 @@ const DashboardLayout = () => {
   const adminNavigation = [
     { name: 'Global Dashboard', href: '/dashboard', icon: House },
     { name: 'Portfolio', href: '/dashboard/properties', icon: Buildings },
+    { name: 'Stay Bookings', href: '/dashboard/bookings', icon: CalendarBlank },
     { name: 'Tenants', href: '/dashboard/tenants', icon: Users },
     { name: 'Transactions', href: '/dashboard/transactions', icon: CurrencyDollar },
     { name: 'Verifications', href: '/dashboard/verifications', icon: ShieldCheck },

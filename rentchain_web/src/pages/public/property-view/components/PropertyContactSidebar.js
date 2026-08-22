@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Card, CardContent } from '../../../../components/ui/card';
 import { Phone, Envelope, User, CalendarBlank } from '@phosphor-icons/react';
 
@@ -43,7 +43,7 @@ export default function PropertyContactSidebar({ property, onInquire }) {
 
           <button onClick={onInquire}
             className="w-full h-12 rounded-2xl font-black tracking-wider text-sm text-white transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-lg flex items-center justify-center gap-2"
-            style={{ background: 'linear-gradient(135deg,#1E3A2F,#2D5B45)', boxShadow: '0 4px 20px rgba(30,58,47,0.3)' }}>
+            style={{ background: 'linear-gradient(135deg,#10B981,#059669)', boxShadow: '0 4px 20px rgba(30,58,47,0.3)' }}>
             <CalendarBlank size={18} weight="bold" />
             BOOK / INQUIRE NOW
           </button>
