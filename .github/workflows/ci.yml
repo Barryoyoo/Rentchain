@@ -79,7 +79,7 @@ jobs:
       - name: Install dependencies
         run: |
           cd rentchain_web
-          npm ci
+          npm ci --legacy-peer-deps
 
       - name: Build Web Application
         run: |
@@ -104,7 +104,7 @@ jobs:
       - name: Install dependencies
         run: |
           cd Rentchain_app
-          npm ci
+          npm ci --legacy-peer-deps
 
       - name: TypeScript Check
         run: |

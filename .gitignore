@@ -69,6 +69,9 @@ agenthub/agents/youtube/db
 
 # Build caches
 .cache/
+rentchain_go/api
+rentchain_go/api.exe
+*.exe
 
 memory/test_credentials.md
 
