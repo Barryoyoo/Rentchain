@@ -1,0 +1,1 @@
+import{r as p}from"./index-CtvRsvJc.js";const o={getAll:e=>p.get("/properties",{params:e}),getById:e=>p.get(`/properties/${e}`),create:e=>p.post("/properties",e),update:(e,t)=>p.put(`/properties/${e}`,t),delete:e=>p.delete(`/properties/${e}`)};export{o as p};

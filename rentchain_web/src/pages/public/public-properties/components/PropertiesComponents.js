@@ -5,6 +5,7 @@ import { ThemeToggle } from '../../../../components/ui/ThemeToggle';
 import { CurrencySwitcher } from '../../../../components/ui/CurrencySwitcher';
 import { PropertyCard } from '../../../../components/ui/PropertyCard';
 import { PropertyGridSkeleton } from '../../../../components/ui/SkeletonSuite';
+import { SlidersHorizontal, MagnifyingGlass, MapPin, Buildings } from '@phosphor-icons/react';
 
 const PROPERTY_TYPES = [
   { id: 'all', label: 'All Listings' },

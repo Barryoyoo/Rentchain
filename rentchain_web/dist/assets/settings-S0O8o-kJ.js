@@ -1,1 +1,0 @@
-import{r as s}from"./index-C5vtwpei.js";const g={getAgency:t=>s.get("/settings/agency",{params:{company_id:t}}),updateAgency:t=>s.put("/settings/agency",t),getSystem:()=>s.get("/settings/system"),updateSystem:t=>s.put("/settings/system",t)};export{g as s};

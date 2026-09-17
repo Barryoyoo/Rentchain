@@ -1,1 +1,0 @@
-import{r as a}from"./index-C5vtwpei.js";const n={getAll:t=>a.get("/transactions",{params:t}),getById:t=>a.get(`/transactions/${t}`),create:t=>a.post("/transactions",t),getMyTransactions:()=>a.get("/transactions/me"),payRent:t=>a.post("/transactions/me",t),payReal:t=>a.post("/tenants/me/pay",t),verify:t=>a.put(`/transactions/${t}/verify`)};export{n as t};

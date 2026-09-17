@@ -1,0 +1,1 @@
+import{r as e}from"./index-CtvRsvJc.js";const r={getAll:i=>e.get("/verifications",{params:i}),request:i=>e.post("/verifications",{property_id:i}),approve:i=>e.put(`/verifications/${i}/approve`),reject:i=>e.put(`/verifications/${i}/reject`)};export{r as v};
