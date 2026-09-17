@@ -44,7 +44,7 @@ export default function LoginScreen() {
         router.replace('/(dashboard)');
       }
     } catch (err: any) {
-      Alert.alert('Login Failed', err.message || 'Unknown error');
+      Alert.alert('Sign In Failed', err.message || 'Please check your credentials.');
     }
   };
 
@@ -53,7 +53,7 @@ export default function LoginScreen() {
       await loginWith2FA(email, password, otpCode, selectedProfileId);
       router.replace('/(dashboard)');
     } catch (err: any) {
-      Alert.alert('2FA Failed', err.message || 'Unknown error');
+      Alert.alert('2FA Verification Failed', err.message || 'Invalid code.');
     }
   };
 
@@ -68,34 +68,30 @@ export default function LoginScreen() {
         router.replace('/(dashboard)');
       }
     } catch (err: any) {
-      Alert.alert('Login Failed', err.message || 'Unknown error');
+      Alert.alert('Sign In Failed', err.message || 'Error selecting profile.');
     }
   };
 
   return (
-    <ImageBackground 
-      source={{ uri: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920&auto=format&fit=crop&q=80' }} 
-      className="flex-1"
-      resizeMode="cover"
-    >
+    <View className={`flex-1 ${isDark ? 'bg-[#0E1210]' : 'bg-[#F7F9F7]'}`}>
       <StatusBar style={isDark ? "light" : "dark"} />
-      {/* Dynamic Glassmorphic Ambient Tint Overlay */}
-      <View className={`absolute inset-0 ${isDark ? 'bg-black/75' : 'bg-white/85'}`} />
 
       {/* Top Header with Safe Area Insets */}
       <View 
         style={{ paddingTop: Math.max(insets.top + 8, 16) }}
-        className="flex-row items-center justify-between px-6 pb-3 z-10"
+        className={`flex-row items-center justify-between px-6 pb-3 z-10 border-b ${
+          isDark ? 'bg-[#0E1210] border-[#1C2520]' : 'bg-[#F7F9F7] border-[#E4E9E5]'
+        }`}
       >
         <TouchableOpacity 
           onPress={() => router.replace('/')} 
-          className={`flex-row items-center gap-1.5 px-3.5 py-2 rounded-full border shadow-sm ${
-            isDark ? 'bg-black/60 border-white/20' : 'bg-white/90 border-neutral-300'
+          className={`flex-row items-center gap-1.5 px-3 py-1.5 rounded-xl border ${
+            isDark ? 'bg-[#181F1C] border-[#2A3530]' : 'bg-white border-[#D6DDD8]'
           }`}
         >
-          <ArrowLeft size={16} color={isDark ? "#fff" : "#121614"} />
-          <Text className={`font-bold text-xs ${isDark ? 'text-white' : 'text-neutral-900'}`}>
-            Back to Listings
+          <ArrowLeft size={14} color={isDark ? "#D0DDD5" : "#1E3A2F"} />
+          <Text className={`font-semibold text-xs ${isDark ? 'text-[#D0DDD5]' : 'text-[#1E3A2F]'}`}>
+            Listings
           </Text>
         </TouchableOpacity>
         <ThemeToggle />
@@ -109,70 +105,70 @@ export default function LoginScreen() {
           contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingBottom: 40 }}
           showsVerticalScrollIndicator={false}
         >
-          <View className={`border rounded-3xl p-6 w-full max-w-md mx-auto shadow-2xl ${
-            isDark ? 'bg-black/60 border-white/15' : 'bg-white/95 border-neutral-200 shadow-xl'
+          <View className={`border rounded-2xl p-6 w-full max-w-md mx-auto shadow-sm ${
+            isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
           }`}>
             <View className="items-center mb-6">
               <BrandLogo />
-              <Text className={`text-center mt-3 text-xs ${
-                isDark ? 'text-white/60' : 'text-neutral-600'
-              }`}>Kenya's verified real estate platform</Text>
+              <Text className={`text-center mt-2 text-xs ${
+                isDark ? 'text-[#8C9B93]' : 'text-[#637069]'
+              }`}>Verified Real Estate Platform</Text>
             </View>
 
             {requires2FA ? (
-              <View className="space-y-4 gap-y-4">
-                <Text className={`font-black text-xl text-center ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+              <View className="gap-y-4">
+                <Text className={`font-bold text-base text-center ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>
                   Two-Factor Authentication
                 </Text>
                 <TextInput
-                  className={`w-full border rounded-xl px-4 py-3.5 font-medium ${
-                    isDark ? 'bg-black/40 border-white/20 text-white' : 'bg-neutral-50 border-neutral-300 text-neutral-900'
+                  className={`w-full border rounded-xl px-3.5 py-3 text-sm ${
+                    isDark ? 'bg-[#181F1C] border-[#2A3530] text-[#F0F5F2]' : 'bg-[#F7F9F7] border-[#D6DDD8] text-[#121614]'
                   }`}
                   placeholder="Enter 6-digit code"
-                  placeholderTextColor={isDark ? "rgba(255,255,255,0.3)" : "#94a3b8"}
+                  placeholderTextColor={isDark ? "#5C6B63" : "#94A39B"}
                   value={otpCode}
                   onChangeText={setOtpCode}
                   keyboardType="number-pad"
                 />
                 <TouchableOpacity 
                   onPress={handle2FASubmit}
-                  className="w-full bg-emerald-600 rounded-2xl py-4 items-center justify-center mt-2 shadow-md active:scale-95 border border-emerald-500/30"
+                  className="w-full bg-[#1E3A2F] border border-[#2D5A47] rounded-xl py-3 items-center justify-center mt-1"
                 >
-                  <Text className="text-white font-black text-base">Verify & Sign In</Text>
+                  <Text className="text-[#F0F5F2] font-bold text-sm">Verify & Sign In</Text>
                 </TouchableOpacity>
               </View>
             ) : requiresSelection ? (
-              <View className="space-y-3 gap-y-3">
-                <Text className={`font-black text-lg text-center ${isDark ? 'text-white' : 'text-neutral-900'}`}>
-                  Select Your Profile
+              <View className="gap-y-3">
+                <Text className={`font-bold text-base text-center ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>
+                  Select Profile
                 </Text>
                 {profiles.map(profile => (
                   <TouchableOpacity
                     key={profile.profile_id}
                     onPress={() => handleProfileSelect(profile.profile_id)}
-                    className={`p-4 border rounded-2xl ${
-                      isDark ? 'border-white/10 bg-white/5' : 'border-neutral-200 bg-neutral-50'
+                    className={`p-3.5 border rounded-xl ${
+                      isDark ? 'border-[#222E27] bg-[#181F1C]' : 'border-[#E2E8E4] bg-[#F7F9F7]'
                     }`}
                   >
-                    <Text className={`font-bold text-base ${isDark ? 'text-white' : 'text-neutral-900'}`}>{profile.name}</Text>
-                    <Text className={`text-xs capitalize ${isDark ? 'text-white/60' : 'text-neutral-500'}`}>{profile.role} • {profile.type}</Text>
+                    <Text className={`font-semibold text-sm ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>{profile.name}</Text>
+                    <Text className={`text-xs capitalize mt-0.5 ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>{profile.role} • {profile.type}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
             ) : (
-              <View className="space-y-4 gap-y-4">
-                <View className="space-y-2 gap-y-1">
-                  <Text className={`font-bold text-xs ml-1 ${
-                    isDark ? 'text-white/80' : 'text-neutral-700'
+              <View className="gap-y-4">
+                <View className="gap-y-1">
+                  <Text className={`font-medium text-xs ml-0.5 ${
+                    isDark ? 'text-[#D0DDD5]' : 'text-[#4A5750]'
                   }`}>Email Address</Text>
                   <TextInput
-                    className={`w-full border rounded-xl px-4 py-3.5 font-medium ${
+                    className={`w-full border rounded-xl px-3.5 py-3 text-sm ${
                       isDark 
-                        ? 'bg-black/40 border-white/20 text-white' 
-                        : 'bg-neutral-50 border-neutral-300 text-neutral-900'
+                        ? 'bg-[#181F1C] border-[#2A3530] text-[#F0F5F2]' 
+                        : 'bg-[#F7F9F7] border-[#D6DDD8] text-[#121614]'
                     }`}
-                    placeholder="your@email.com"
-                    placeholderTextColor={isDark ? "rgba(255,255,255,0.3)" : "#94a3b8"}
+                    placeholder="name@domain.com"
+                    placeholderTextColor={isDark ? "#5C6B63" : "#94A39B"}
                     value={email}
                     onChangeText={setEmail}
                     keyboardType="email-address"
@@ -180,18 +176,18 @@ export default function LoginScreen() {
                   />
                 </View>
 
-                <View className="space-y-2 gap-y-1">
-                  <Text className={`font-bold text-xs ml-1 ${
-                    isDark ? 'text-white/80' : 'text-neutral-700'
+                <View className="gap-y-1">
+                  <Text className={`font-medium text-xs ml-0.5 ${
+                    isDark ? 'text-[#D0DDD5]' : 'text-[#4A5750]'
                   }`}>Password</Text>
                   <TextInput
-                    className={`w-full border rounded-xl px-4 py-3.5 font-medium ${
+                    className={`w-full border rounded-xl px-3.5 py-3 text-sm ${
                       isDark 
-                        ? 'bg-black/40 border-white/20 text-white' 
-                        : 'bg-neutral-50 border-neutral-300 text-neutral-900'
+                        ? 'bg-[#181F1C] border-[#2A3530] text-[#F0F5F2]' 
+                        : 'bg-[#F7F9F7] border-[#D6DDD8] text-[#121614]'
                     }`}
                     placeholder="Enter your password"
-                    placeholderTextColor={isDark ? "rgba(255,255,255,0.3)" : "#94a3b8"}
+                    placeholderTextColor={isDark ? "#5C6B63" : "#94A39B"}
                     value={password}
                     onChangeText={setPassword}
                     secureTextEntry
@@ -200,28 +196,28 @@ export default function LoginScreen() {
 
                 <TouchableOpacity 
                   onPress={handleLogin}
-                  className="w-full bg-emerald-600 rounded-2xl py-4 items-center justify-center mt-2 shadow-md active:scale-95 border border-emerald-500/30"
+                  className="w-full bg-[#1E3A2F] border border-[#2D5A47] rounded-xl py-3.5 items-center justify-center mt-1"
                 >
-                  <Text className="text-white font-black text-base">Sign In</Text>
+                  <Text className="text-[#F0F5F2] font-bold text-sm">Sign In</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity 
                   onPress={() => router.push('/(auth)/forgot-password' as any)} 
-                  className="py-1.5 items-center justify-center"
+                  className="py-1 items-center justify-center"
                 >
-                  <Text className={`font-semibold text-xs ${
-                    isDark ? 'text-white/60' : 'text-neutral-500'
+                  <Text className={`text-xs ${
+                    isDark ? 'text-[#8C9B93]' : 'text-[#637069]'
                   }`}>Forgot Password?</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity 
                   onPress={() => router.push('/(auth)/register' as any)} 
-                  className="py-1.5 items-center justify-center"
+                  className="py-1 items-center justify-center"
                 >
                   <Text className={`text-xs ${
-                    isDark ? 'text-white/80' : 'text-neutral-700'
+                    isDark ? 'text-[#8C9B93]' : 'text-[#637069]'
                   }`}>
-                    Don't have an account? <Text className="text-emerald-500 font-bold">Sign Up</Text>
+                    Don't have an account? <Text className={`font-bold ${isDark ? 'text-[#A3C9B6]' : 'text-[#1E3A2F]'}`}>Sign Up</Text>
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -229,6 +225,6 @@ export default function LoginScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </ImageBackground>
+    </View>
   );
 }

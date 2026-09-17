@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { bookingsAPI } from '../../../services/api';
 import { Card, CardContent } from '../../../components/ui/card';
 import { Button } from '../../../components/ui/button';
@@ -14,7 +14,17 @@ import {
   Buildings,
   CurrencyDollar,
   SlidersHorizontal,
+  Key,
+  Sparkle,
+  ArrowsClockwise,
+  ShieldCheck,
+  House
 } from '@phosphor-icons/react';
+import { GuestGuidebookModal } from '../../../components/ui/GuestGuidebookModal';
+import { IcalSyncModal } from '../../../components/ui/IcalSyncModal';
+import { BnbTurnoverModal } from '../../../components/ui/BnbTurnoverModal';
+import { DepositEscrowModal } from '../../../components/ui/DepositEscrowModal';
+import { BookingsGridSkeleton } from '../../../components/ui/SkeletonSuite';
 
 const formatCurrency = (amount) =>
   new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', minimumFractionDigits: 0 }).format(amount);
@@ -27,6 +37,12 @@ export default function Bookings() {
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState('all');
 
+  // Modals state
+  const [activeGuidebook, setActiveGuidebook] = useState(null);
+  const [activeTurnover, setActiveTurnover] = useState(null);
+  const [activeEscrow, setActiveEscrow] = useState(null);
+  const [isIcalOpen, setIsIcalOpen] = useState(false);
+
   useEffect(() => {
     fetchBookings();
   }, []);
@@ -35,7 +51,7 @@ export default function Bookings() {
     try {
       setLoading(true);
       const res = await bookingsAPI.getAll();
-      setBookings(res.data);
+      setBookings(res.data || []);
     } catch {
       toast.error('Failed to load bookings');
     } finally {
@@ -69,16 +85,27 @@ export default function Bookings() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 fade-in">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-heading font-black text-text-primary tracking-tight">Stay Bookings</h1>
-          <p className="text-text-secondary text-sm">Manage short-term rentals and BnB reservations.</p>
+          <h1 className="text-3xl font-heading font-black text-text-primary tracking-tight">Stay & BnB Operations</h1>
+          <p className="text-text-secondary text-sm">Short-term rentals, iCal channel sync, turnover dispatch & guest portals.</p>
         </div>
-        <Button onClick={fetchBookings} variant="outline" className="rounded-xl flex items-center gap-2">
-          <CalendarBlank size={18} /> Refresh Bookings
-        </Button>
+
+        <div className="flex items-center gap-2.5">
+          <Button
+            onClick={() => setIsIcalOpen(true)}
+            variant="outline"
+            className="rounded-xl flex items-center gap-2 border-primary/40 text-primary font-bold text-xs"
+          >
+            <ArrowsClockwise size={16} weight="bold" /> iCal 2-Way Sync
+          </Button>
+
+          <Button onClick={fetchBookings} variant="outline" className="rounded-xl flex items-center gap-2 text-xs">
+            <CalendarBlank size={16} /> Refresh
+          </Button>
+        </div>
       </div>
 
       {/* Filter panel */}
@@ -101,9 +128,7 @@ export default function Bookings() {
 
       {/* Grid */}
       {loading ? (
-        <div className="flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary" />
-        </div>
+        <BookingsGridSkeleton count={6} />
       ) : filteredBookings.length === 0 ? (
         <Card className="rounded-3xl border border-border/40 overflow-hidden bg-card/25 py-16 text-center flex flex-col items-center">
           <CalendarBlank size={64} className="text-primary mb-4 opacity-40" />
@@ -113,13 +138,13 @@ export default function Bookings() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredBookings.map((b) => (
-            <Card key={b.booking_id} className="rounded-3xl border border-border/40 bg-card/40 overflow-hidden hover:shadow-xl transition-all duration-300">
+            <Card key={b.booking_id} className="rounded-3xl border border-border/40 bg-card/40 overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
               <CardContent className="p-6 space-y-4">
                 {/* Header */}
                 <div className="flex justify-between items-start gap-2">
                   <div>
                     <h3 className="font-heading font-black text-text-primary text-base truncate max-w-[180px]">{b.property_title}</h3>
-                    <p className="text-[10px] text-text-secondary uppercase tracking-widest font-black">Room #{b.room_number}</p>
+                    <p className="text-[10px] text-text-secondary uppercase tracking-widest font-black">Room #{b.room_number || '1A'}</p>
                   </div>
                   <span className={`text-[9px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider ${
                     b.status === 'confirmed'
@@ -143,8 +168,8 @@ export default function Bookings() {
                     <span className="font-bold text-text-primary">{formatDate(b.check_out_date)}</span>
                   </div>
                   <div className="border-t border-border/20 pt-2 flex justify-between items-center">
-                    <span className="text-[10px] uppercase font-black text-text-secondary">{b.nights} Nights</span>
-                    <span className="text-base font-black text-primary">{formatCurrency(b.total_amount)}</span>
+                    <span className="text-[10px] uppercase font-black text-text-secondary">{b.nights || 1} Nights</span>
+                    <span className="text-base font-black text-primary">{formatCurrency(b.total_amount || 0)}</span>
                   </div>
                 </div>
 
@@ -156,7 +181,7 @@ export default function Bookings() {
                   </div>
                   <div className="flex items-center gap-2 text-text-secondary">
                     <Phone size={16} />
-                    <span>{b.guest_phone}</span>
+                    <span>{b.guest_phone || b.phone || '+254...'}</span>
                   </div>
                   {b.guest_email && (
                     <div className="flex items-center gap-2 text-text-secondary">
@@ -166,7 +191,34 @@ export default function Bookings() {
                   )}
                 </div>
 
-                {/* Actions */}
+                {/* BnB Quick Operations Toolbar */}
+                <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border/40">
+                  <button
+                    onClick={() => setActiveGuidebook(b)}
+                    className="p-2 rounded-xl bg-surface-alt border border-border hover:border-primary/40 text-[10px] font-bold text-text-primary flex flex-col items-center gap-1 transition-all"
+                  >
+                    <Key size={14} className="text-emerald-500" />
+                    <span>Guidebook</span>
+                  </button>
+
+                  <button
+                    onClick={() => setActiveTurnover(b)}
+                    className="p-2 rounded-xl bg-surface-alt border border-border hover:border-primary/40 text-[10px] font-bold text-text-primary flex flex-col items-center gap-1 transition-all"
+                  >
+                    <Sparkle size={14} className="text-primary" />
+                    <span>Turnover</span>
+                  </button>
+
+                  <button
+                    onClick={() => setActiveEscrow(b)}
+                    className="p-2 rounded-xl bg-surface-alt border border-border hover:border-primary/40 text-[10px] font-bold text-text-primary flex flex-col items-center gap-1 transition-all"
+                  >
+                    <ShieldCheck size={14} className="text-amber-500" />
+                    <span>Deposit</span>
+                  </button>
+                </div>
+
+                {/* Confirm / Reject for pending */}
                 {b.status === 'pending_agreement' && (
                   <div className="grid grid-cols-2 gap-2 pt-2">
                     <Button
@@ -189,6 +241,44 @@ export default function Bookings() {
           ))}
         </div>
       )}
+
+      {/* Guidebook Modal */}
+      {activeGuidebook && (
+        <GuestGuidebookModal
+          isOpen={Boolean(activeGuidebook)}
+          onClose={() => setActiveGuidebook(null)}
+          propertyId={activeGuidebook.property_id}
+          propertyTitle={activeGuidebook.property_title}
+        />
+      )}
+
+      {/* Turnover Modal */}
+      {activeTurnover && (
+        <BnbTurnoverModal
+          isOpen={Boolean(activeTurnover)}
+          onClose={() => setActiveTurnover(null)}
+          propertyId={activeTurnover.property_id}
+          propertyTitle={activeTurnover.property_title}
+          onCompleted={fetchBookings}
+        />
+      )}
+
+      {/* Deposit Escrow Modal */}
+      {activeEscrow && (
+        <DepositEscrowModal
+          isOpen={Boolean(activeEscrow)}
+          onClose={() => setActiveEscrow(null)}
+          booking={activeEscrow}
+          onUpdated={fetchBookings}
+        />
+      )}
+
+      {/* iCal Multi-Channel Sync Modal */}
+      <IcalSyncModal
+        isOpen={isIcalOpen}
+        onClose={() => setIsIcalOpen(false)}
+        propertyId="prop_global"
+      />
     </div>
   );
 }

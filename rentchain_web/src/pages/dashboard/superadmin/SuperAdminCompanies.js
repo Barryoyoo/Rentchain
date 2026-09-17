@@ -107,7 +107,7 @@ const SuperAdminCompanies = () => {
               <CardTitle className="text-xl font-bold mt-4 line-clamp-1">{c.name}</CardTitle>
               <p className="text-xs text-text-secondary flex items-center gap-1 mt-1">
                 <LinkIcon size={12} />
-                {c.subdomain}.rentchain.co.ke
+                rentchain.co.ke/c/{c.subdomain}
               </p>
             </CardHeader>
             <CardContent className="space-y-6 pt-0">

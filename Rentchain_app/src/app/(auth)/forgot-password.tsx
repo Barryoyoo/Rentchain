@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
 import { 
-   View, 
-   Text, 
-   TextInput, 
-   TouchableOpacity, 
-   ImageBackground, 
-   KeyboardAvoidingView, 
-   Platform,
-   ScrollView,
-   Alert
+  View, 
+  Text, 
+  TextInput, 
+  TouchableOpacity, 
+  KeyboardAvoidingView, 
+  Platform, 
+  ScrollView, 
+  Alert 
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,7 +27,7 @@ export default function ForgotPasswordScreen() {
 
   const handleResetRequest = async () => {
     if (!email) {
-      Alert.alert('Error', 'Please enter your email address');
+      Alert.alert('Notice', 'Please enter your registered email address.');
       return;
     }
     
@@ -37,35 +36,32 @@ export default function ForgotPasswordScreen() {
       await authAPI.forgotPassword(email);
       setSubmitted(true);
     } catch (err: any) {
-      Alert.alert('Error', err.response?.data?.detail || 'Failed to request reset link.');
+      Alert.alert('Notice', err.response?.data?.detail || 'Failed to send reset link.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <ImageBackground 
-      source={{ uri: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1920&auto=format&fit=crop&q=80' }} 
-      className="flex-1"
-      resizeMode="cover"
-    >
+    <View className={`flex-1 ${isDark ? 'bg-[#0E1210]' : 'bg-[#F7F9F7]'}`}>
       <StatusBar style={isDark ? "light" : "dark"} />
-      <View className={`absolute inset-0 ${isDark ? 'bg-black/75' : 'bg-white/85'}`} />
 
       {/* Header Bar with Safe Area Insets */}
       <View 
         style={{ paddingTop: Math.max(insets.top + 8, 16) }}
-        className="flex-row items-center justify-between px-6 pb-3 z-10"
+        className={`flex-row items-center justify-between px-6 pb-3 z-10 border-b ${
+          isDark ? 'bg-[#0E1210] border-[#1C2520]' : 'bg-[#F7F9F7] border-[#E4E9E5]'
+        }`}
       >
         <TouchableOpacity 
           onPress={() => router.push('/(auth)/login' as any)} 
-          className={`flex-row items-center gap-1.5 px-3.5 py-2 rounded-full border shadow-sm ${
-            isDark ? 'bg-black/60 border-white/20' : 'bg-white/90 border-neutral-300'
+          className={`flex-row items-center gap-1.5 px-3 py-1.5 rounded-xl border ${
+            isDark ? 'bg-[#181F1C] border-[#2A3530]' : 'bg-white border-[#D6DDD8]'
           }`}
         >
-          <ArrowLeft size={16} color={isDark ? "#fff" : "#121614"} />
-          <Text className={`font-bold text-xs ${isDark ? 'text-white' : 'text-neutral-900'}`}>
-            Back to Login
+          <ArrowLeft size={14} color={isDark ? "#D0DDD5" : "#1E3A2F"} />
+          <Text className={`font-semibold text-xs ${isDark ? 'text-[#D0DDD5]' : 'text-[#1E3A2F]'}`}>
+            Sign In
           </Text>
         </TouchableOpacity>
         <ThemeToggle />
@@ -79,46 +75,48 @@ export default function ForgotPasswordScreen() {
           contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingBottom: 40 }}
           showsVerticalScrollIndicator={false}
         >
-          <View className={`border rounded-3xl p-6 w-full max-w-md mx-auto shadow-2xl ${
-            isDark ? 'bg-black/60 border-white/15' : 'bg-white/95 border-neutral-200 shadow-xl'
+          <View className={`border rounded-2xl p-6 w-full max-w-md mx-auto shadow-sm ${
+            isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
           }`}>
             <View className="items-center mb-6">
               <BrandLogo />
-              <Text className={`font-black text-xl mt-3 ${
-                isDark ? 'text-white' : 'text-neutral-900'
+              <Text className={`font-bold text-lg mt-2 ${
+                isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'
               }`}>Recover Password</Text>
-              <Text className={`text-center mt-2 text-xs ${
-                isDark ? 'text-white/60' : 'text-neutral-600'
+              <Text className={`text-center mt-1 text-xs ${
+                isDark ? 'text-[#8C9B93]' : 'text-[#637069]'
               }`}>
-                We will send a password recovery link to your email.
+                We will send password recovery instructions to your email.
               </Text>
             </View>
 
             {submitted ? (
-              <View className="space-y-4 gap-y-4">
-                <Text className="text-emerald-500 font-bold text-center">Check your inbox</Text>
-                <Text className={`text-center text-xs ${isDark ? 'text-white/70' : 'text-neutral-600'}`}>
-                  We've sent a secure reset link to {email}. Follow the instructions to change your password.
+              <View className="gap-y-4">
+                <Text className={`font-semibold text-sm text-center ${isDark ? 'text-[#A3C9B6]' : 'text-[#1E3A2F]'}`}>
+                  Check your inbox
+                </Text>
+                <Text className={`text-center text-xs ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>
+                  A secure reset link has been dispatched to {email}.
                 </Text>
                 <TouchableOpacity 
                   onPress={() => router.push('/(auth)/login' as any)} 
-                  className="w-full bg-emerald-600 rounded-2xl py-4 items-center justify-center mt-2 shadow-md active:scale-95 border border-emerald-500/30"
+                  className="w-full bg-[#1E3A2F] border border-[#2D5A47] rounded-xl py-3 items-center justify-center mt-2"
                 >
-                  <Text className="text-white font-black text-base">Back to Login</Text>
+                  <Text className="text-[#F0F5F2] font-bold text-sm">Return to Sign In</Text>
                 </TouchableOpacity>
               </View>
             ) : (
-              <View className="space-y-4 gap-y-4">
-                <View className="space-y-2 gap-y-1">
-                  <Text className={`font-bold text-xs ml-1 ${
-                    isDark ? 'text-white/80' : 'text-neutral-700'
+              <View className="gap-y-4">
+                <View className="gap-y-1">
+                  <Text className={`font-medium text-xs ml-0.5 ${
+                    isDark ? 'text-[#D0DDD5]' : 'text-[#4A5750]'
                   }`}>Email Address</Text>
                   <TextInput
-                    className={`w-full border rounded-xl px-4 py-3.5 font-medium ${
-                      isDark ? 'bg-black/40 border-white/20 text-white' : 'bg-neutral-50 border-neutral-300 text-neutral-900'
+                    className={`w-full border rounded-xl px-3.5 py-2.5 text-sm ${
+                      isDark ? 'bg-[#181F1C] border-[#2A3530] text-[#F0F5F2]' : 'bg-[#F7F9F7] border-[#D6DDD8] text-[#121614]'
                     }`}
-                    placeholder="you@example.com"
-                    placeholderTextColor={isDark ? "rgba(255,255,255,0.3)" : "#94a3b8"}
+                    placeholder="name@domain.com"
+                    placeholderTextColor={isDark ? "#5C6B63" : "#94A39B"}
                     value={email}
                     onChangeText={setEmail}
                     keyboardType="email-address"
@@ -129,24 +127,24 @@ export default function ForgotPasswordScreen() {
                 <TouchableOpacity 
                   onPress={handleResetRequest}
                   disabled={loading}
-                  className="w-full bg-emerald-600 rounded-2xl py-4 items-center justify-center mt-2 shadow-md active:scale-95 border border-emerald-500/30"
+                  className="w-full bg-[#1E3A2F] border border-[#2D5A47] rounded-xl py-3.5 items-center justify-center mt-1"
                 >
-                  <Text className="text-white font-black text-base">
-                    {loading ? 'Sending Link...' : 'Send Reset Link'}
+                  <Text className="text-[#F0F5F2] font-bold text-sm">
+                    {loading ? 'Sending...' : 'Send Recovery Link'}
                   </Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity 
                   onPress={() => router.push('/(auth)/login' as any)}
-                  className="py-2 items-center justify-center"
+                  className="py-1 items-center justify-center"
                 >
-                  <Text className={`font-bold text-xs ${isDark ? 'text-white/60' : 'text-neutral-500'}`}>Cancel</Text>
+                  <Text className={`text-xs ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>Cancel</Text>
                 </TouchableOpacity>
               </View>
             )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </ImageBackground>
+    </View>
   );
 }

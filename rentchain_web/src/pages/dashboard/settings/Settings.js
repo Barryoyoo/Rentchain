@@ -26,8 +26,15 @@ import {
   CurrencyDollar,
   Gear,
   Globe,
+  Devices,
+  BellRinging,
+  Calculator
 } from '@phosphor-icons/react';
 import { toast } from 'sonner';
+import { ActiveSessionsManager } from '../../../components/ui/ActiveSessionsManager';
+import { AutomatedReminderManager } from '../../../components/ui/AutomatedReminderManager';
+import { RoiYieldCalculator } from '../../../components/ui/RoiYieldCalculator';
+import { HostVerificationCalculator } from '../../../components/ui/HostVerificationCalculator';
 
 const Settings = () => {
   const { user, checkAuth, isAdmin, isSuper } = useAuth();
@@ -164,23 +171,32 @@ const Settings = () => {
       </div>
 
       <Tabs defaultValue="account" value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="bg-surface-alt p-1 h-11 border border-border">
-          <TabsTrigger value="account" className="gap-2 px-6">
-            <User size={18} /> Account
+        <TabsList className="bg-surface-alt p-1 h-11 border border-border flex flex-wrap">
+          <TabsTrigger value="account" className="gap-2 px-4 text-xs font-bold">
+            <User size={16} /> Account
+          </TabsTrigger>
+          <TabsTrigger value="sessions" className="gap-2 px-4 text-xs font-bold">
+            <Devices size={16} /> Sessions & Security
+          </TabsTrigger>
+          <TabsTrigger value="reminders" className="gap-2 px-4 text-xs font-bold">
+            <BellRinging size={16} /> Reminders
+          </TabsTrigger>
+          <TabsTrigger value="calculators" className="gap-2 px-4 text-xs font-bold">
+            <Calculator size={16} /> Yield & Verification
           </TabsTrigger>
           {isAdmin && (
-            <TabsTrigger value="agency" className="gap-2 px-6">
-              <Buildings size={18} /> Agency
+            <TabsTrigger value="agency" className="gap-2 px-4 text-xs font-bold">
+              <Buildings size={16} /> Agency
             </TabsTrigger>
           )}
           {isAdmin && (
-            <TabsTrigger value="billing" className="gap-2 px-6">
-              <CurrencyDollar size={18} /> Billing
+            <TabsTrigger value="billing" className="gap-2 px-4 text-xs font-bold">
+              <CurrencyDollar size={16} /> Billing
             </TabsTrigger>
           )}
           {isSuper && (
-            <TabsTrigger value="system" className="gap-2 px-6">
-              <Globe size={18} /> System
+            <TabsTrigger value="system" className="gap-2 px-4 text-xs font-bold">
+              <Globe size={16} /> System
             </TabsTrigger>
           )}
         </TabsList>
@@ -256,6 +272,19 @@ const Settings = () => {
               )}
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="sessions" className="space-y-6 animate-in slide-in-from-bottom-2 duration-300">
+          <ActiveSessionsManager />
+        </TabsContent>
+
+        <TabsContent value="reminders" className="space-y-6 animate-in slide-in-from-bottom-2 duration-300">
+          <AutomatedReminderManager />
+        </TabsContent>
+
+        <TabsContent value="calculators" className="space-y-6 animate-in slide-in-from-bottom-2 duration-300">
+          <RoiYieldCalculator />
+          <HostVerificationCalculator />
         </TabsContent>
 
         <TabsContent value="agency" className="space-y-6 animate-in slide-in-from-bottom-2 duration-300">

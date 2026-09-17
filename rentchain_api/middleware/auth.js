@@ -88,11 +88,75 @@ async function getTenantForUser(user) {
   return await db.collection('tenants').findOne({ email: user.email });
 }
 
+// Anti-IDOR Middleware: Property Resource Authorization
+const validatePropertyOwnership = (paramName = 'id') => async (req, res, next) => {
+  try {
+    const propertyId = req.params[paramName] || req.body.property_id;
+    if (!propertyId) return next();
+
+    // Superadmins have universal access
+    if (req.user.role === 'superadmin') return next();
+
+    const property = await db.collection('properties').findOne({ property_id: propertyId });
+    if (!property) {
+      return res.status(404).json({ detail: 'Property not found' });
+    }
+
+    // Ownership check (Landlord / Listing Agent)
+    if (property.owner_id && property.owner_id !== req.user.user_id && req.user.role !== 'admin') {
+      return res.status(403).json({ detail: 'Anti-IDOR Violation: You do not have permission to access or mutate this property resource' });
+    }
+
+    req.targetProperty = property;
+    next();
+  } catch (err) {
+    res.status(500).json({ detail: err.message });
+  }
+};
+
+// Anti-IDOR Middleware: Tenant Resource Authorization
+const validateTenantOwnership = (paramName = 'id') => async (req, res, next) => {
+  try {
+    const tenantId = req.params[paramName] || req.body.tenant_id;
+    if (!tenantId) return next();
+
+    if (req.user.role === 'superadmin') return next();
+
+    const tenant = await db.collection('tenants').findOne({ tenant_id: tenantId });
+    if (!tenant) {
+      return res.status(404).json({ detail: 'Tenant record not found' });
+    }
+
+    // Check if user is the tenant themselves
+    const isSelf = tenant.email === req.user.email || tenant.phone_number === req.user.phone_number || tenant.user_id === req.user.user_id;
+    
+    // Check if user is the landlord of the property
+    let isLandlord = false;
+    if (tenant.property_id) {
+      const property = await db.collection('properties').findOne({ property_id: tenant.property_id });
+      if (property && property.owner_id === req.user.user_id) {
+        isLandlord = true;
+      }
+    }
+
+    if (!isSelf && !isLandlord && req.user.role !== 'admin') {
+      return res.status(403).json({ detail: 'Anti-IDOR Violation: Access to this tenant record is forbidden' });
+    }
+
+    req.targetTenant = tenant;
+    next();
+  } catch (err) {
+    res.status(500).json({ detail: err.message });
+  }
+};
+
 module.exports = {
   getCurrentUser,
   authenticate,
   requireRole,
   logAudit,
   getAgentPropertyIds,
-  getTenantForUser
+  getTenantForUser,
+  validatePropertyOwnership,
+  validateTenantOwnership
 };

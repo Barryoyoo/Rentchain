@@ -1,0 +1,14 @@
+node_modules
+npm-debug.log*
+.env
+.env.*
+scratch/
+*.test.js
+system_test.js
+setup_demo.js
+seed_test_agency.js
+create_user.js
+.git
+.gitignore
+
+README.md

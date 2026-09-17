@@ -132,7 +132,7 @@ const SuperAdminBilling = () => {
                   <tr key={item.company_id} className="hover:bg-surface-alt transition-colors group">
                     <td className="px-6 py-4">
                       <p className="font-bold text-text-primary group-hover:text-primary transition-colors">{item.name}</p>
-                      <p className="text-[10px] text-text-secondary opacity-60">{item.subdomain}.rentchain.co.ke</p>
+                      <p className="text-[10px] text-text-secondary opacity-60">rentchain.co.ke/c/{item.subdomain}</p>
                     </td>
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-2">

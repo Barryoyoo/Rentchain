@@ -13,6 +13,7 @@ import { filesAPI } from './files';
 import { settingsAPI } from './settings';
 import { publicAPI } from './public';
 import { bookingsAPI } from './bookings';
+import { chatbotAPI } from './chatbot';
 
 export {
   api,
@@ -29,7 +30,8 @@ export {
   filesAPI,
   settingsAPI,
   publicAPI,
-  bookingsAPI
+  bookingsAPI,
+  chatbotAPI
 };
 
 export default api;

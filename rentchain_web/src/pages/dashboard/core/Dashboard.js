@@ -16,6 +16,7 @@ import {
   Warning,
 } from '@phosphor-icons/react';
 import { toast } from 'sonner';
+import { DashboardStatsSkeleton } from '../../../components/ui/SkeletonSuite';
 import {
   LineChart,
   Line,
@@ -97,11 +98,7 @@ const Dashboard = () => {
   const COLORS = ['#1C3F35', '#4A6B53', '#CC5543', '#D99330'];
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-      </div>
-    );
+    return <DashboardStatsSkeleton />;
   }
 
   const overview = analytics?.overview || {};

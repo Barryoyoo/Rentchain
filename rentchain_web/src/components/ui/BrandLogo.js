@@ -1,31 +1,36 @@
 import React from 'react';
-import { Buildings } from '@phosphor-icons/react';
 import { Link } from 'react-router-dom';
 
-export const BrandLogo = ({ companyName, logoUrl, href = "/" }) => {
+export const BrandLogo = ({ companyName, logoUrl, href = "/", size = "default" }) => {
+  const isLarge = size === "large";
+  const isDefaultBrand = !companyName || companyName === "RentChain";
+
   return (
     <Link to={href} className="flex items-center gap-2 group">
-      <div className="flex items-center gap-3">
-        {logoUrl ? (
-          <div className="h-10 w-auto overflow-hidden rounded-lg shadow-sm">
-            <img src={logoUrl} alt={companyName || "RentChain"} className="h-full w-auto object-contain" />
-          </div>
-        ) : (
-          <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform duration-300 border border-primary/20">
-            <Buildings size={24} className="text-primary" weight="duotone" />
-          </div>
-        )}
-        <div className="flex flex-col">
-          <span className="text-2xl font-heading font-black tracking-tight text-primary leading-none">
-            {companyName || import.meta.env.VITE_SITE_NAME || "RentChain"}
-          </span>
-          {!companyName && (
-            <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-text-secondary opacity-60">
-              {import.meta.env.VITE_SITE_LOCALE || "Kenya"}
-            </span>
-          )}
+      {isDefaultBrand && !logoUrl ? (
+        <div className={`${isLarge ? 'h-14 w-48' : 'h-11 w-40'} flex items-center justify-start group-hover:scale-105 transition-transform duration-300`}>
+          <img 
+            src="/logo-banner.png" 
+            alt="RentChain Kenya" 
+            className="h-full w-auto object-contain" 
+          />
         </div>
-      </div>
+      ) : (
+        <div className="flex items-center gap-3">
+          <div className={`${isLarge ? 'h-14 w-14' : 'h-11 w-11'} flex items-center justify-center group-hover:scale-105 transition-transform duration-300`}>
+            <img 
+              src={logoUrl || "/logo.png"} 
+              alt={companyName || "RentChain"} 
+              className="h-full w-full object-contain" 
+            />
+          </div>
+          <div className="flex flex-col justify-center">
+            <span className={`${isLarge ? 'text-3xl' : 'text-2xl'} font-heading font-black tracking-tight text-primary leading-none`}>
+              {companyName}
+            </span>
+          </div>
+        </div>
+      )}
     </Link>
   );
 };

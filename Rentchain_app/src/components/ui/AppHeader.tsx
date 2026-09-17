@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Modal, ScrollView, Animated } from 'react-native';
+import { View, Text, TouchableOpacity, Modal, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useAuth } from '../../contexts/AuthContext';
@@ -17,12 +17,11 @@ import {
   Handshake as HandshakeIcon,
   Settings,
   LogOut,
-  ChevronRight,
-  Sparkles,
+  ChevronRight
 } from 'lucide-react-native';
 
 export const AppHeader = ({ title = 'RentChain' }: { title?: string }) => {
-  const { user, logout, isAdmin, isSuper } = useAuth();
+  const { user, logout } = useAuth();
   const { isDark } = useAppTheme();
   const insets = useSafeAreaInsets();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -48,27 +47,27 @@ export const AppHeader = ({ title = 'RentChain' }: { title?: string }) => {
 
   return (
     <>
-      {/* ── Top Header Bar with Safe Area Insets ── */}
+      {/* ── Top Header Bar ── */}
       <View 
         style={{ paddingTop: Math.max(insets.top + 8, 16) }}
         className={`pb-3 px-5 flex-row items-center justify-between border-b ${
-          isDark ? 'bg-black border-white/10' : 'bg-white border-neutral-200'
+          isDark ? 'bg-[#0E1210] border-[#1C2520]' : 'bg-[#F7F9F7] border-[#E4E9E5]'
         }`}
       >
         {/* Left: Menu Drawer Toggle */}
         <TouchableOpacity
           onPress={() => setDrawerOpen(true)}
-          className={`w-10 h-10 rounded-xl items-center justify-center border ${
-            isDark ? 'bg-white/10 border-white/10' : 'bg-neutral-100 border-neutral-200'
+          className={`w-9 h-9 rounded-xl items-center justify-center border ${
+            isDark ? 'bg-[#181F1C] border-[#2A3530]' : 'bg-white border-[#D6DDD8]'
           }`}
           activeOpacity={0.7}
         >
-          <Menu size={20} color={isDark ? "#fff" : "#121614"} />
+          <Menu size={18} color={isDark ? "#D0DDD5" : "#1E3A2F"} />
         </TouchableOpacity>
 
         {/* Center: Page Title */}
-        <Text className={`font-black text-base tracking-tight ${
-          isDark ? 'text-white' : 'text-neutral-900'
+        <Text className={`font-bold text-sm tracking-tight ${
+          isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'
         }`}>{title}</Text>
 
         {/* Right: Theme Toggle + Avatar */}
@@ -76,10 +75,12 @@ export const AppHeader = ({ title = 'RentChain' }: { title?: string }) => {
           <ThemeToggle />
           <TouchableOpacity
             onPress={() => setAccountOpen(true)}
-            className="w-10 h-10 rounded-full bg-emerald-600/20 border border-emerald-500/50 items-center justify-center"
+            className={`w-9 h-9 rounded-xl border items-center justify-center ${
+              isDark ? 'bg-[#1E3A2F]/40 border-[#2D5A47]' : 'bg-[#1E3A2F]/10 border-[#1E3A2F]/20'
+            }`}
             activeOpacity={0.7}
           >
-            <Text className="text-emerald-500 font-black text-sm">
+            <Text className={`font-bold text-xs ${isDark ? 'text-[#A3C9B6]' : 'text-[#1E3A2F]'}`}>
               {user?.name?.charAt(0)?.toUpperCase() || 'U'}
             </Text>
           </TouchableOpacity>
@@ -89,43 +90,39 @@ export const AppHeader = ({ title = 'RentChain' }: { title?: string }) => {
       {/* ── Account Dropdown Modal ── */}
       <Modal visible={accountOpen} transparent animationType="fade">
         <TouchableOpacity
-          style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)' }}
+          style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.6)' }}
           activeOpacity={1}
           onPress={() => setAccountOpen(false)}
         >
-          {/* Card pinned top-right */}
           <View
             style={{ 
               position: 'absolute', 
               top: Math.max(insets.top + 60, 72), 
               right: 16, 
-              width: 280 
+              width: 270 
             }}
-            className={`border rounded-3xl p-5 shadow-2xl ${
-              isDark ? 'bg-neutral-900 border-white/20' : 'bg-white border-neutral-200'
+            className={`border rounded-2xl p-4 shadow-xl ${
+              isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
             }`}
           >
             {/* User profile */}
-            <View className={`flex-row items-center gap-x-3 border-b pb-4 mb-4 ${
-              isDark ? 'border-white/10' : 'border-neutral-200'
+            <View className={`flex-row items-center gap-x-3 border-b pb-3 mb-3 ${
+              isDark ? 'border-[#222E27]' : 'border-[#EEF2EF]'
             }`}>
-              <View className="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500/50 items-center justify-center">
-                <Text className="text-emerald-500 font-black text-lg">
+              <View className={`w-10 h-10 rounded-xl border items-center justify-center ${
+                isDark ? 'bg-[#1E3A2F]/40 border-[#2D5A47]' : 'bg-[#1E3A2F]/10 border-[#1E3A2F]/20'
+              }`}>
+                <Text className={`font-bold text-base ${isDark ? 'text-[#A3C9B6]' : 'text-[#1E3A2F]'}`}>
                   {user?.name?.charAt(0)?.toUpperCase() || 'U'}
                 </Text>
               </View>
               <View className="flex-1">
-                <Text className={`font-black text-sm ${isDark ? 'text-white' : 'text-neutral-900'}`} numberOfLines={1}>
+                <Text className={`font-bold text-xs ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`} numberOfLines={1}>
                   {user?.name || 'User'}
                 </Text>
-                <Text className={`text-xs ${isDark ? 'text-white/50' : 'text-neutral-500'}`} numberOfLines={1}>
+                <Text className={`text-[11px] ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`} numberOfLines={1}>
                   {user?.email || ''}
                 </Text>
-                <View className="mt-1 self-start bg-emerald-500/20 px-2 py-0.5 rounded-full">
-                  <Text className="text-emerald-500 font-bold text-[10px] uppercase">
-                    {user?.role || 'Guest'}
-                  </Text>
-                </View>
               </View>
             </View>
 
@@ -135,17 +132,17 @@ export const AppHeader = ({ title = 'RentChain' }: { title?: string }) => {
                 setAccountOpen(false);
                 router.push('/(dashboard)/settings' as any);
               }}
-              className={`flex-row items-center justify-between py-2.5 px-3 rounded-xl mb-1 ${
-                isDark ? 'active:bg-white/10' : 'active:bg-neutral-100'
+              className={`flex-row items-center justify-between py-2 px-2.5 rounded-lg mb-1 ${
+                isDark ? 'active:bg-[#1E2522]' : 'active:bg-[#F0F4F1]'
               }`}
             >
-              <View className="flex-row items-center gap-x-2.5">
-                <Settings size={16} color="#10B981" />
-                <Text className={`font-bold text-xs ${isDark ? 'text-white' : 'text-neutral-900'}`}>
-                  Account Settings
+              <View className="flex-row items-center gap-x-2">
+                <Settings size={15} color={isDark ? "#A3C9B6" : "#1E3A2F"} />
+                <Text className={`text-xs ${isDark ? 'text-[#D0DDD5]' : 'text-[#121614]'}`}>
+                  Settings
                 </Text>
               </View>
-              <ChevronRight size={14} color={isDark ? "#ffffff40" : "#94a3b8"} />
+              <ChevronRight size={13} color={isDark ? "#5C6B63" : "#94A39B"} />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -153,26 +150,26 @@ export const AppHeader = ({ title = 'RentChain' }: { title?: string }) => {
                 setAccountOpen(false);
                 router.replace('/');
               }}
-              className={`flex-row items-center justify-between py-2.5 px-3 rounded-xl mb-2 ${
-                isDark ? 'active:bg-white/10' : 'active:bg-neutral-100'
+              className={`flex-row items-center justify-between py-2 px-2.5 rounded-lg mb-2 ${
+                isDark ? 'active:bg-[#1E2522]' : 'active:bg-[#F0F4F1]'
               }`}
             >
-              <View className="flex-row items-center gap-x-2.5">
-                <Building2 size={16} color="#10B981" />
-                <Text className={`font-bold text-xs ${isDark ? 'text-white' : 'text-neutral-900'}`}>
-                  Public Listings
+              <View className="flex-row items-center gap-x-2">
+                <Building2 size={15} color={isDark ? "#A3C9B6" : "#1E3A2F"} />
+                <Text className={`text-xs ${isDark ? 'text-[#D0DDD5]' : 'text-[#121614]'}`}>
+                  Public Portal
                 </Text>
               </View>
-              <ChevronRight size={14} color={isDark ? "#ffffff40" : "#94a3b8"} />
+              <ChevronRight size={13} color={isDark ? "#5C6B63" : "#94A39B"} />
             </TouchableOpacity>
 
             {/* Logout Button */}
             <TouchableOpacity
               onPress={handleLogout}
-              className="flex-row items-center justify-center gap-x-2 bg-red-500/15 border border-red-500/30 rounded-2xl py-3 mt-1 active:scale-95"
+              className="flex-row items-center justify-center gap-x-1.5 bg-red-500/10 border border-red-500/20 rounded-xl py-2.5 mt-1"
             >
-              <LogOut size={16} color="#ef4444" />
-              <Text className="text-red-500 font-black text-xs">Sign Out</Text>
+              <LogOut size={14} color="#ef4444" />
+              <Text className="text-red-500 font-semibold text-xs">Sign Out</Text>
             </TouchableOpacity>
           </View>
         </TouchableOpacity>
@@ -184,38 +181,34 @@ export const AppHeader = ({ title = 'RentChain' }: { title?: string }) => {
           {/* Drawer Body */}
           <View 
             style={{ paddingTop: Math.max(insets.top + 8, 20), paddingBottom: Math.max(insets.bottom, 20) }}
-            className={`w-72 h-full border-r shadow-2xl px-5 ${
-              isDark ? 'bg-neutral-950 border-white/10' : 'bg-white border-neutral-200'
+            className={`w-72 h-full border-r px-5 ${
+              isDark ? 'bg-[#0E1210] border-[#1C2520]' : 'bg-white border-[#E2E8E4]'
             }`}
           >
             {/* Drawer Header */}
-            <View className={`flex-row items-center justify-between pb-5 border-b mb-4 ${
-              isDark ? 'border-white/10' : 'border-neutral-200'
+            <View className={`flex-row items-center justify-between pb-4 border-b mb-3 ${
+              isDark ? 'border-[#1C2520]' : 'border-[#E4E9E5]'
             }`}>
               <View className="flex-row items-center gap-x-2">
-                <View className="w-8 h-8 rounded-lg bg-emerald-600 items-center justify-center shadow-md">
-                  <Sparkles size={16} color="#fff" />
+                <View className="w-8 h-8 rounded-lg bg-[#1E3A2F] items-center justify-center">
+                  <Building2 size={16} color="#F0F5F2" />
                 </View>
-                <Text className={`font-black text-lg ${isDark ? 'text-white' : 'text-neutral-900'}`}>
-                  Rent<Text className="text-emerald-500">Chain</Text>
+                <Text className={`font-bold text-base ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>
+                  RentChain
                 </Text>
               </View>
               <TouchableOpacity
                 onPress={() => setDrawerOpen(false)}
-                className={`w-8 h-8 rounded-full items-center justify-center ${
-                  isDark ? 'bg-white/10' : 'bg-neutral-100'
+                className={`w-7 h-7 rounded-lg items-center justify-center border ${
+                  isDark ? 'bg-[#181F1C] border-[#2A3530]' : 'bg-[#F0F4F1] border-[#D6DDD8]'
                 }`}
               >
-                <X size={16} color={isDark ? "#fff" : "#121614"} />
+                <X size={14} color={isDark ? "#D0DDD5" : "#1E3A2F"} />
               </TouchableOpacity>
             </View>
 
             {/* Menu List */}
             <ScrollView showsVerticalScrollIndicator={false} className="flex-1">
-              <Text className={`text-[10px] font-black uppercase tracking-widest mb-3 ${
-                isDark ? 'text-white/40' : 'text-neutral-400'
-              }`}>Portal Menu</Text>
-
               <View className="gap-y-1">
                 {navItems.map((item) => {
                   const Icon = item.icon;
@@ -226,19 +219,21 @@ export const AppHeader = ({ title = 'RentChain' }: { title?: string }) => {
                         setDrawerOpen(false);
                         router.push(item.route as any);
                       }}
-                      className={`flex-row items-center justify-between py-3 px-3.5 rounded-2xl ${
-                        isDark ? 'active:bg-white/10' : 'active:bg-neutral-100'
+                      className={`flex-row items-center justify-between py-2.5 px-3 rounded-xl ${
+                        isDark ? 'active:bg-[#141A17]' : 'active:bg-[#F0F4F1]'
                       }`}
                     >
-                      <View className="flex-row items-center gap-x-3">
-                        <View className="w-8 h-8 rounded-xl bg-emerald-500/10 items-center justify-center">
-                          <Icon size={16} color="#10B981" />
+                      <View className="flex-row items-center gap-x-2.5">
+                        <View className={`w-7 h-7 rounded-lg items-center justify-center ${
+                          isDark ? 'bg-[#181F1C]' : 'bg-[#F0F4F1]'
+                        }`}>
+                          <Icon size={14} color={isDark ? "#A3C9B6" : "#1E3A2F"} />
                         </View>
-                        <Text className={`font-bold text-sm ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+                        <Text className={`font-medium text-xs ${isDark ? 'text-[#D0DDD5]' : 'text-[#121614]'}`}>
                           {item.name}
                         </Text>
                       </View>
-                      <ChevronRight size={14} color={isDark ? "#ffffff30" : "#94a3b8"} />
+                      <ChevronRight size={12} color={isDark ? "#5C6B63" : "#94A39B"} />
                     </TouchableOpacity>
                   );
                 })}
@@ -246,13 +241,13 @@ export const AppHeader = ({ title = 'RentChain' }: { title?: string }) => {
             </ScrollView>
 
             {/* Drawer Footer */}
-            <View className={`pt-4 border-t ${isDark ? 'border-white/10' : 'border-neutral-200'}`}>
+            <View className={`pt-3 border-t ${isDark ? 'border-[#1C2520]' : 'border-[#E4E9E5]'}`}>
               <TouchableOpacity
                 onPress={handleLogout}
-                className="flex-row items-center gap-x-3 py-3 px-3.5 rounded-2xl bg-red-500/10 border border-red-500/20 active:scale-95"
+                className="flex-row items-center gap-x-2 py-2.5 px-3 rounded-xl bg-red-500/10 border border-red-500/20"
               >
-                <LogOut size={16} color="#ef4444" />
-                <Text className="text-red-500 font-bold text-xs">Logout</Text>
+                <LogOut size={14} color="#ef4444" />
+                <Text className="text-red-500 font-semibold text-xs">Sign Out</Text>
               </TouchableOpacity>
             </View>
           </View>

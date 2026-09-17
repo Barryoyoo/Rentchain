@@ -5,19 +5,26 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        forest: {
+          DEFAULT: '#1E3A2F',
+          dark: '#163127',
+          light: '#2D5A47',
+          accent: '#A3C9B6',
+          muted: 'rgba(30, 58, 47, 0.15)',
+        },
         brand: {
-          green: '#10B981', // Vibrant Emerald for high visibility in dark mode
-          greenDark: '#059669',
-          greenDeep: '#1E3A2F',
-          greenLight: '#34D399',
-          greenMuted: '#10B98120',
+          green: '#1E3A2F',
+          greenDark: '#163127',
+          greenDeep: '#12251E',
+          greenLight: '#2D5A47',
+          greenMuted: 'rgba(30, 58, 47, 0.15)',
           terracotta: '#C87A53',
           terracottaLight: '#E6A785',
           cream: '#FAF8F5',
           charcoal: '#121614',
-          cardDark: '#1E2522',
-          borderDark: '#2F3D37',
-          borderLight: '#E5E7EB'
+          cardDark: '#141A17',
+          borderDark: '#222E27',
+          borderLight: '#E2E8E4'
         }
       }
     },

@@ -4,11 +4,16 @@ import { publicAPI } from '../../services/api';
 import { PublicFooter } from '../../components/layout/PublicFooter';
 import { toast } from 'sonner';
 import { PropertiesNav, PropertyFilters, PropertyGrid } from './public-properties/components/PropertiesComponents';
+import { PropertyMapView } from '../../components/ui/PropertyMapView';
+import { PropertyComparisonModal, FloatingComparisonBar } from '../../components/ui/PropertyComparisonModal';
+import { ScamPreventionBanner } from '../../components/ui/LandRegistryShieldBadge';
+import { SquaresFour, Columns, MapTrifold } from '@phosphor-icons/react';
 
 export default function PublicProperties() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'split' | 'map'
 
   // Filter States
   const [search, setSearch] = useState(searchParams.get('q') || '');
@@ -30,8 +35,11 @@ export default function PublicProperties() {
       if (searchParams.get('type') && searchParams.get('type') !== 'all') params.type = searchParams.get('type');
       const r = await publicAPI.getProperties(params);
       setProperties(r.data);
-    } catch { toast.error('Failed to load listings'); }
-    finally { setLoading(false); }
+    } catch { 
+      toast.error('Failed to load listings'); 
+    } finally { 
+      setLoading(false); 
+    }
   };
 
   const doSearch = (e) => {
@@ -58,7 +66,27 @@ export default function PublicProperties() {
     // 2. Max Price check
     if (maxPrice && parseFloat(p.price || 0) > parseFloat(maxPrice)) return false;
 
-    // 3. Room Type check (checks vacant rooms list)
+    // 3. Property Type / Listing Type check
+    if (category && category !== 'all') {
+      const pType = String(p.property_type || '').toLowerCase();
+      const lType = String(p.listing_type || '').toLowerCase();
+      const cat = category.toLowerCase();
+      
+      if (cat === 'rental' && !(pType === 'rental' || lType === 'rental' || lType === 'monthly' || (!pType.includes('bnb') && lType !== 'sale'))) {
+        return false;
+      }
+      if (cat === 'bnb' && !(pType === 'bnb' || lType === 'bnb' || pType === 'short_term' || lType === 'nightly')) {
+        return false;
+      }
+      if (cat === 'sale' && !(pType === 'sale' || lType === 'sale' || lType === 'for_sale')) {
+        return false;
+      }
+      if (cat === 'commercial' && !pType.includes('commercial')) {
+        return false;
+      }
+    }
+
+    // 4. Room Type check (checks vacant rooms list)
     if (roomType !== 'all') {
       const hasRoomType = (p.rooms || []).some(
         (r) => String(r.room_type || '').toLowerCase() === roomType.toLowerCase() ||
@@ -67,7 +95,7 @@ export default function PublicProperties() {
       if (!hasRoomType) return false;
     }
 
-    // 4. Availability / Occupancy Status check
+    // 5. Availability / Occupancy Status check
     if (occupancyType !== 'all') {
       const hasOccupancyMatch = (p.rooms || []).some(
         (r) => String(r.status || '').toLowerCase() === occupancyType.toLowerCase()
@@ -91,7 +119,8 @@ export default function PublicProperties() {
   return (
     <div className="min-h-screen bg-background text-foreground font-sans">
       <PropertiesNav />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-12 flex flex-col lg:flex-row gap-8 relative">
+      
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col lg:flex-row gap-8 relative">
         <PropertyFilters
           search={search} setSearch={setSearch}
           location={location} setLocation={setLocation}
@@ -102,18 +131,101 @@ export default function PublicProperties() {
           occupancyType={occupancyType} setOccupancyType={setOccupancyType}
           doSearch={doSearch}
         />
+
         <section className="flex-1">
-          <div className="mb-6">
-            <h1 className="text-2xl font-heading font-black text-text-primary">
-              {loading ? 'Searching...' : `${filteredProperties.length} Properties Found`}
-            </h1>
+          {/* Anti-Fraud & Scam Prevention Banner */}
+          <ScamPreventionBanner className="mb-6" />
+
+          {/* Top Bar: Results Count & View Mode Toggle */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-border">
+            <div>
+              <h1 className="text-xl font-heading font-black text-text-primary">
+                {loading ? 'Searching...' : `${filteredProperties.length} Properties Available`}
+              </h1>
+              <p className="text-xs text-text-secondary mt-0.5">Verified homes, apartments & short-term stays</p>
+            </div>
+
+            {/* View Mode Toggle */}
+            <div className="flex items-center gap-1 p-1 rounded-2xl bg-surface-alt border border-border">
+              <button
+                onClick={() => setViewMode('grid')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  viewMode === 'grid'
+                    ? 'bg-primary text-white shadow-md'
+                    : 'text-text-secondary hover:text-text-primary'
+                }`}
+                title="Grid View"
+              >
+                <SquaresFour size={15} weight="bold" />
+                <span className="hidden sm:inline">Grid</span>
+              </button>
+
+              <button
+                onClick={() => setViewMode('split')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  viewMode === 'split'
+                    ? 'bg-primary text-white shadow-md'
+                    : 'text-text-secondary hover:text-text-primary'
+                }`}
+                title="Split Map View"
+              >
+                <Columns size={15} weight="bold" />
+                <span className="hidden sm:inline">Split Map</span>
+              </button>
+
+              <button
+                onClick={() => setViewMode('map')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                  viewMode === 'map'
+                    ? 'bg-primary text-white shadow-md'
+                    : 'text-text-secondary hover:text-text-primary'
+                }`}
+                title="Map Only View"
+              >
+                <MapTrifold size={15} weight="bold" />
+                <span className="hidden sm:inline">Map</span>
+              </button>
+            </div>
           </div>
-          <PropertyGrid
-            properties={filteredProperties} loading={loading}
-            onClearFilters={clearAllFilters}
-          />
+
+          {/* View Mode Rendering */}
+          {viewMode === 'grid' && (
+            <PropertyGrid
+              properties={filteredProperties}
+              loading={loading}
+              onClearFilters={clearAllFilters}
+              viewMode="grid"
+            />
+          )}
+
+          {viewMode === 'split' && (
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+              <div className="max-h-[750px] overflow-y-auto pr-2 custom-scrollbar">
+                <PropertyGrid
+                  properties={filteredProperties}
+                  loading={loading}
+                  onClearFilters={clearAllFilters}
+                  viewMode="split"
+                />
+              </div>
+              <div className="h-[500px] xl:h-[750px] sticky top-28">
+                <PropertyMapView properties={filteredProperties} />
+              </div>
+            </div>
+          )}
+
+          {viewMode === 'map' && (
+            <div className="h-[650px] w-full">
+              <PropertyMapView properties={filteredProperties} />
+            </div>
+          )}
         </section>
       </main>
+
+      {/* Property Comparison Components */}
+      <FloatingComparisonBar />
+      <PropertyComparisonModal />
+
       <PublicFooter />
     </div>
   );

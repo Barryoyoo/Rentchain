@@ -9,17 +9,17 @@ export const ThemeToggle = () => {
   return (
     <TouchableOpacity 
       onPress={toggleTheme}
-      className={`w-10 h-10 rounded-full items-center justify-center border active:scale-95 ${
+      className={`w-9 h-9 rounded-xl items-center justify-center border active:scale-95 ${
         isDark 
-          ? 'bg-neutral-800/80 border-white/20' 
-          : 'bg-neutral-200 border-neutral-300'
+          ? 'bg-[#181F1C] border-[#2A3530]' 
+          : 'bg-[#ECEFECE0] border-[#D6DDD8]'
       }`}
       activeOpacity={0.7}
     >
       {isDark ? (
-        <Sun size={18} color="#10B981" />
+        <Sun size={16} color="#A3C9B6" />
       ) : (
-        <Moon size={18} color="#1E293B" />
+        <Moon size={16} color="#1E3A2F" />
       )}
     </TouchableOpacity>
   );

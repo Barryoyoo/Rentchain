@@ -1,4 +1,5 @@
 const express = require('express');
+const http = require('http');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const morgan = require('morgan');
@@ -8,6 +9,7 @@ const fs = require('fs');
 const cron = require('node-cron');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const compression = require('compression');
 
 // Config
 dotenv.config();
@@ -24,12 +26,25 @@ const {
   logger
 } = require('./utils/helpers');
 const { authenticate, logAudit } = require('./middleware/auth');
+const { cache } = require('./utils/cache');
+const { workQueue } = require('./utils/queue');
+const { realtime } = require('./utils/realtime');
+const { setupSwagger } = require('./utils/swagger');
+const { idempotencyGuard, inputSanitizer } = require('./middleware/securityHardening');
 
-// Setup Express
+// Setup Express & HTTP Server
 const app = express();
+const httpServer = http.createServer(app);
 const PORT = process.env.PORT || 8080;
 
+// Gzip / Brotli compression for ultra-fast payload delivery
+app.use(compression({
+  level: 6,
+  threshold: 1024 // compress payloads over 1KB
+}));
+
 app.use(express.json());
+app.use(inputSanitizer);
 
 // Custom NoSQL Injection Sanitizer (Mutates objects in-place to avoid read-only assignment issues)
 const mongoSanitize = (req, res, next) => {
@@ -64,10 +79,38 @@ if (!fs.existsSync(uploadsDir)) {
 // Serve static files from uploads folder
 app.use('/uploads', express.static(uploadsDir));
 
-// Strict Security Headers
+// Strict Security Headers & Content Security Policy (CSP)
 app.use(helmet({
-  contentSecurityPolicy: false, // API context
-  frameguard: { action: 'deny' } // Block clickjacking
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'", "https:", "data:", "blob:"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://unpkg.com", "https://cdn.jsdelivr.net"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://unpkg.com"],
+      fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
+      imgSrc: [
+        "'self'",
+        "data:",
+        "blob:",
+        "https://images.unsplash.com",
+        "https://api.qrserver.com",
+        "https://*.basemaps.cartocdn.com",
+        "https://*.tile.openstreetmap.org",
+        "https://res.cloudinary.com",
+        "https://*.amazonaws.com"
+      ],
+      connectSrc: ["'self'", "https:", "ws:", "wss:"],
+      frameAncestors: ["'none'"]
+    }
+  },
+  frameguard: { action: 'deny' },
+  hidePoweredBy: true,
+  hsts: {
+    maxAge: 31536000,
+    includeSubDomains: true,
+    preload: true
+  },
+  xssFilter: true,
+  noSniff: true
 }));
 
 // Rate limiting - 2000 requests per 15 minutes per IP (Global)
@@ -129,6 +172,48 @@ app.put('/api/auth/password', authenticate, async (req, res) => {
   } catch (error) { res.status(500).json({ detail: error.message }); }
 });
 
+// Mount OpenAPI Swagger Documentation
+setupSwagger(app);
+
+// APM Health & System Performance Monitoring Endpoint
+app.get('/api/health', async (req, res) => {
+  const memUsage = process.memoryUsage();
+  let dbStatus = 'disconnected';
+  try {
+    if (db) {
+      await db.command({ ping: 1 });
+      dbStatus = 'connected';
+    }
+  } catch {
+    dbStatus = 'error';
+  }
+
+  res.json({
+    status: 'healthy',
+    timestamp: new Date().toISOString(),
+    uptime_seconds: Math.floor(process.uptime()),
+    database: {
+      status: dbStatus,
+      engine: 'MongoDB'
+    },
+    cache: {
+      engine: cache.isRedisReady ? 'Redis' : 'In-Memory (LRU)',
+      active_keys: cache.memoryCache.size
+    },
+    background_queue: workQueue.getStats(),
+    memory: {
+      rss_mb: (memUsage.rss / 1024 / 1024).toFixed(2),
+      heap_used_mb: (memUsage.heapUsed / 1024 / 1024).toFixed(2),
+      heap_total_mb: (memUsage.heapTotal / 1024 / 1024).toFixed(2)
+    },
+    platform: {
+      node_version: process.version,
+      pid: process.pid,
+      environment: process.env.NODE_ENV || 'development'
+    }
+  });
+});
+
 // Import Routes
 const authRouter = require('./routes/auth');
 const propertiesRouter = require('./routes/properties');
@@ -137,6 +222,7 @@ const transactionsRouter = require('./routes/transactions');
 const analyticsRouter = require('./routes/analytics');
 const adminRouter = require('./routes/admin');
 const bookingsRouter = require('./routes/bookings');
+const chatbotRouter = require('./routes/chatbot/ask');
 
 // Mount Routers
 app.use('/api', authRouter);
@@ -146,6 +232,7 @@ app.use('/api', transactionsRouter);
 app.use('/api', analyticsRouter);
 app.use('/api', adminRouter);
 app.use('/api', bookingsRouter);
+app.use('/api/chatbot', chatbotRouter);
 
 // Main Application Logic
 async function startServer() {
@@ -154,15 +241,28 @@ async function startServer() {
     await connectDB();
     logger.info('Connected to MongoDB');
 
-    // Indexes
-    await db.collection('users').createIndex({ email: 1 }, { unique: true });
-    await db.collection('users').createIndex({ user_id: 1 }, { unique: true });
-    await db.collection('properties').createIndex({ property_id: 1 }, { unique: true });
-    await db.collection('properties').createIndex({ title_deed_number: 1 }, { unique: true, sparse: true });
-    await db.collection('tenants').createIndex({ tenant_id: 1 }, { unique: true });
-    await db.collection('transactions').createIndex({ transaction_id: 1 }, { unique: true });
+    // Create Smart Compound Database Indexes
+    try {
+      await Promise.all([
+        db.collection('properties').createIndex({ status: 1, property_type: 1, price: 1 }),
+        db.collection('properties').createIndex({ owner_id: 1, status: 1 }),
+        db.collection('tenants').createIndex({ property_id: 1, status: 1 }),
+        db.collection('tenants').createIndex({ email: 1, phone_number: 1 }),
+        db.collection('transactions').createIndex({ tenant_id: 1, status: 1, created_at: -1 }),
+        db.collection('transactions').createIndex({ mpesa_receipt_number: 1 }, { unique: true, sparse: true }),
+        db.collection('idempotency_records').createIndex({ key: 1 }, { unique: true }),
+        db.collection('idempotency_records').createIndex({ created_at: 1 }, { expireAfterSeconds: 86400 }), // 24hr TTL
+        db.collection('audit_logs').createIndex({ user_id: 1, created_at: -1 })
+      ]);
+      logger.info('High-performance compound database indexes created');
+    } catch (idxErr) {
+      logger.warn(`Indexes setup: ${idxErr.message}`);
+    }
 
-    // Seed SuperAdmin
+    // Initialize Realtime WebSocket Engine
+    realtime.init(httpServer);
+
+    // Initialize Default SuperAdmin
     const adminEmail = process.env.ADMIN_EMAIL || SUPPORT_EMAIL;
     if (!await db.collection('users').findOne({ email: adminEmail })) {
       await db.collection('users').insertOne({
@@ -221,8 +321,24 @@ async function startServer() {
       }
     });
 
-    // Start HTTP server
-    app.listen(PORT, '0.0.0.0', () => logger.info(`${process.env.VITE_SITE_NAME || 'RentChain'} ${process.env.VITE_SITE_LOCALE || 'Kenya'} API running on HTTP port ${PORT} (0.0.0.0)`));
+    // Start HTTP Server with Socket.io attached
+    httpServer.listen(PORT, '0.0.0.0', () => {
+      logger.info(`${process.env.VITE_SITE_NAME || 'RentChain'} ${process.env.VITE_SITE_LOCALE || 'Kenya'} API running on HTTP port ${PORT} (0.0.0.0)`);
+      logger.info(`Swagger OpenAPI Interactive Docs available at http://localhost:${PORT}/api/docs`);
+      logger.info(`APM System Health Monitor available at http://localhost:${PORT}/api/health`);
+    });
+
+    // Graceful Shutdown Handlers
+    const shutdown = () => {
+      logger.info('Received shutdown signal, closing HTTP and WebSocket connections...');
+      httpServer.close(() => {
+        logger.info('HTTP server closed. Exiting process.');
+        process.exit(0);
+      });
+    };
+
+    process.on('SIGTERM', shutdown);
+    process.on('SIGINT', shutdown);
 
   } catch (error) {
     logger.error(`Failed to start server: ${error.message}`);

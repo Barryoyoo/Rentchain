@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, TextInput, Alert } from 'react-native';
 import { transactionsAPI, analyticsAPI } from '../../../services/api';
+import { useAppTheme } from '../../../contexts/ThemeContext';
 import { DollarSign, Smartphone, Info, Receipt, CheckCircle, Clock, XCircle, Download } from 'lucide-react-native';
 
 export default function RentPaymentScreen() {
+  const { isDark } = useAppTheme();
   const [transactions, setTransactions] = useState<any[]>([]);
   const [analytics, setAnalytics] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -17,7 +19,7 @@ export default function RentPaymentScreen() {
         transactionsAPI.getMyTransactions(),
         analyticsAPI.getDashboard()
       ]);
-      setTransactions(txnsRes.data);
+      setTransactions(txnsRes.data || []);
       setAnalytics(analyticsRes.data);
     } catch (err) {
       console.error(err);
@@ -31,15 +33,15 @@ export default function RentPaymentScreen() {
   }, []);
 
   const handleSTKPush = async () => {
-    if (!phoneNumber) return Alert.alert('Error', 'Please enter a phone number');
+    if (!phoneNumber) return Alert.alert('Notice', 'Please enter your phone number.');
     setPaying(true);
     try {
       await transactionsAPI.payReal({ amount: analytics?.overview?.balance || 0, phone: phoneNumber });
-      Alert.alert('Success', `STK Push initiated to ${phoneNumber}. Please enter your M-Pesa PIN.`);
+      Alert.alert('STK Push Initiated', `Prompt dispatched to ${phoneNumber}. Please complete payment with your PIN.`);
       setPhoneNumber('');
       fetchData();
     } catch (err: any) {
-      Alert.alert('Error', err.response?.data?.detail || 'STK Push failed. Please try again.');
+      Alert.alert('Error', err.response?.data?.detail || 'STK Push could not be initiated.');
     } finally {
       setPaying(false);
     }
@@ -55,26 +57,26 @@ export default function RentPaymentScreen() {
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'completed': return <CheckCircle size={14} color="#10B981" />;
-      case 'pending': return <Clock size={14} color="#eab308" />;
-      case 'failed': return <XCircle size={14} color="#ef4444" />;
-      default: return <Clock size={14} color="#ffffff60" />;
+      case 'completed': return <CheckCircle size={13} color={isDark ? "#A3C9B6" : "#1E3A2F"} />;
+      case 'pending': return <Clock size={13} color="#eab308" />;
+      case 'failed': return <XCircle size={13} color="#ef4444" />;
+      default: return <Clock size={13} color={isDark ? "#8C9B93" : "#637069"} />;
     }
   };
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'completed': return 'text-[#10B981]';
+      case 'completed': return isDark ? 'text-[#A3C9B6]' : 'text-[#1E3A2F]';
       case 'pending': return 'text-yellow-500';
       case 'failed': return 'text-red-500';
-      default: return 'text-white/60';
+      default: return isDark ? 'text-[#8C9B93]' : 'text-[#637069]';
     }
   };
 
   if (loading) {
     return (
-      <View className="flex-1 bg-black items-center justify-center">
-        <ActivityIndicator size="large" color="#10B981" />
+      <View className={`flex-1 items-center justify-center ${isDark ? 'bg-[#0E1210]' : 'bg-[#F7F9F7]'}`}>
+        <ActivityIndicator size="large" color="#1E3A2F" />
       </View>
     );
   }
@@ -82,29 +84,41 @@ export default function RentPaymentScreen() {
   const overview = analytics?.overview || {};
 
   return (
-    <ScrollView className="flex-1 bg-black px-4 pt-6" contentContainerStyle={{ paddingBottom: 100 }}>
-      <View className="mb-6">
-        <Text className="text-3xl font-bold text-white">Pay My Rent</Text>
-        <Text className="text-white/60 mt-1">Manage payments & history</Text>
+    <ScrollView 
+      className={`flex-1 px-5 pt-5 ${isDark ? 'bg-[#0E1210]' : 'bg-[#F7F9F7]'}`} 
+      contentContainerStyle={{ paddingBottom: 100 }}
+      showsVerticalScrollIndicator={false}
+    >
+      <View className="mb-5">
+        <Text className={`text-xl font-bold ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>Rent & Payments</Text>
+        <Text className={`text-xs mt-0.5 ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>Manage rent payments and statements</Text>
       </View>
 
-      <View className="bg-[#10B981]/10 border border-[#10B981]/20 rounded-2xl p-6 mb-6 items-center">
-        <View className="bg-[#10B981]/20 p-3 rounded-full mb-4">
-          <DollarSign size={24} color="#10B981" />
+      <View className={`border rounded-2xl p-5 mb-5 items-center ${
+        isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
+      }`}>
+        <View className={`w-10 h-10 rounded-xl items-center justify-center mb-3 ${
+          isDark ? 'bg-[#1E3A2F]/40' : 'bg-[#1E3A2F]/10'
+        }`}>
+          <DollarSign size={20} color={isDark ? "#A3C9B6" : "#1E3A2F"} />
         </View>
-        <Text className="text-4xl font-bold text-white mb-1">
+        <Text className={`text-3xl font-bold mb-1 ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>
           {formatCurrency(overview.balance || 0)}
         </Text>
-        <Text className="text-white/60 text-xs uppercase tracking-widest font-bold">
+        <Text className={`text-[10px] uppercase font-semibold tracking-wider ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>
           Outstanding Balance
         </Text>
 
-        <View className="w-full mt-8">
-          <Text className="text-white/80 text-sm mb-2 font-bold">M-Pesa Phone Number</Text>
+        <View className="w-full mt-6">
+          <Text className={`text-xs font-medium mb-1.5 ${isDark ? 'text-[#D0DDD5]' : 'text-[#4A5750]'}`}>
+            M-Pesa Phone Number
+          </Text>
           <TextInput
-            className="bg-white/10 border border-white/20 text-white p-4 rounded-xl text-lg tracking-wider mb-4"
+            className={`border rounded-xl p-3 text-sm mb-3.5 ${
+              isDark ? 'bg-[#181F1C] border-[#2A3530] text-[#F0F5F2]' : 'bg-[#F7F9F7] border-[#D6DDD8] text-[#121614]'
+            }`}
             placeholder="0712 345 678"
-            placeholderTextColor="#ffffff50"
+            placeholderTextColor={isDark ? "#5C6B63" : "#94A39B"}
             keyboardType="phone-pad"
             value={phoneNumber}
             onChangeText={setPhoneNumber}
@@ -113,66 +127,81 @@ export default function RentPaymentScreen() {
           <TouchableOpacity 
             onPress={handleSTKPush}
             disabled={paying || overview.balance <= 0 || !phoneNumber}
-            className={`w-full py-4 rounded-xl flex-row justify-center items-center ${paying || overview.balance <= 0 || !phoneNumber ? 'bg-white/10' : 'bg-[#10B981]'}`}
+            className={`w-full py-3.5 rounded-xl flex-row justify-center items-center ${
+              paying || overview.balance <= 0 || !phoneNumber 
+                ? isDark ? 'bg-[#181F1C] opacity-50' : 'bg-[#E4E9E5] opacity-50'
+                : 'bg-[#1E3A2F] border border-[#2D5A47]'
+            }`}
           >
             {paying ? (
-              <ActivityIndicator size="small" color="#fff" />
+              <ActivityIndicator size="small" color="#F0F5F2" />
             ) : (
-              <>
-                <Smartphone size={20} color={paying || overview.balance <= 0 || !phoneNumber ? '#ffffff50' : '#fff'} />
-                <Text className={`font-bold ml-2 ${paying || overview.balance <= 0 || !phoneNumber ? 'text-white/50' : 'text-white'}`}>
+              <View className="flex-row items-center">
+                <Smartphone size={16} color="#F0F5F2" />
+                <Text className="font-bold text-sm text-[#F0F5F2] ml-2">
                   Pay via M-Pesa
                 </Text>
-              </>
+              </View>
             )}
           </TouchableOpacity>
         </View>
 
-        <View className="bg-white/5 w-full mt-6 p-4 rounded-xl flex-row items-start">
-          <Info size={16} color="#10B981" className="mt-0.5 mr-3" />
+        <View className={`w-full mt-4 p-3 rounded-xl flex-row items-start border ${
+          isDark ? 'bg-[#181F1C] border-[#2A3530]' : 'bg-[#F7F9F7] border-[#E4E9E5]'
+        }`}>
+          <Info size={14} color={isDark ? "#A3C9B6" : "#1E3A2F"} className="mt-0.5 mr-2" />
           <View className="flex-1">
-            <Text className="text-white text-xs font-bold mb-1">Payment Deadlines</Text>
-            <Text className="text-white/60 text-[10px]">Rent is due by the 5th of every month. Late payments may attract a penalty fee.</Text>
+            <Text className={`text-[11px] font-semibold mb-0.5 ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>Payment Schedule</Text>
+            <Text className={`text-[10px] ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>Rent is due on the 5th of each month.</Text>
           </View>
         </View>
       </View>
 
-      <View className="mb-4 flex-row justify-between items-center">
-        <Text className="text-xl font-bold text-white">History</Text>
-        <Text className="text-white/60 text-xs font-bold">{transactions.length} Records</Text>
+      <View className="mb-3 flex-row justify-between items-center">
+        <Text className={`text-sm font-bold ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>Payment History</Text>
+        <Text className={`text-xs ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>{transactions.length} Records</Text>
       </View>
 
       {transactions.length === 0 ? (
-        <View className="bg-white/5 rounded-2xl p-8 items-center justify-center">
-          <Text className="text-white/60 italic text-sm">No payment records found.</Text>
+        <View className={`rounded-xl p-6 items-center justify-center border ${
+          isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
+        }`}>
+          <Text className={`text-xs ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>No transaction records found.</Text>
         </View>
       ) : (
-        <View className="gap-y-3">
+        <View className="gap-y-2.5">
           {transactions.map((txn) => (
-            <View key={txn.transaction_id} className="bg-white/5 border border-white/10 rounded-xl p-4 flex-row items-center justify-between">
+            <View 
+              key={txn.transaction_id} 
+              className={`border rounded-xl p-3.5 flex-row items-center justify-between ${
+                isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
+              }`}
+            >
               <View className="flex-1">
-                <View className="flex-row items-center gap-1 mb-1">
-                  <Receipt size={12} color="#ffffff60" />
-                  <Text className="text-white/60 text-[10px] font-mono">{txn.receipt_number}</Text>
+                <View className="flex-row items-center gap-1 mb-0.5">
+                  <Receipt size={11} color={isDark ? "#8C9B93" : "#637069"} />
+                  <Text className={`text-[10px] font-mono ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>{txn.receipt_number}</Text>
                 </View>
-                <Text className="text-white font-bold mb-1">{formatCurrency(txn.amount)}</Text>
-                <View className="flex-row items-center gap-2">
-                  <Text className="text-white/40 text-[10px] capitalize">{txn.transaction_type}</Text>
-                  <Text className="text-white/40 text-[10px]">•</Text>
-                  <Text className="text-white/40 text-[10px]">{formatDate(txn.created_at)}</Text>
+                <Text className={`font-bold text-sm ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>{formatCurrency(txn.amount)}</Text>
+                <View className="flex-row items-center gap-1.5 mt-0.5">
+                  <Text className={`text-[10px] capitalize ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>{txn.transaction_type}</Text>
+                  <Text className={`text-[10px] ${isDark ? 'text-[#5C6B63]' : 'text-[#94A39B]'}`}>•</Text>
+                  <Text className={`text-[10px] ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>{formatDate(txn.created_at)}</Text>
                 </View>
               </View>
               
               <View className="items-end">
-                <View className="flex-row items-center gap-1 mb-3">
+                <View className="flex-row items-center gap-1 mb-2">
                   {getStatusIcon(txn.status)}
-                  <Text className={`font-bold text-[10px] capitalize ${getStatusColor(txn.status)}`}>
+                  <Text className={`font-medium text-[10px] capitalize ${getStatusColor(txn.status)}`}>
                     {txn.status}
                   </Text>
                 </View>
-                <TouchableOpacity className="bg-white/10 px-3 py-1.5 rounded-lg flex-row items-center">
-                  <Download size={10} color="#10B981" />
-                  <Text className="text-[#10B981] font-bold text-[10px] ml-1">RECEIPT</Text>
+                <TouchableOpacity className={`px-2.5 py-1 rounded-md flex-row items-center border ${
+                  isDark ? 'bg-[#181F1C] border-[#2A3530]' : 'bg-[#F7F9F7] border-[#D6DDD8]'
+                }`}>
+                  <Download size={10} color={isDark ? "#A3C9B6" : "#1E3A2F"} />
+                  <Text className={`font-bold text-[9px] ml-1 ${isDark ? 'text-[#A3C9B6]' : 'text-[#1E3A2F]'}`}>RECEIPT</Text>
                 </TouchableOpacity>
               </View>
             </View>

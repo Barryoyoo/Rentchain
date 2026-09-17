@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User, Envelope, Phone, Buildings, RocketLaunch, ShieldCheck, Lock, Globe, CheckCircle } from '@phosphor-icons/react';
 
@@ -19,7 +19,7 @@ export function AgencyBranding({ onBack }) {
         {[
           { icon: ShieldCheck, t: 'Verified Network',  d: 'Your data is secured with enterprise-grade encryption.' },
           { icon: Buildings,   t: 'Digital Portfolio', d: 'Manage buildings, units, and tenants from one single hub.' },
-          { icon: Globe,       t: 'Private Portal',    d: 'Get your own dedicated subdomain for your agency branding.' },
+          { icon: Globe,       t: 'Agency Portal',     d: 'Get your own dedicated company page for your listings.' },
         ].map((item, i) => (
           <div key={i} className="flex gap-4">
             <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 bg-primary/10 text-primary">
@@ -58,7 +58,7 @@ export function AgencyRegisterForm({ form, set, subdomainPreview, submit, loadin
             {subdomainPreview && (
               <div className="mt-2 flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/5 border border-primary/10">
                 <Globe size={14} className="text-primary" />
-                <p className="text-xs font-bold text-primary">Requested: {subdomainPreview}.rentchain.co.ke</p>
+                <p className="text-xs font-bold text-primary">Portal URL: rentchain.co.ke/c/{subdomainPreview}</p>
               </div>
             )}
           </div>
@@ -128,16 +128,16 @@ export function RegistrationSuccess({ form, subdomainPreview, onContinue }) {
           Welcome to the RentChain network, <span className="text-primary font-bold">{form.company_name}</span>.
         </p>
         <p className="text-base mb-8 text-text-secondary leading-relaxed">
-          Your account has been created and submitted to our admin team for activation. You will be notified once your agency portal at{' '}
-          <strong className="text-text-primary">{subdomainPreview}.rentchain.co.ke</strong> is live.
+          Your account has been created and submitted to our admin team for activation. Your company portal will be available at{' '}
+          <strong className="text-text-primary">rentchain.co.ke/c/{subdomainPreview}</strong>.
         </p>
         <div className="rounded-2xl p-6 mb-8 text-left glass-panel">
           <p className="font-bold mb-4 text-sm uppercase tracking-wider text-text-secondary">Next Steps</p>
           {[
             { step: '01', text: 'Administrative verification of your business' },
-            { step: '02', text: 'Subdomain provision and SSL setup' },
+            { step: '02', text: 'Agency portal profile setup' },
             { step: '03', text: 'Account activation notification via Email' },
-            { step: '04', text: 'Log in to your private agency dashboard' },
+            { step: '04', text: 'Log in to your agency dashboard' },
           ].map((s, i) => (
             <div key={i} className="flex items-start gap-4 mb-4 last:mb-0">
               <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-black text-xs flex-shrink-0 bg-primary">{s.step}</div>
@@ -146,8 +146,8 @@ export function RegistrationSuccess({ form, subdomainPreview, onContinue }) {
           ))}
         </div>
         <button onClick={onContinue}
-          className="h-14 w-full rounded-2xl font-black text-sm text-white transition-all hover:opacity-90 shadow-lg bg-primary shadow-primary/20">
-          Continue to Dashboard
+          className="w-full h-14 rounded-2xl font-bold text-white transition-all hover:scale-[1.01] active:scale-[0.99] bg-primary shadow-xl shadow-primary/20">
+          Continue to Verification Status
         </button>
       </div>
     </div>

@@ -2,6 +2,7 @@ const nodemailer = require('nodemailer');
 const logger = require('./logger');
 
 const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || 'support@rentchain.co.ke';
+const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8080';
 
 const sendEmail = async ({ to, subject, html, text, attachments }) => {
   try {
@@ -33,10 +34,46 @@ const sendEmail = async ({ to, subject, html, text, attachments }) => {
 
 const sendApprovalEmail = async (userEmail, userName) => {
   try {
+    const html = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <style>
+          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f7f9f7; color: #121614; margin: 0; padding: 24px; }
+          .card { max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8e4; }
+          .header { background: #141A17; padding: 28px 24px; text-align: center; }
+          .header img { max-height: 48px; width: auto; }
+          .content { padding: 32px 28px; }
+          .badge { display: inline-block; background: #EAF3EE; color: #1E3A2F; font-weight: 700; font-size: 12px; padding: 6px 12px; border-radius: 8px; border: 1px solid #D0DDD5; margin-bottom: 16px; }
+          .footer { text-align: center; padding: 20px; color: #8C9B93; font-size: 11px; border-top: 1px solid #e2e8e4; background: #fbfcfb; }
+        </style>
+      </head>
+      <body>
+        <div class="card">
+          <div class="header">
+            <h1 style="color: #F0F5F2; margin: 0; font-size: 22px; font-weight: 800;">RentChain Kenya</h1>
+            <p style="color: #A3C9B6; margin: 4px 0 0 0; font-size: 11px; text-transform: uppercase; letter-spacing: 1px;">Verified Real Estate OS</p>
+          </div>
+          <div class="content">
+            <span class="badge">✓ Account Approved</span>
+            <h2 style="margin-top: 0; font-size: 18px; color: #121614;">Welcome, ${userName}!</h2>
+            <p style="font-size: 14px; line-height: 1.6; color: #4A5750;">
+              Your account has been officially verified and approved by the RentChain administration team. You can now access your portfolio, property management tools, and lease workflows.
+            </p>
+          </div>
+          <div class="footer">
+            &copy; ${new Date().getFullYear()} RentChain Kenya. Verified Property OS.
+          </div>
+        </div>
+      </body>
+      </html>
+    `;
+
     await sendEmail({
       to: userEmail,
       subject: "Account Approved - RentChain Kenya",
-      html: `<h3>Welcome to RentChain, ${userName}!</h3><p>Your agent account has been manually verified and approved by our administration team.</p><p>You can now safely log into your dashboard to set up your portfolio.</p>`
+      html
     });
     logger.info(`Approval email successfully sent to: ${userEmail}`);
   } catch (err) {
@@ -79,35 +116,35 @@ const sendBookingConfirmationEmail = async ({ booking, property, manager }) => {
     <head>
       <meta charset="utf-8">
       <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; color: #1e293b; margin: 0; padding: 24px; }
-        .card { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 20px; overflow: hidden; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); }
-        .header { background: #064e3b; padding: 36px 28px; text-align: center; color: #ffffff; }
-        .header h1 { margin: 0 0 6px 0; font-size: 24px; font-weight: 900; letter-spacing: -0.5px; }
-        .header p { margin: 0; color: #6ee7b7; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; }
-        .content { padding: 32px 28px; }
-        .badge { display: inline-block; background: #ecfdf5; color: #059669; font-weight: 800; font-size: 12px; padding: 6px 14px; border-radius: 9999px; border: 1px solid #a7f3d0; margin-bottom: 20px; }
-        .details-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 22px; margin: 22px 0; }
-        .row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 14px; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f7f9f7; color: #121614; margin: 0; padding: 24px; }
+        .card { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8e4; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04); }
+        .header { background: #141A17; padding: 28px 24px; text-align: center; }
+        .header h1 { margin: 0; color: #F0F5F2; font-size: 22px; font-weight: 800; }
+        .header p { margin: 4px 0 0 0; color: #A3C9B6; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; }
+        .content { padding: 30px 24px; }
+        .badge { display: inline-block; background: #EAF3EE; color: #1E3A2F; font-weight: 700; font-size: 12px; padding: 6px 12px; border-radius: 8px; border: 1px solid #D0DDD5; margin-bottom: 16px; }
+        .details-box { background: #F7F9F7; border: 1px solid #e2e8e4; border-radius: 12px; padding: 18px; margin: 20px 0; }
+        .row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 13px; }
         .row:last-child { margin-bottom: 0; }
-        .label { color: #64748b; font-weight: 600; }
-        .value { color: #0f172a; font-weight: 700; text-align: right; }
-        .price-total { border-top: 2px dashed #cbd5e1; padding-top: 14px; margin-top: 14px; font-size: 16px; }
-        .price-total .value { color: #059669; font-size: 20px; font-weight: 900; }
-        .instructions { background: #ecfdf5; border-left: 4px solid #10b981; padding: 16px; border-radius: 8px; font-size: 13px; color: #065f46; margin-top: 20px; line-height: 1.5; }
-        .footer { text-align: center; padding: 24px; color: #94a3b8; font-size: 12px; border-top: 1px solid #e2e8f0; background: #fafafa; }
+        .label { color: #637069; font-weight: 600; }
+        .value { color: #121614; font-weight: 700; text-align: right; }
+        .price-total { border-top: 1px dashed #D0DDD5; padding-top: 12px; margin-top: 12px; font-size: 15px; }
+        .price-total .value { color: #1E3A2F; font-size: 18px; font-weight: 800; }
+        .instructions { background: #EAF3EE; border-left: 3px solid #1E3A2F; padding: 14px; border-radius: 6px; font-size: 12px; color: #1E3A2F; margin-top: 18px; line-height: 1.5; }
+        .footer { text-align: center; padding: 20px; color: #8C9B93; font-size: 11px; border-top: 1px solid #e2e8e4; background: #fafafa; }
       </style>
     </head>
     <body>
       <div class="card">
         <div class="header">
-          <h1>Booking Confirmed</h1>
-          <p>RentChain Verified Stay</p>
+          <h1>RentChain Kenya</h1>
+          <p>Verified Booking Confirmation</p>
         </div>
         <div class="content">
-          <span class="badge">✓ Approved by Property Manager</span>
-          <p style="font-size: 16px; line-height: 1.6; margin-top: 0;">
+          <span class="badge">✓ Confirmed by Property Manager</span>
+          <p style="font-size: 15px; line-height: 1.6; margin-top: 0; color: #121614;">
             Hello <strong>${booking.guest_name}</strong>,<br>
-            Great news! Your booking request for <strong>${propertyTitle}</strong> has been officially accepted and confirmed by the property management team.
+            Your reservation for <strong>${propertyTitle}</strong> is officially accepted and confirmed.
           </p>
 
           <div class="details-box">
@@ -124,11 +161,11 @@ const sendBookingConfirmationEmail = async ({ booking, property, manager }) => {
               <span class="value">${propertyLocation}</span>
             </div>
             <div class="row">
-              <span class="label">Check-in Date</span>
+              <span class="label">Check-in</span>
               <span class="value">${checkInFormatted} (from 2:00 PM)</span>
             </div>
             <div class="row">
-              <span class="label">Check-out Date</span>
+              <span class="label">Check-out</span>
               <span class="value">${checkOutFormatted} (by 11:00 AM)</span>
             </div>
             <div class="row">
@@ -142,17 +179,16 @@ const sendBookingConfirmationEmail = async ({ booking, property, manager }) => {
           </div>
 
           <div class="instructions">
-            <strong>Check-in & Key Collection:</strong><br>
-            Your host <strong>${managerName}</strong> (${managerContact}) will contact you or assist with key collection and access codes upon arrival.
+            <strong>Key Collection & Access:</strong><br>
+            Your host <strong>${managerName}</strong> (${managerContact}) will contact you to coordinate access upon arrival.
           </div>
 
-          <p style="font-size: 13px; color: #64748b; margin-top: 24px; line-height: 1.5;">
-            Need help or changes to your booking? Contact support at <a href="mailto:${SUPPORT_EMAIL}" style="color: #059669; text-decoration: none; font-weight: 700;">${SUPPORT_EMAIL}</a>.
+          <p style="font-size: 12px; color: #637069; margin-top: 20px; line-height: 1.5;">
+            Questions or inquiries? Contact support at <a href="mailto:${SUPPORT_EMAIL}" style="color: #1E3A2F; text-decoration: none; font-weight: 700;">${SUPPORT_EMAIL}</a>.
           </p>
         </div>
         <div class="footer">
-          &copy; ${new Date().getFullYear()} RentChain Kenya. All rights reserved.<br>
-          Blockchain Verified Real Estate Management.
+          &copy; ${new Date().getFullYear()} RentChain Kenya. Verified Real Estate Platform.
         </div>
       </div>
     </body>

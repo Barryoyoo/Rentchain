@@ -1,4 +1,5 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
 import { useCompany } from '../../contexts/CompanyContext';
 import { publicAPI } from '../../services/api';
 import { PublicFooter } from '../../components/layout/PublicFooter';
@@ -6,9 +7,17 @@ import { toast } from 'sonner';
 import { LandlordNav, LandlordHero, LandlordPropertyGrid, LandlordNotFound } from './landlord-landing/components/LandlordComponents';
 
 export default function LandlordLanding() {
-  const { company, loading: contextLoading, error } = useCompany();
+  const { companyName, slug } = useParams();
+  const targetIdentifier = companyName || slug;
+  const { company, fetchCompany, loading: contextLoading, error } = useCompany();
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (targetIdentifier) {
+      fetchCompany(targetIdentifier);
+    }
+  }, [targetIdentifier, fetchCompany]);
 
   useEffect(() => {
     if (company?.owner_id) {
@@ -17,8 +26,11 @@ export default function LandlordLanding() {
           setLoading(true);
           const res = await publicAPI.getProperties();
           setProperties(res.data.filter(p => p.owner_id === company.owner_id));
-        } catch { toast.error('Failed to load listings'); }
-        finally { setLoading(false); }
+        } catch { 
+          toast.error('Failed to load listings'); 
+        } finally { 
+          setLoading(false); 
+        }
       })();
     }
   }, [company]);
@@ -26,10 +38,11 @@ export default function LandlordLanding() {
   if (contextLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2" style={{ borderColor: company?.branding?.primary_color || 'var(--primary-color)' }} />
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
       </div>
     );
   }
+  
   if (error || !company) return <LandlordNotFound />;
 
   return (

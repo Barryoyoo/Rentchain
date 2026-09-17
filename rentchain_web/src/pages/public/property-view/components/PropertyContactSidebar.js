@@ -1,55 +1,94 @@
 import React from 'react';
 import { Card, CardContent } from '../../../../components/ui/card';
-import { Phone, Envelope, User, CalendarBlank } from '@phosphor-icons/react';
+import { Phone, Envelope, User, CalendarBlank, WhatsappLogo, Scales } from '@phosphor-icons/react';
+import { useCurrency } from '../../../../contexts/CurrencyContext';
+import { useComparison } from '../../../../contexts/ComparisonContext';
 
 export default function PropertyContactSidebar({ property, onInquire }) {
+  const { formatPrice } = useCurrency();
+  const { toggleCompare, isCompared } = useComparison();
+  
+  const propertyId = property.property_id || property.id;
+  const compared = isCompared(propertyId);
+
+  const agentPhone = (property.agent_phone || '+254791087502').replace(/[^0-9]/g, '');
+  const waMessage = encodeURIComponent(`Hello, I am interested in ${property.title} located in ${property.location} (${formatPrice(property.price)}) on RentChain.`);
+  const waUrl = `https://wa.me/${agentPhone}?text=${waMessage}`;
+
   return (
-    <Card className="sticky top-28 rounded-3xl border-primary/20 bg-primary/5 backdrop-blur-md shadow-xl overflow-hidden">
+    <Card className="sticky top-28 rounded-3xl border-border bg-card shadow-xl overflow-hidden glass-card">
       <CardContent className="p-6">
-        <h3 className="text-lg font-heading font-black text-text-primary mb-4 flex items-center gap-2">
-          <User size={22} className="text-primary" weight="duotone" />
-          Contact Details
-        </h3>
-        <div className="space-y-5">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-base font-heading font-black text-text-primary flex items-center gap-2">
+            <User size={20} className="text-primary" weight="duotone" />
+            Direct Contact & Booking
+          </h3>
+
+          <button
+            onClick={() => toggleCompare(property)}
+            className={`p-2 rounded-xl border text-xs font-bold flex items-center gap-1 transition-all ${
+              compared 
+                ? 'bg-primary text-white border-primary' 
+                : 'bg-surface-alt border-border text-text-secondary hover:text-text-primary'
+            }`}
+            title={compared ? "Remove from comparison" : "Add to comparison"}
+          >
+            <Scales size={15} />
+            <span>{compared ? 'Comparing' : 'Compare'}</span>
+          </button>
+        </div>
+
+        <div className="space-y-4">
+          <div className="flex items-center gap-3 p-3 rounded-2xl bg-surface-alt border border-border">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
               <User size={20} weight="fill" />
             </div>
             <div>
-              <p className="text-[9px] uppercase tracking-widest font-black text-text-secondary opacity-60">Listed By</p>
-              <p className="text-base font-bold text-text-primary">{property.agent_name || 'RentChain Agent'}</p>
+              <p className="text-[9px] uppercase tracking-widest font-black text-text-secondary">Verified Host / Agent</p>
+              <p className="text-sm font-bold text-text-primary">{property.agent_name || 'RentChain Verified Host'}</p>
             </div>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="space-y-2">
+            {/* WhatsApp Quick Chat */}
+            <a 
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 p-3.5 bg-emerald-600/10 hover:bg-emerald-600/20 text-emerald-800 dark:text-emerald-300 rounded-2xl border border-emerald-500/30 transition-all font-bold text-xs"
+            >
+              <WhatsappLogo size={18} weight="fill" />
+              Chat via WhatsApp (Instant Reply)
+            </a>
+
             {property.agent_phone && (
               <a href={`tel:${property.agent_phone}`}
-                className="flex items-center gap-3 p-3.5 bg-background/50 hover:bg-background/80 rounded-2xl border border-border/40 hover:border-primary/40 transition-all group">
-                <Phone size={18} className="text-primary group-hover:scale-110 transition-transform" weight="fill" />
-                <span className="font-bold text-sm text-text-primary">{property.agent_phone}</span>
+                className="flex items-center gap-3 p-3 bg-surface-alt hover:bg-surface rounded-2xl border border-border transition-all group">
+                <Phone size={16} className="text-primary" weight="fill" />
+                <span className="font-bold text-xs text-text-primary">{property.agent_phone}</span>
               </a>
             )}
+
             {property.agent_email && (
               <a href={`mailto:${property.agent_email}`}
-                className="flex items-center gap-3 p-3.5 bg-background/50 hover:bg-background/80 rounded-2xl border border-border/40 hover:border-primary/40 transition-all group">
-                <Envelope size={18} className="text-primary group-hover:scale-110 transition-transform" weight="fill" />
-                <span className="font-bold text-sm text-text-primary truncate">{property.agent_email}</span>
+                className="flex items-center gap-3 p-3 bg-surface-alt hover:bg-surface rounded-2xl border border-border transition-all group">
+                <Envelope size={16} className="text-primary" weight="fill" />
+                <span className="font-bold text-xs text-text-primary truncate">{property.agent_email}</span>
               </a>
-            )}
-            {!property.agent_phone && !property.agent_email && (
-              <p className="text-xs text-text-secondary italic text-center py-4">Contact info not available.</p>
             )}
           </div>
 
-          <button onClick={onInquire}
-            className="w-full h-12 rounded-2xl font-black tracking-wider text-sm text-white transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-lg flex items-center justify-center gap-2"
-            style={{ background: 'linear-gradient(135deg,#10B981,#059669)', boxShadow: '0 4px 20px rgba(30,58,47,0.3)' }}>
-            <CalendarBlank size={18} weight="bold" />
-            BOOK / INQUIRE NOW
+          {/* Book / Inquire Button */}
+          <button 
+            onClick={onInquire}
+            className="w-full h-12 rounded-2xl font-black tracking-wider text-xs text-white transition-all bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 flex items-center justify-center gap-2 active:scale-95"
+          >
+            <CalendarBlank size={17} weight="bold" />
+            {property.property_type === 'bnb' ? 'RESERVE STAY' : 'BOOK / SCHEDULE VIEWING'}
           </button>
 
-          <p className="text-[9px] text-center text-text-secondary italic">
-            Please mention RentChain Kenya when contacting.
+          <p className="text-[10px] text-center text-text-secondary">
+            Verified transaction guarantee with zero broker fees.
           </p>
         </div>
       </CardContent>

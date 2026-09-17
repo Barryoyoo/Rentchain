@@ -1,0 +1,36 @@
+# Dependencies
+node_modules
+**/node_modules
+
+# Version control
+.git
+.github
+.gitignore
+
+# IDE
+.vscode
+.idea
+
+# Environment files
+*.env
+*.env.*
+!.env.example
+
+# Build outputs
+dist
+build
+*.exe
+
+# Mobile app (not containerized)
+Rentchain_app
+
+# Docker volumes data
+mongo-data
+redis-data
+
+# Misc
+*.md
+!README.md
+*.zip
+*.tar.gz
+*.pack

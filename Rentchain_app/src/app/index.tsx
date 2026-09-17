@@ -18,10 +18,18 @@ import { router, useRootNavigationState } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../contexts/AuthContext';
 import { useAppTheme } from '../contexts/ThemeContext';
+import { useSaved } from '../contexts/SavedContext';
 import { publicAPI } from '../services/api';
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { Property360Viewer } from '../components/ui/Property360Viewer';
+import { PropertyBookingModal } from '../components/ui/PropertyBookingModal';
+import { AiAssistantModal } from '../components/ui/AiAssistantModal';
+import { MaintenanceReporterModal } from '../components/ui/MaintenanceReporterModal';
+import { MoveInOutChecklistModal } from '../components/ui/MoveInOutChecklistModal';
+import { ScamPreventionBanner } from '../components/ui/LandRegistryShieldBadge';
+import { PropertyListSkeleton } from '../components/ui/SkeletonSuite';
+import { SecurityService } from '../services/security';
 import { 
   MapPin, 
   Search, 
@@ -33,35 +41,35 @@ import {
   Building2, 
   X, 
   Phone, 
-  Sparkles, 
   ChevronLeft, 
   ChevronRight, 
-  Star, 
   Compass, 
   ArrowRight,
-  Key,
-  Tag,
-  Palmtree,
-  FileCheck,
-  CheckCircle2
+  Heart,
+  Wrench,
+  ClipboardCheck,
+  Fingerprint
 } from 'lucide-react-native';
+import { Sparkle, WhatsappLogo } from 'phosphor-react-native';
 
 const { width } = Dimensions.get('window');
 
 const CATEGORIES = [
   { id: 'all', label: 'All Listings' },
-  { id: 'rental', label: '🔑 Rentals' },
-  { id: 'bnb', label: '🌴 BnBs & Stays' },
-  { id: 'sale', label: '🏷️ For Sale' },
-  { id: 'apartment', label: '🏢 Apartments' },
-  { id: 'commercial', label: '💼 Commercial' },
+  { id: 'saved', label: 'Saved Wishlist' },
+  { id: 'rental', label: 'Rentals' },
+  { id: 'bnb', label: 'Short Stays & BnB' },
+  { id: 'sale', label: 'For Sale' },
+  { id: 'apartment', label: 'Apartments' },
+  { id: 'commercial', label: 'Commercial' },
 ];
 
 const ITEMS_PER_PAGE = 6;
 
 export default function Index() {
-  const { isAuthenticated, loading: authLoading } = useAuth();
+  const { isAuthenticated, loading: authLoading, checkAuth } = useAuth();
   const { isDark } = useAppTheme();
+  const { isSaved, toggleSave, savedIds } = useSaved();
   const insets = useSafeAreaInsets();
 
   const [properties, setProperties] = useState<any[]>([]);
@@ -70,6 +78,10 @@ export default function Index() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedProperty, setSelectedProperty] = useState<any>(null);
+  const [showBookingModal, setShowBookingModal] = useState(false);
+  const [showAiAssistant, setShowAiAssistant] = useState(false);
+  const [showMaintenance, setShowMaintenance] = useState(false);
+  const [showMoveInspection, setShowMoveInspection] = useState(false);
   
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -98,9 +110,24 @@ export default function Index() {
     fetchProperties();
   };
 
+  // Quick Biometric Sign In
+  const handleBiometricLogin = async () => {
+    const success = await SecurityService.authenticateBiometrics('Scan Face / Fingerprint to Sign In');
+    if (success) {
+      const savedToken = await SecurityService.getSecureItem('auth_token');
+      if (savedToken) {
+        checkAuth();
+        router.replace('/(dashboard)');
+      } else {
+        router.push('/(auth)/login' as any);
+      }
+    }
+  };
+
   // Filtered properties
   const filteredProperties = useMemo(() => {
     return properties.filter(prop => {
+      const propId = prop.property_id || prop.id;
       const isBnB = prop.property_type === 'bnb' || prop.property_type === 'short_term' || prop.listing_type === 'nightly' || prop.listing_type === 'bnb';
       const isSale = prop.listing_type === 'sale' || prop.listing_type === 'for_sale' || prop.property_type === 'sale' || prop.property_type === 'land';
       const isRental = !isBnB && !isSale;
@@ -111,6 +138,7 @@ export default function Index() {
         prop.description?.toLowerCase().includes(searchTerm.toLowerCase());
 
       if (selectedCategory === 'all') return matchesSearch;
+      if (selectedCategory === 'saved') return matchesSearch && savedIds.includes(propId);
       if (selectedCategory === 'bnb') return matchesSearch && isBnB;
       if (selectedCategory === 'sale') return matchesSearch && isSale;
       if (selectedCategory === 'rental') return matchesSearch && isRental;
@@ -122,7 +150,7 @@ export default function Index() {
       }
       return matchesSearch;
     });
-  }, [properties, searchTerm, selectedCategory]);
+  }, [properties, searchTerm, selectedCategory, savedIds]);
 
   // Pagination slice
   const totalPages = Math.ceil(filteredProperties.length / ITEMS_PER_PAGE) || 1;
@@ -131,7 +159,6 @@ export default function Index() {
     return filteredProperties.slice(start, start + ITEMS_PER_PAGE);
   }, [filteredProperties, currentPage]);
 
-  // Reset to page 1 on filter/search change
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm, selectedCategory]);
@@ -147,8 +174,8 @@ export default function Index() {
 
   if (authLoading || isAuthenticated) {
     return (
-      <View className={`flex-1 items-center justify-center ${isDark ? 'bg-black' : 'bg-neutral-50'}`}>
-        <ActivityIndicator size="large" color="#10B981" />
+      <View className={`flex-1 items-center justify-center ${isDark ? 'bg-[#0E1210]' : 'bg-[#F7F9F7]'}`}>
+        <ActivityIndicator size="large" color="#1E3A2F" />
       </View>
     );
   }
@@ -158,9 +185,10 @@ export default function Index() {
   };
 
   const renderPropertyItem = ({ item }: { item: any }) => {
+    const propId = item.property_id || item.id;
     const isBnB = item.property_type === 'bnb' || item.property_type === 'short_term' || item.listing_type === 'nightly' || item.listing_type === 'bnb';
     const isSale = item.listing_type === 'sale' || item.listing_type === 'for_sale' || item.property_type === 'sale' || item.property_type === 'land';
-    const isRental = !isBnB && !isSale;
+    const saved = isSaved(propId);
 
     const mainImage = item.images?.[0] || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1000&auto=format&fit=crop&q=80';
 
@@ -168,80 +196,64 @@ export default function Index() {
       <TouchableOpacity
         onPress={() => setSelectedProperty(item)}
         activeOpacity={0.88}
-        className={`mb-5 rounded-3xl overflow-hidden border shadow-lg ${
-          isBnB 
-            ? isDark ? 'bg-neutral-900 border-amber-500/30' : 'bg-white border-amber-300/80 shadow-amber-500/5'
-            : isSale
-            ? isDark ? 'bg-neutral-900 border-violet-500/30' : 'bg-white border-violet-300/80 shadow-violet-500/5'
-            : isDark ? 'bg-neutral-900 border-emerald-500/20' : 'bg-white border-neutral-200'
+        className={`mb-5 rounded-2xl overflow-hidden border shadow-sm ${
+          isDark 
+            ? 'bg-[#141A17] border-[#222E27]' 
+            : 'bg-white border-[#E2E8E4]'
         }`}
       >
         {/* Top Thumbnail Image */}
         <View className="relative h-56 w-full bg-neutral-800">
           <Image source={{ uri: mainImage }} className="w-full h-full" resizeMode="cover" />
 
-          {/* Differentiated Listing Type Pill */}
-          <View className="absolute top-3 left-3 flex-row items-center gap-1.5">
-            {isBnB && (
-              <View className="bg-amber-600 px-3 py-1.5 rounded-full shadow-md flex-row items-center gap-1">
-                <Palmtree size={12} color="#fff" />
-                <Text className="text-white font-black text-[10px] uppercase tracking-wider">BNB • Short Stay</Text>
-              </View>
-            )}
-            {isSale && (
-              <View className="bg-violet-600 px-3 py-1.5 rounded-full shadow-md flex-row items-center gap-1">
-                <Tag size={12} color="#fff" />
-                <Text className="text-white font-black text-[10px] uppercase tracking-wider">For Sale</Text>
-              </View>
-            )}
-            {isRental && (
-              <View className="bg-emerald-600 px-3 py-1.5 rounded-full shadow-md flex-row items-center gap-1">
-                <Key size={12} color="#fff" />
-                <Text className="text-white font-black text-[10px] uppercase tracking-wider">For Rent</Text>
-              </View>
-            )}
+          {/* Listing Type Pill */}
+          <View className="absolute top-3 left-3">
+            <View className="bg-black/75 px-3 py-1.5 rounded-lg border border-white/10">
+              <Text className="text-white font-semibold text-[10px] uppercase tracking-wider">
+                {isBnB ? 'Short Stay' : isSale ? 'For Sale' : 'For Rent'}
+              </Text>
+            </View>
           </View>
 
-          {/* Rating or Verification Badge */}
-          <View className="absolute top-3 right-3 flex-row items-center px-2.5 py-1.5 rounded-xl shadow-md gap-1 bg-black/75 backdrop-blur-md border border-white/20">
-            {isBnB ? (
-              <>
-                <Star size={12} color="#f59e0b" fill="#f59e0b" />
-                <Text className="text-amber-400 font-black text-xs">9.8</Text>
-                <Text className="text-white/80 text-[10px] font-bold">Superb</Text>
-              </>
-            ) : isSale ? (
-              <>
-                <FileCheck size={12} color="#a78bfa" />
-                <Text className="text-violet-300 font-black text-[10px]">Title Deed Verified</Text>
-              </>
-            ) : (
-              <>
-                <ShieldCheck size={12} color="#10b981" />
-                <Text className="text-emerald-400 font-black text-[10px]">Verified Landlord</Text>
-              </>
-            )}
+          {/* Top Right Actions (Favorite & Verified) */}
+          <View className="absolute top-3 right-3 flex-row items-center gap-2">
+            <TouchableOpacity
+              onPress={(e) => {
+                e.stopPropagation?.();
+                toggleSave(propId);
+              }}
+              className={`w-8 h-8 rounded-full items-center justify-center ${
+                saved ? 'bg-rose-600' : 'bg-black/75 border border-white/10'
+              }`}
+            >
+              <Heart size={14} color="#fff" fill={saved ? '#fff' : 'transparent'} />
+            </TouchableOpacity>
+
+            <View className="flex-row items-center px-2.5 py-1.5 rounded-lg bg-black/75 border border-white/10 gap-1.5">
+              <ShieldCheck size={12} color="#A3C9B6" />
+              <Text className="text-white/90 font-medium text-[10px]">Verified</Text>
+            </View>
           </View>
 
-          {/* Bottom Floating Amenities / Features */}
-          <View className="absolute bottom-3 left-3 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full border border-white/20 flex-row items-center gap-1.5">
-            <Compass size={12} color={isBnB ? "#f59e0b" : isSale ? "#a78bfa" : "#10b981"} />
-            <Text className="text-white text-[10px] font-bold">
-              {isBnB ? 'Instant Booking • 360° Tour' : isSale ? 'Ready Title • 360° Tour' : '1 Mo. Deposit • 360° Tour'}
+          {/* Bottom Floating Tour Indicator */}
+          <View className="absolute bottom-3 left-3 bg-black/75 px-3 py-1 rounded-md border border-white/10 flex-row items-center gap-1.5">
+            <Compass size={11} color="#A3C9B6" />
+            <Text className="text-white/90 text-[10px] font-medium">
+              360° Video Tour Available
             </Text>
           </View>
         </View>
 
         {/* Card Details */}
-        <View className="p-5">
+        <View className="p-4">
           <View className="flex-row items-start justify-between">
-            <View className="flex-1 mr-2">
-              <Text className={`font-black text-lg ${isDark ? 'text-white' : 'text-neutral-900'}`} numberOfLines={1}>
+            <View className="flex-1 mr-3">
+              <Text className={`font-bold text-base ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`} numberOfLines={1}>
                 {item.title}
               </Text>
               <View className="flex-row items-center mt-1">
-                <MapPin size={13} color={isBnB ? "#f59e0b" : isSale ? "#8b5cf6" : "#10B981"} />
-                <Text className={`text-xs ml-1 font-medium ${isDark ? 'text-white/60' : 'text-neutral-500'}`} numberOfLines={1}>
+                <MapPin size={12} color={isDark ? "#8C9B93" : "#637069"} />
+                <Text className={`text-xs ml-1 ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`} numberOfLines={1}>
                   {item.location}
                 </Text>
               </View>
@@ -249,34 +261,34 @@ export default function Index() {
 
             {/* Price Box */}
             <View className="items-end">
-              <Text className={`text-xl font-black ${
-                isBnB ? 'text-amber-500' : isSale ? 'text-violet-500' : 'text-emerald-500'
+              <Text className={`text-lg font-bold ${
+                isDark ? 'text-[#A3C9B6]' : 'text-[#1E3A2F]'
               }`}>
                 {formatKES(item.price)}
               </Text>
-              <Text className={`text-[10px] font-bold ${isDark ? 'text-white/50' : 'text-neutral-500'}`}>
-                {isBnB ? '/ night • taxes included' : isSale ? 'Purchase Price • Escrow' : '/ month • deposit req.'}
+              <Text className={`text-[10px] ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>
+                {isBnB ? 'per night' : isSale ? 'guide price' : 'per month'}
               </Text>
             </View>
           </View>
 
           {/* Key Amenities row */}
-          <View className={`flex-row items-center justify-between mt-4 pt-3 border-t ${
-            isDark ? 'border-white/10' : 'border-neutral-100'
+          <View className={`flex-row items-center justify-between mt-3.5 pt-3 border-t ${
+            isDark ? 'border-[#222E27]' : 'border-[#EEF2EF]'
           }`}>
             <View className="flex-row items-center gap-x-4">
               {item.bedrooms && (
                 <View className="flex-row items-center gap-1">
-                  <BedDouble size={14} color={isBnB ? "#f59e0b" : isSale ? "#8b5cf6" : "#10B981"} />
-                  <Text className={`text-xs font-bold ${isDark ? 'text-white/80' : 'text-neutral-700'}`}>
+                  <BedDouble size={13} color={isDark ? "#8C9B93" : "#637069"} />
+                  <Text className={`text-xs ${isDark ? 'text-[#D0DDD5]' : 'text-[#4A5750]'}`}>
                     {item.bedrooms} Bed
                   </Text>
                 </View>
               )}
               {item.bathrooms && (
                 <View className="flex-row items-center gap-1">
-                  <Bath size={14} color={isBnB ? "#f59e0b" : isSale ? "#8b5cf6" : "#10B981"} />
-                  <Text className={`text-xs font-bold ${isDark ? 'text-white/80' : 'text-neutral-700'}`}>
+                  <Bath size={13} color={isDark ? "#8C9B93" : "#637069"} />
+                  <Text className={`text-xs ${isDark ? 'text-[#D0DDD5]' : 'text-[#4A5750]'}`}>
                     {item.bathrooms} Bath
                   </Text>
                 </View>
@@ -284,12 +296,12 @@ export default function Index() {
             </View>
 
             <View className="flex-row items-center gap-1">
-              <Text className={`font-black text-xs ${
-                isBnB ? 'text-amber-500' : isSale ? 'text-violet-500' : 'text-emerald-500'
+              <Text className={`text-xs font-semibold ${
+                isDark ? 'text-[#A3C9B6]' : 'text-[#1E3A2F]'
               }`}>
-                {isBnB ? 'Book Stay' : isSale ? 'Buy Property' : 'Rent Now'}
+                View Details
               </Text>
-              <ArrowRight size={14} color={isBnB ? "#f59e0b" : isSale ? "#8b5cf6" : "#10B981"} />
+              <ArrowRight size={13} color={isDark ? "#A3C9B6" : "#1E3A2F"} />
             </View>
           </View>
         </View>
@@ -298,30 +310,42 @@ export default function Index() {
   };
 
   return (
-    <View className={`flex-1 ${isDark ? 'bg-neutral-950' : 'bg-neutral-50'}`}>
+    <View className={`flex-1 ${isDark ? 'bg-[#0E1210]' : 'bg-[#F7F9F7]'}`}>
       {/* Top Header Bar */}
       <View 
         style={{ paddingTop: Math.max(insets.top + 8, 16) }}
-        className="flex-row items-center justify-between px-5 pb-3 border-b border-white/5"
+        className={`flex-row items-center justify-between px-5 pb-3 border-b ${
+          isDark ? 'bg-[#0E1210] border-[#1C2520]' : 'bg-[#F7F9F7] border-[#E4E9E5]'
+        }`}
       >
         <BrandLogo />
         <View className="flex-row items-center gap-2">
+          {/* Biometric Quick Sign In */}
           <TouchableOpacity 
-            onPress={() => router.push('/(auth)/login' as any)}
-            className={`flex-row items-center gap-1 px-3 py-2 rounded-xl border ${
-              isDark ? 'bg-white/10 border-white/20' : 'bg-white border-neutral-300 shadow-sm'
+            onPress={handleBiometricLogin}
+            className={`w-9 h-9 rounded-xl items-center justify-center border ${
+              isDark ? 'bg-[#181F1C] border-[#2A3530]' : 'bg-white border-[#D6DDD8]'
             }`}
           >
-            <LogIn size={15} color={isDark ? "#fff" : "#121614"} />
-            <Text className={`font-bold text-xs ${isDark ? 'text-white' : 'text-neutral-900'}`}>Sign In</Text>
+            <Fingerprint size={16} color={isDark ? "#A3C9B6" : "#1E3A2F"} />
+          </TouchableOpacity>
+
+          <TouchableOpacity 
+            onPress={() => router.push('/(auth)/login' as any)}
+            className={`flex-row items-center gap-1.5 px-3 py-1.5 rounded-xl border ${
+              isDark ? 'bg-[#181F1C] border-[#2A3530]' : 'bg-white border-[#D6DDD8]'
+            }`}
+          >
+            <LogIn size={14} color={isDark ? "#D0DDD5" : "#1E3A2F"} />
+            <Text className={`font-semibold text-xs ${isDark ? 'text-[#D0DDD5]' : 'text-[#1E3A2F]'}`}>Sign In</Text>
           </TouchableOpacity>
 
           <TouchableOpacity 
             onPress={() => router.push('/(auth)/register' as any)}
-            className="flex-row items-center gap-1 px-3 py-2 rounded-xl bg-emerald-600 border border-emerald-500/30 shadow-sm"
+            className="flex-row items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1E3A2F] border border-[#2D5A47]"
           >
-            <UserPlus size={15} color="#fff" />
-            <Text className="font-bold text-xs text-white">Join</Text>
+            <UserPlus size={14} color="#F0F5F2" />
+            <Text className="font-semibold text-xs text-[#F0F5F2]">Join</Text>
           </TouchableOpacity>
 
           <ThemeToggle />
@@ -333,45 +357,63 @@ export default function Index() {
         data={paginatedProperties}
         renderItem={renderPropertyItem}
         keyExtractor={(item) => item.property_id || Math.random().toString()}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 60 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 90 }}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#10B981" />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#1E3A2F" />
         }
         ListHeaderComponent={() => (
           <View className="mb-4">
-            {/* Hero Badge */}
-            <View className="flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 self-start mb-2">
-              <Sparkles size={12} color="#10B981" />
-              <Text className="text-emerald-500 font-black text-[10px] uppercase tracking-widest">
-                Kenya's Verified Real Estate Network
-              </Text>
+            <Text className={`font-bold text-2xl tracking-tight mb-1 ${
+              isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'
+            }`}>
+              Verified Properties
+            </Text>
+            <Text className={`text-xs mb-4 ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>
+              Residential leases, short-stay BnBs, and verified sales in Kenya.
+            </Text>
+
+            {/* Quick Action Tools Bar */}
+            <View className="flex-row gap-2 mb-3">
+              <TouchableOpacity
+                onPress={() => setShowMaintenance(true)}
+                className={`flex-1 py-2 px-2.5 rounded-xl border flex-row items-center justify-center gap-1.5 ${
+                  isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
+                }`}
+              >
+                <Wrench size={13} color={isDark ? "#A3C9B6" : "#1E3A2F"} />
+                <Text className={`text-[11px] font-bold ${isDark ? 'text-[#D0DDD5]' : 'text-[#1E3A2F]'}`}>Report Repair</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => setShowMoveInspection(true)}
+                className={`flex-1 py-2 px-2.5 rounded-xl border flex-row items-center justify-center gap-1.5 ${
+                  isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
+                }`}
+              >
+                <ClipboardCheck size={13} color={isDark ? "#A3C9B6" : "#1E3A2F"} />
+                <Text className={`text-[11px] font-bold ${isDark ? 'text-[#D0DDD5]' : 'text-[#1E3A2F]'}`}>Inspection Sign-Off</Text>
+              </TouchableOpacity>
             </View>
 
-            <Text className={`font-black text-3xl leading-tight mb-1.5 ${
-              isDark ? 'text-white' : 'text-neutral-900'
-            }`}>
-              Find Your <Text className="text-emerald-500">Perfect Space</Text>
-            </Text>
-            <Text className={`text-xs mb-4 ${isDark ? 'text-white/60' : 'text-neutral-600'}`}>
-              Rentals, BNB holiday stays, and verified properties for sale.
-            </Text>
+            {/* Scam Prevention & Verification Shield Banner */}
+            <ScamPreventionBanner />
 
             {/* Search Input Bar */}
-            <View className={`border rounded-2xl px-4 py-3 flex-row items-center mb-3 shadow-sm ${
-              isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+            <View className={`border rounded-xl px-3.5 py-2.5 flex-row items-center mb-3 ${
+              isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
             }`}>
-              <Search size={18} color="#10B981" />
+              <Search size={16} color={isDark ? "#8C9B93" : "#637069"} />
               <TextInput
-                className={`flex-1 ml-3 font-medium text-sm ${isDark ? 'text-white' : 'text-neutral-900'}`}
+                className={`flex-1 ml-2.5 text-xs ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}
                 placeholder="Search Kilimani, Westlands, Diani, Mombasa..."
-                placeholderTextColor={isDark ? "#ffffff50" : "#94a3b8"}
+                placeholderTextColor={isDark ? "#5C6B63" : "#94A39B"}
                 value={searchTerm}
                 onChangeText={setSearchTerm}
               />
               {searchTerm ? (
                 <TouchableOpacity onPress={() => setSearchTerm('')}>
-                  <X size={16} color={isDark ? "#ffffff60" : "#64748b"} />
+                  <X size={15} color={isDark ? "#8C9B93" : "#637069"} />
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -384,14 +426,16 @@ export default function Index() {
                   <TouchableOpacity
                     key={cat.id}
                     onPress={() => setSelectedCategory(cat.id)}
-                    className={`px-4 py-2 rounded-2xl border ${
+                    className={`px-3.5 py-1.5 rounded-lg border ${
                       isActive 
-                        ? 'bg-emerald-600 border-emerald-500 shadow-sm' 
-                        : isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+                        ? 'bg-[#1E3A2F] border-[#2D5A47]' 
+                        : isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
                     }`}
                   >
-                    <Text className={`text-xs font-bold ${
-                      isActive ? 'text-white' : isDark ? 'text-white/70' : 'text-neutral-700'
+                    <Text className={`text-xs font-medium ${
+                      isActive 
+                        ? 'text-[#F0F5F2]' 
+                        : isDark ? 'text-[#8C9B93]' : 'text-[#4A5750]'
                     }`}>
                       {cat.label}
                     </Text>
@@ -402,10 +446,10 @@ export default function Index() {
 
             {/* Result Counter */}
             <View className="flex-row justify-between items-center px-1 mb-2">
-              <Text className={`text-xs font-bold ${isDark ? 'text-white/60' : 'text-neutral-500'}`}>
-                Showing {paginatedProperties.length} of {filteredProperties.length} verified listings
+              <Text className={`text-xs ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>
+                {filteredProperties.length} verified listings
               </Text>
-              <Text className="text-emerald-500 text-xs font-black">
+              <Text className={`text-xs font-medium ${isDark ? 'text-[#A3C9B6]' : 'text-[#1E3A2F]'}`}>
                 Page {currentPage} of {totalPages}
               </Text>
             </View>
@@ -413,58 +457,87 @@ export default function Index() {
         )}
         ListEmptyComponent={() => (
           !loading ? (
-            <View className={`py-16 items-center justify-center border border-dashed rounded-3xl p-6 ${
-              isDark ? 'border-white/15 bg-neutral-900/50' : 'border-neutral-200 bg-white'
+            <View className={`py-14 items-center justify-center border border-dashed rounded-2xl p-6 ${
+              isDark ? 'border-[#222E27] bg-[#141A17]/40' : 'border-[#E2E8E4] bg-white'
             }`}>
-              <Building2 size={42} color={isDark ? "#ffffff40" : "#94a3b8"} />
-              <Text className={`font-bold text-base mt-3 ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+              <Building2 size={36} color={isDark ? "#5C6B63" : "#94A39B"} />
+              <Text className={`font-bold text-sm mt-3 ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>
                 No matching listings found
               </Text>
-              <Text className={`text-xs mt-1 text-center ${isDark ? 'text-white/50' : 'text-neutral-500'}`}>
-                Try adjusting your search query or selecting a different category filter.
+              <Text className={`text-xs mt-1 text-center ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>
+                Try adjusting your search criteria or category filter.
               </Text>
             </View>
           ) : (
-            <ActivityIndicator size="large" color="#10B981" className="mt-8" />
+            <PropertyListSkeleton count={4} />
           )
         )}
         ListFooterComponent={() => (
           filteredProperties.length > ITEMS_PER_PAGE ? (
             <View className={`flex-row items-center justify-between pt-4 pb-12 border-t mt-2 ${
-              isDark ? 'border-white/10' : 'border-neutral-200'
+              isDark ? 'border-[#1C2520]' : 'border-[#E4E9E5]'
             }`}>
               <TouchableOpacity
                 onPress={() => setCurrentPage(p => Math.max(p - 1, 1))}
                 disabled={currentPage === 1}
-                className={`flex-row items-center px-4 py-2.5 rounded-2xl border ${
+                className={`flex-row items-center px-3.5 py-2 rounded-xl border ${
                   currentPage === 1 
                     ? 'opacity-40 border-transparent' 
-                    : isDark ? 'bg-neutral-900 border-white/20' : 'bg-white border-neutral-300 shadow-sm'
+                    : isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#D6DDD8]'
                 }`}
               >
-                <ChevronLeft size={16} color={isDark ? "#fff" : "#121614"} />
-                <Text className={`font-bold text-xs ml-1 ${isDark ? 'text-white' : 'text-neutral-900'}`}>Previous</Text>
+                <ChevronLeft size={14} color={isDark ? "#D0DDD5" : "#1E3A2F"} />
+                <Text className={`font-semibold text-xs ml-1 ${isDark ? 'text-[#D0DDD5]' : 'text-[#1E3A2F]'}`}>Previous</Text>
               </TouchableOpacity>
 
-              <Text className={`text-xs font-black ${isDark ? 'text-white/70' : 'text-neutral-700'}`}>
+              <Text className={`text-xs font-medium ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>
                 Page {currentPage} of {totalPages}
               </Text>
 
               <TouchableOpacity
                 onPress={() => setCurrentPage(p => Math.min(p + 1, totalPages))}
                 disabled={currentPage === totalPages}
-                className={`flex-row items-center px-4 py-2.5 rounded-2xl border ${
+                className={`flex-row items-center px-3.5 py-2 rounded-xl border ${
                   currentPage === totalPages 
                     ? 'opacity-40 border-transparent' 
-                    : isDark ? 'bg-neutral-900 border-white/20' : 'bg-white border-neutral-300 shadow-sm'
+                    : isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#D6DDD8]'
                 }`}
               >
-                <Text className={`font-bold text-xs mr-1 ${isDark ? 'text-white' : 'text-neutral-900'}`}>Next</Text>
-                <ChevronRight size={16} color={isDark ? "#fff" : "#121614"} />
+                <Text className={`font-semibold text-xs mr-1 ${isDark ? 'text-[#D0DDD5]' : 'text-[#1E3A2F]'}`}>Next</Text>
+                <ChevronRight size={14} color={isDark ? "#D0DDD5" : "#1E3A2F"} />
               </TouchableOpacity>
             </View>
           ) : null
         )}
+      />
+
+      {/* Floating AI Assistant Trigger Button */}
+      <TouchableOpacity
+        onPress={() => {
+          SecurityService.triggerHaptic('light');
+          setShowAiAssistant(true);
+        }}
+        className="absolute bottom-6 right-5 w-14 h-14 rounded-full bg-[#1E3A2F] border-2 border-[#2D5A47] items-center justify-center shadow-2xl active:scale-95"
+      >
+        <Sparkle size={24} weight="fill" color="#A3C9B6" />
+      </TouchableOpacity>
+
+      {/* AI Assistant Modal */}
+      <AiAssistantModal
+        visible={showAiAssistant}
+        onClose={() => setShowAiAssistant(false)}
+      />
+
+      {/* Maintenance Reporter Modal */}
+      <MaintenanceReporterModal
+        visible={showMaintenance}
+        onClose={() => setShowMaintenance(false)}
+      />
+
+      {/* Move-in / Move-out Inspection Modal */}
+      <MoveInOutChecklistModal
+        visible={showMoveInspection}
+        onClose={() => setShowMoveInspection(false)}
       />
 
       {/* Property Details Modal with Virtual 360 Tour */}
@@ -478,12 +551,12 @@ export default function Index() {
         }}
       >
         {selectedProperty && (
-          <View className={`flex-1 ${isDark ? 'bg-neutral-950' : 'bg-neutral-50'}`}>
+          <View className={`flex-1 ${isDark ? 'bg-[#0E1210]' : 'bg-[#F7F9F7]'}`}>
             {/* Modal Header */}
             <View 
               style={{ paddingTop: Math.max(insets.top, 12) }}
               className={`flex-row items-center justify-between px-5 pb-3 border-b ${
-                isDark ? 'bg-neutral-900 border-white/10' : 'bg-white border-neutral-200'
+                isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
               }`}
             >
               <TouchableOpacity
@@ -491,29 +564,29 @@ export default function Index() {
                   setSelectedProperty(null);
                   setShow360Mode(false);
                 }}
-                className={`w-9 h-9 rounded-full items-center justify-center border ${
-                  isDark ? 'bg-white/10 border-white/15' : 'bg-neutral-100 border-neutral-300'
+                className={`w-8 h-8 rounded-lg items-center justify-center border ${
+                  isDark ? 'bg-[#1E2522] border-[#2A3530]' : 'bg-[#F0F4F1] border-[#D6DDD8]'
                 }`}
               >
-                <X size={18} color={isDark ? "#fff" : "#121614"} />
+                <X size={16} color={isDark ? "#D0DDD5" : "#1E3A2F"} />
               </TouchableOpacity>
 
-              <Text className={`font-black text-sm max-w-[200px] ${isDark ? 'text-white' : 'text-neutral-900'}`} numberOfLines={1}>
+              <Text className={`font-bold text-sm max-w-[200px] ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`} numberOfLines={1}>
                 {selectedProperty.title}
               </Text>
 
               {/* 360 View Toggle Pill */}
               <TouchableOpacity
                 onPress={() => setShow360Mode(!show360Mode)}
-                className={`flex-row items-center px-3 py-1.5 rounded-full border ${
+                className={`flex-row items-center px-3 py-1.5 rounded-lg border ${
                   show360Mode 
-                    ? 'bg-emerald-600 border-emerald-400' 
-                    : isDark ? 'bg-white/10 border-white/15' : 'bg-neutral-100 border-neutral-200'
+                    ? 'bg-[#1E3A2F] border-[#2D5A47]' 
+                    : isDark ? 'bg-[#1E2522] border-[#2A3530]' : 'bg-[#F0F4F1] border-[#D6DDD8]'
                 }`}
               >
-                <Compass size={14} color={show360Mode ? "#fff" : "#10B981"} />
-                <Text className={`text-[11px] font-black ml-1 ${show360Mode ? 'text-white' : 'text-emerald-500'}`}>
-                  {show360Mode ? 'Photos' : '360° Tour'}
+                <Compass size={13} color={show360Mode ? "#F0F5F2" : isDark ? "#A3C9B6" : "#1E3A2F"} />
+                <Text className={`text-[11px] font-semibold ml-1 ${show360Mode ? 'text-[#F0F5F2]' : isDark ? 'text-[#A3C9B6]' : 'text-[#1E3A2F]'}`}>
+                  {show360Mode ? 'Photos' : '360° Video'}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -526,7 +599,11 @@ export default function Index() {
               {/* 360 Virtual Tour or Photo Gallery */}
               {show360Mode ? (
                 <View className="px-4 pt-4">
-                  <Property360Viewer isDark={isDark} propertyTitle={selectedProperty.title} />
+                  <Property360Viewer 
+                    isDark={isDark} 
+                    propertyTitle={selectedProperty.title} 
+                    videoUrl={selectedProperty.video_url || selectedProperty.video || selectedProperty.tour_url}
+                  />
                 </View>
               ) : (
                 <View className="relative h-72 w-full bg-neutral-900">
@@ -535,109 +612,105 @@ export default function Index() {
                     className="w-full h-full" 
                     resizeMode="cover" 
                   />
-                  <View className="absolute bottom-4 left-4 bg-black/70 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/20 flex-row items-center gap-1.5">
-                    <Star size={14} color="#f59e0b" fill="#f59e0b" />
-                    <Text className="text-white font-black text-xs">
-                      {selectedProperty.property_type === 'bnb' ? '9.8 / 10 • Exceptional Stay' : '9.4 / 10 • Verified Space'}
+                  <View className="absolute bottom-3 left-3 bg-black/80 px-3 py-1 rounded-md border border-white/10 flex-row items-center gap-1.5">
+                    <ShieldCheck size={13} color="#A3C9B6" />
+                    <Text className="text-white text-xs font-medium">
+                      Verified Property
                     </Text>
                   </View>
                 </View>
               )}
 
-              <View className="p-5">
+              <View className="p-4">
                 {/* Title & Price Header */}
                 <View className="mb-4">
-                  <Text className={`text-2xl font-black ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+                  <Text className={`text-xl font-bold ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>
                     {selectedProperty.title}
                   </Text>
-                  <View className="flex-row items-center mt-1.5">
-                    <MapPin size={15} color="#10B981" />
-                    <Text className={`text-sm ml-1 font-medium ${isDark ? 'text-white/70' : 'text-neutral-600'}`}>
+                  <View className="flex-row items-center mt-1">
+                    <MapPin size={13} color={isDark ? "#8C9B93" : "#637069"} />
+                    <Text className={`text-xs ml-1 ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>
                       {selectedProperty.location}
                     </Text>
                   </View>
                 </View>
 
-                {/* Price & Booking Pill */}
-                <View className={`p-4 rounded-3xl border mb-6 flex-row items-center justify-between shadow-md ${
-                  isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+                {/* Price & Status Box */}
+                <View className={`p-4 rounded-xl border mb-5 flex-row items-center justify-between ${
+                  isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
                 }`}>
                   <View>
-                    <Text className={`text-[10px] font-bold uppercase tracking-wider ${isDark ? 'text-white/50' : 'text-neutral-500'}`}>
+                    <Text className={`text-[10px] font-semibold uppercase tracking-wider ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>
                       {selectedProperty.property_type === 'bnb' || selectedProperty.listing_type === 'nightly'
-                        ? 'Nightly Stay Rate' 
+                        ? 'Nightly Rate' 
                         : selectedProperty.listing_type === 'sale'
-                        ? 'Total Purchase Price'
-                        : 'Monthly Rental Rate'}
+                        ? 'Purchase Price'
+                        : 'Monthly Rental'}
                     </Text>
-                    <Text className={`text-2xl font-black ${
-                      selectedProperty.property_type === 'bnb' ? 'text-amber-500' : selectedProperty.listing_type === 'sale' ? 'text-violet-500' : 'text-emerald-500'
+                    <Text className={`text-xl font-bold mt-0.5 ${
+                      isDark ? 'text-[#A3C9B6]' : 'text-[#1E3A2F]'
                     }`}>
                       {formatKES(selectedProperty.price)}
                     </Text>
-                    <Text className={`text-[10px] ${isDark ? 'text-white/40' : 'text-neutral-400'}`}>
-                      {selectedProperty.property_type === 'bnb'
-                        ? 'Includes cleaning & municipal taxes'
-                        : selectedProperty.listing_type === 'sale'
-                        ? 'Freehold / Leasehold escrow protected'
-                        : 'Includes service charge & security deposit'}
-                    </Text>
                   </View>
 
-                  <View className="px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex-row items-center gap-1">
-                    <ShieldCheck size={14} color="#10B981" />
-                    <Text className="text-emerald-500 font-black text-xs">Blockchain Verified</Text>
+                  <View className={`px-3 py-1 rounded-md border ${
+                    isDark ? 'bg-[#1E3A2F]/40 border-[#2D5A47]' : 'bg-[#1E3A2F]/10 border-[#1E3A2F]/20'
+                  }`}>
+                    <Text className={`text-xs font-semibold ${isDark ? 'text-[#A3C9B6]' : 'text-[#1E3A2F]'}`}>
+                      {selectedProperty.status || 'Available'}
+                    </Text>
                   </View>
                 </View>
 
                 {/* Specifications Grid */}
-                <View className="flex-row flex-wrap justify-between gap-y-3 mb-6">
+                <View className="flex-row flex-wrap justify-between gap-y-2.5 mb-5">
                   {selectedProperty.bedrooms && (
-                    <View className={`w-[48%] p-3.5 rounded-2xl border flex-row items-center gap-2.5 ${
-                      isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200 shadow-sm'
+                    <View className={`w-[48%] p-3 rounded-xl border flex-row items-center gap-2.5 ${
+                      isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
                     }`}>
-                      <BedDouble size={18} color="#10B981" />
+                      <BedDouble size={16} color={isDark ? "#8C9B93" : "#637069"} />
                       <View>
-                        <Text className={`text-xs font-bold ${isDark ? 'text-white' : 'text-neutral-900'}`}>{selectedProperty.bedrooms}</Text>
-                        <Text className={`text-[10px] ${isDark ? 'text-white/50' : 'text-neutral-500'}`}>Bedrooms</Text>
+                        <Text className={`text-xs font-bold ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>{selectedProperty.bedrooms}</Text>
+                        <Text className={`text-[10px] ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>Bedrooms</Text>
                       </View>
                     </View>
                   )}
                   {selectedProperty.bathrooms && (
-                    <View className={`w-[48%] p-3.5 rounded-2xl border flex-row items-center gap-2.5 ${
-                      isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200 shadow-sm'
+                    <View className={`w-[48%] p-3 rounded-xl border flex-row items-center gap-2.5 ${
+                      isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
                     }`}>
-                      <Bath size={18} color="#10B981" />
+                      <Bath size={16} color={isDark ? "#8C9B93" : "#637069"} />
                       <View>
-                        <Text className={`text-xs font-bold ${isDark ? 'text-white' : 'text-neutral-900'}`}>{selectedProperty.bathrooms}</Text>
-                        <Text className={`text-[10px] ${isDark ? 'text-white/50' : 'text-neutral-500'}`}>Bathrooms</Text>
+                        <Text className={`text-xs font-bold ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>{selectedProperty.bathrooms}</Text>
+                        <Text className={`text-[10px] ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>Bathrooms</Text>
                       </View>
                     </View>
                   )}
                 </View>
 
                 {/* Description */}
-                <View className="mb-6">
-                  <Text className={`text-base font-black mb-2 ${isDark ? 'text-white' : 'text-neutral-900'}`}>
-                    Overview & Description
+                <View className="mb-5">
+                  <Text className={`text-sm font-bold mb-1.5 ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>
+                    Description
                   </Text>
-                  <Text className={`text-sm leading-relaxed ${isDark ? 'text-white/70' : 'text-neutral-600'}`}>
-                    {selectedProperty.description || 'Spacious, well-finished and conveniently located property verified by RentChain.'}
+                  <Text className={`text-xs leading-relaxed ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>
+                    {selectedProperty.description || 'Verified property managed on the RentChain platform.'}
                   </Text>
                 </View>
 
-                {/* Blockchain Immutable Verification Badge */}
+                {/* Title Deed Registry Verification */}
                 {selectedProperty.title_deed_number && (
-                  <View className={`p-4 rounded-2xl border mb-6 flex-row items-center gap-3 ${
-                    isDark ? 'bg-emerald-950/30 border-emerald-500/30' : 'bg-emerald-50 border-emerald-200'
+                  <View className={`p-3.5 rounded-xl border mb-5 flex-row items-center gap-2.5 ${
+                    isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-[#F0F4F1] border-[#D6DDD8]'
                   }`}>
-                    <ShieldCheck size={24} color="#10B981" />
+                    <ShieldCheck size={20} color={isDark ? "#A3C9B6" : "#1E3A2F"} />
                     <View className="flex-1">
-                      <Text className="text-emerald-500 font-black text-xs uppercase tracking-wider">
-                        Deed & Registry Verified
+                      <Text className={`font-semibold text-xs uppercase tracking-wider ${isDark ? 'text-[#A3C9B6]' : 'text-[#1E3A2F]'}`}>
+                        Land Registry Verified
                       </Text>
-                      <Text className={`text-xs font-mono mt-0.5 ${isDark ? 'text-white/80' : 'text-neutral-800'}`}>
-                        Ref: {selectedProperty.title_deed_number}
+                      <Text className={`text-xs font-mono mt-0.5 ${isDark ? 'text-[#D0DDD5]' : 'text-[#4A5750]'}`}>
+                        LR #{selectedProperty.title_deed_number}
                       </Text>
                     </View>
                   </View>
@@ -645,64 +718,52 @@ export default function Index() {
               </View>
             </ScrollView>
 
-            {/* Bottom Booking & Contact Bar */}
+            {/* Bottom Booking & WhatsApp Contact Bar */}
             <View 
               style={{ paddingBottom: Math.max(insets.bottom + 8, 16) }}
               className={`p-4 border-t flex-row items-center gap-3 ${
-                isDark ? 'bg-neutral-900 border-white/10' : 'bg-white border-neutral-200 shadow-xl'
+                isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
               }`}
             >
               {selectedProperty.agent_phone ? (
                 <TouchableOpacity
-                  onPress={() => Linking.openURL(`tel:${selectedProperty.agent_phone}`)}
-                  className={`w-12 h-12 rounded-2xl items-center justify-center border ${
-                    isDark ? 'bg-white/10 border-white/20' : 'bg-neutral-100 border-neutral-300'
-                  }`}
+                  onPress={() => {
+                    const phone = selectedProperty.agent_phone.replace(/[^0-9]/g, '');
+                    const msg = encodeURIComponent(`Hello, I am inquiring about ${selectedProperty.title} on RentChain.`);
+                    Linking.openURL(`https://wa.me/${phone}?text=${msg}`);
+                  }}
+                  className="w-12 h-12 rounded-xl bg-emerald-600/20 border border-emerald-500/30 items-center justify-center active:scale-95"
                 >
-                  <Phone size={20} color="#10B981" />
+                  <WhatsappLogo size={20} weight="fill" color="#A3C9B6" />
                 </TouchableOpacity>
               ) : null}
 
               <TouchableOpacity
-                onPress={() => {
-                  const isBnB = selectedProperty.property_type === 'bnb' || selectedProperty.listing_type === 'nightly';
-                  const isSale = selectedProperty.listing_type === 'sale';
-
-                  Alert.alert(
-                    isBnB ? 'Reserve BNB Stay' : isSale ? 'Purchase / Escrow Inquiry' : 'Lease Application',
-                    `Would you like to initiate inquiry / checkout for ${selectedProperty.title}?`,
-                    [
-                      { text: 'Cancel', style: 'cancel' },
-                      { 
-                        text: 'Proceed', 
-                        onPress: () => {
-                          Alert.alert('Inquiry Sent', 'The verified property manager has been notified and will contact you.');
-                          setSelectedProperty(null);
-                        }
-                      }
-                    ]
-                  );
-                }}
-                className={`flex-1 py-3.5 rounded-2xl items-center justify-center shadow-lg active:scale-95 border ${
-                  selectedProperty.property_type === 'bnb' 
-                    ? 'bg-amber-600 border-amber-500/30'
-                    : selectedProperty.listing_type === 'sale'
-                    ? 'bg-violet-600 border-violet-500/30'
-                    : 'bg-emerald-600 border-emerald-500/30'
-                }`}
+                onPress={() => setShowBookingModal(true)}
+                className="flex-1 py-3.5 rounded-xl items-center justify-center bg-[#1E3A2F] border border-[#2D5A47] active:scale-95"
               >
-                <Text className="text-white font-black text-base">
+                <Text className="text-[#F0F5F2] font-bold text-sm">
                   {selectedProperty.property_type === 'bnb' 
-                    ? 'Book This BNB Stay' 
+                    ? 'Reserve BnB Stay' 
                     : selectedProperty.listing_type === 'sale'
-                    ? 'Inquire to Buy & Escrow'
-                    : 'Apply for Lease'}
+                    ? 'Inquire to Purchase'
+                    : 'Book / Schedule Viewing'}
                 </Text>
               </TouchableOpacity>
             </View>
           </View>
         )}
       </Modal>
+
+      {/* Full Property Booking & Viewing Modal */}
+      {selectedProperty && (
+        <PropertyBookingModal
+          visible={showBookingModal}
+          property={selectedProperty}
+          onClose={() => setShowBookingModal(false)}
+          isDark={isDark}
+        />
+      )}
     </View>
   );
 }

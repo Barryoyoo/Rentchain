@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState } from 'react';
-import { useColorScheme as useNativeWindColorScheme } from 'nativewind';
 
-type Theme = 'dark' | 'light';
+export type Theme = 'dark' | 'light';
 
 interface ThemeContextType {
   theme: Theme;
@@ -18,18 +17,14 @@ const ThemeContext = createContext<ThemeContextType>({
 });
 
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
-  const { colorScheme, setColorScheme } = useNativeWindColorScheme();
   const [theme, setInternalTheme] = useState<Theme>('dark');
 
   const toggleTheme = () => {
-    const next: Theme = theme === 'dark' ? 'light' : 'dark';
-    setInternalTheme(next);
-    setColorScheme(next);
+    setInternalTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
   const setTheme = (newTheme: Theme) => {
     setInternalTheme(newTheme);
-    setColorScheme(newTheme);
   };
 
   return (

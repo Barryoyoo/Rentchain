@@ -8,6 +8,27 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        forest: {
+          DEFAULT: '#1E3A2F',
+          dark: '#163127',
+          light: '#2D5A47',
+          accent: '#A3C9B6',
+          muted: 'rgba(30, 58, 47, 0.15)',
+        },
+        brand: {
+          green: '#1E3A2F',
+          greenDark: '#163127',
+          greenDeep: '#12251E',
+          greenLight: '#2D5A47',
+          greenMuted: 'rgba(30, 58, 47, 0.15)',
+          terracotta: '#C87A53',
+          terracottaLight: '#E6A785',
+          cream: '#FAF8F5',
+          charcoal: '#121614',
+          cardDark: '#141A17',
+          borderDark: '#222E27',
+          borderLight: '#E2E8E4'
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -15,6 +36,7 @@ module.exports = {
         foreground: "hsl(var(--foreground))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
+          hover: "hsl(var(--primary-hover, var(--primary)))",
           foreground: "hsl(var(--primary-foreground))",
         },
         secondary: {

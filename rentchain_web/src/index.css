@@ -7,90 +7,97 @@
 
 @layer base {
     :root {
-        /* Alabaster Cream & Warm Charcoal - Organic Stone Light Theme */
-        --background: 36 29% 97%;
+        /* Natural Organic Stone Light Theme — aligned with mobile app (#F7F9F7 / #121614) */
+        --background: 120 7% 97%;
         --foreground: 150 10% 8%;
         --card: 0 0% 100%;
         --card-foreground: 150 10% 8%;
         --popover: 0 0% 100%;
         --popover-foreground: 150 10% 8%;
         
-        /* Vibrant Emerald Green — consistent with dark mode & mobile */
-        --primary: 154 65% 38%;
+        /* Natural Forest Green (#1E3A2F) matching mobile app */
+        --primary: 156 32% 17%;
+        --primary-hover: 155 33% 26%;
         --primary-foreground: 0 0% 100%;
         
-        --secondary: 38 20% 93%;
+        --secondary: 140 10% 94%;
         --secondary-foreground: 150 10% 8%;
         
-        --muted: 38 15% 91%;
-        --muted-foreground: 154 8% 40%;
+        --muted: 140 10% 93%;
+        --muted-foreground: 150 6% 42%;
         
-        /* Clay Terracotta */
+        /* Clay Terracotta (#C87A53) */
         --accent: 20 53% 55%;
-        --accent-foreground: 36 29% 97%;
+        --accent-foreground: 0 0% 100%;
         
         --destructive: 350 70% 48%;
         --destructive-foreground: 0 0% 100%;
         
-        --success: 150 60% 32%;
+        /* Forest Light (#2D5A47) for natural success */
+        --success: 155 33% 26%;
         --success-foreground: 0 0% 100%;
         
         --warning: 38 92% 45%;
         --warning-foreground: 0 0% 100%;
         
-        --border: 38 12% 86%;
-        --input: 38 12% 86%;
-        --ring: 154 65% 38%;
+        /* Border Light (#E2E8E4) */
+        --border: 140 10% 89%;
+        --input: 140 10% 89%;
+        --ring: 156 32% 17%;
         --radius: 1rem;
 
         --surface: 0 0% 100%;
-        --surface-alt: 38 20% 93%;
+        --surface-alt: 140 10% 94%;
         
         --text-primary: 150 10% 8%;
-        --text-secondary: 154 8% 40%;
+        --text-secondary: 150 6% 42%;
     }
 
     .dark {
-        /* Fully Black & Alabaster - Organic Earthy Dark Theme */
-        --background: 0 0% 0%;
-        --foreground: 36 29% 97%;
-        --card: 154 10% 11%;
-        --card-foreground: 36 29% 97%;
-        --popover: 154 10% 11%;
-        --popover-foreground: 36 29% 97%;
+        /* Charcoal & Forest Dark Theme — matching mobile app (#121614 / #141A17) */
+        --background: 150 10% 8%;
+        --foreground: 146 15% 95%;
+        --card: 150 11% 9%;
+        --card-foreground: 146 15% 95%;
+        --popover: 150 11% 9%;
+        --popover-foreground: 146 15% 95%;
         
-        /* Vibrant Glowing Emerald Green for High Dark Mode Contrast */
-        --primary: 154 65% 42%;
+        /* Deep Forest Green (#1E3A2F) matching mobile app */
+        --primary: 156 32% 17%;
+        --primary-hover: 155 33% 26%;
         --primary-foreground: 0 0% 100%;
         
-        --secondary: 154 15% 15%;
-        --secondary-foreground: 36 29% 97%;
+        /* Deep Forest Green (#1E3A2F) */
+        --secondary: 156 32% 17%;
+        --secondary-foreground: 146 15% 95%;
         
-        --muted: 154 15% 15%;
-        --muted-foreground: 154 10% 75%;
+        --muted: 150 11% 13%;
+        --muted-foreground: 148 7% 58%;
         
-        /* Clay Terracotta */
+        /* Clay Terracotta (#C87A53) */
         --accent: 20 65% 58%;
         --accent-foreground: 0 0% 100%;
         
         --destructive: 350 70% 55%;
         --destructive-foreground: 0 0% 100%;
         
-        --success: 150 70% 45%;
-        --success-foreground: 0 0% 100%;
+        /* Natural Forest Mint (#A3C9B6) for dark mode success */
+        --success: 149 27% 71%;
+        --success-foreground: 150 10% 8%;
         
         --warning: 38 95% 50%;
         --warning-foreground: 0 0% 100%;
         
-        --border: 154 15% 22%;
-        --input: 154 15% 22%;
-        --ring: 154 65% 42%;
+        /* Border Dark (#222E27) */
+        --border: 150 13% 14%;
+        --input: 150 13% 14%;
+        --ring: 155 33% 26%;
 
-        --surface: 154 12% 13%;
-        --surface-alt: 154 15% 16%;
+        --surface: 150 11% 9%;
+        --surface-alt: 150 13% 13%;
         
-        --text-primary: 36 29% 97%;
-        --text-secondary: 154 10% 75%;
+        --text-primary: 146 15% 95%;
+        --text-secondary: 148 7% 58%;
     }
 }
 
@@ -222,15 +229,27 @@ textarea:focus {
 
 .sidebar-item.active {
     color: hsl(var(--primary));
-    background: linear-gradient(135deg, hsl(var(--primary) / 0.15) 0%, hsl(var(--primary) / 0.05) 100%);
+    background: linear-gradient(135deg, hsl(var(--primary) / 0.12) 0%, hsl(var(--primary) / 0.04) 100%);
     border: 1px solid hsl(var(--primary) / 0.2);
     box-shadow: 0 4px 20px hsl(var(--primary) / 0.08), inset 0 1px 0 hsl(var(--primary) / 0.1);
+}
+
+.dark .sidebar-item.active {
+    color: #A3C9B6;
+    background: linear-gradient(135deg, rgba(45, 90, 71, 0.3) 0%, rgba(30, 58, 47, 0.15) 100%);
+    border: 1px solid rgba(45, 90, 71, 0.45);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(163, 201, 182, 0.2);
 }
 
 .sidebar-item.active::before {
     content: '';
     @apply absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-8 rounded-r-full bg-primary;
     box-shadow: 0 0 12px hsl(var(--primary));
+}
+
+.dark .sidebar-item.active::before {
+    background-color: #A3C9B6;
+    box-shadow: 0 0 12px rgba(163, 201, 182, 0.6);
 }
 
 /* Table styles */
@@ -385,10 +404,80 @@ textarea:focus {
 }
 
 /* Responsive utilities */
-@media (max-width: 768px) {
-    .mobile-hide {
-        display: none;
-    }
+/* Specular wave shimmer for ultra-realistic skeleton loading */
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.shimmer-active {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer-active::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.12) 30%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: shimmer-sweep 1.8s ease-in-out infinite;
+  animation-delay: var(--shimmer-delay, 0s);
+  content: '';
+  pointer-events: none;
+}
+
+.dark .shimmer-active::after {
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(45, 90, 71, 0.08) 25%,
+    rgba(163, 201, 182, 0.18) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer-active::after {
+    animation: none !important;
+    opacity: 0.15;
+  }
+  .top-route-loader {
+    animation: none !important;
+    transform: scaleX(1) !important;
+  }
+}
+
+/* Slim Glowing Top Route Transition Bar */
+@keyframes top-loader-pulse {
+  0% { transform: scaleX(0.08); transform-origin: left; }
+  50% { transform: scaleX(0.75); transform-origin: left; }
+  100% { transform: scaleX(1); transform-origin: left; }
+}
+
+.top-route-loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #1E3A2F, #2D5A47, #A3C9B6, #2D5A47);
+  background-size: 200% 100%;
+  z-index: 99999;
+  box-shadow: 0 0 10px rgba(163, 201, 182, 0.8), 0 0 5px rgba(45, 90, 71, 0.9);
+  animation: top-loader-pulse 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 @layer base {
@@ -396,3 +485,4 @@ textarea:focus {
         display: contents !important;
     }
 }
+

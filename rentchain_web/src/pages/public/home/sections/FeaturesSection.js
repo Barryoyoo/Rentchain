@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Reveal, RevealLine } from '../components/HomeAnimations';
 import {
   ShieldCheck,
@@ -38,7 +38,7 @@ const FEATURES = [
   {
     icon: Receipt,
     title: 'Smart Billing & SMS',
-    desc: 'Automated rent reminders sent via SMS before due dates — avoid late fees effortlessy.',
+    desc: 'Automated rent reminders sent via SMS before due dates — avoid late fees effortlessly.',
     link: '/get-started',
     cta: 'Manager Portal'
   },
@@ -59,7 +59,7 @@ const FEATURES = [
   {
     icon: FileText,
     title: 'Automated Receipts',
-    desc: 'Download instant PDF payment receipts for tax, accounting, or record keeping anytime.',
+    desc: 'Download instant PDF payment receipts with ownership watermarks for accounting anytime.',
     link: '/properties',
     cta: 'Payment Portal'
   },
@@ -73,8 +73,11 @@ const FEATURES = [
 ];
 
 export default function FeaturesSection() {
-  const scrollToTop = () => {
+  const navigate = useNavigate();
+
+  const handleCardClick = (link) => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigate(link);
   };
 
   return (
@@ -100,26 +103,27 @@ export default function FeaturesSection() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {FEATURES.map((f, i) => (
             <Reveal key={i} delay={i * 80} y={40}>
-              <div className="group relative p-8 rounded-3xl cursor-default h-full flex flex-col justify-between transition-all duration-300 hover:-translate-y-2 hover:shadow-xl bg-surface-alt/40 border border-border/60 hover:border-primary/40">
+              <div
+                onClick={() => handleCardClick(f.link)}
+                className="group relative p-8 rounded-3xl cursor-pointer h-full flex flex-col justify-between transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl bg-surface-alt/40 border border-border/60 hover:border-primary/50"
+              >
                 {/* Content */}
                 <div>
                   <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-6 transition-transform duration-300 group-hover:scale-110 bg-primary/10 border border-primary/20 text-primary">
                     <f.icon size={28} weight="duotone" />
                   </div>
 
-                  <h3 className="text-lg font-heading font-black mb-3 text-text-primary">{f.title}</h3>
+                  <h3 className="text-lg font-heading font-black mb-3 text-text-primary group-hover:text-primary transition-colors">{f.title}</h3>
                   <p className="text-sm leading-relaxed text-text-secondary font-medium">{f.desc}</p>
                 </div>
 
-                {/* Unique link leading to respective service, scrolling to top */}
-                <Link
-                  to={f.link}
-                  onClick={scrollToTop}
+                {/* Direct CTA action */}
+                <div
                   className="flex items-center gap-2 text-xs font-black uppercase tracking-wider mt-6 text-primary hover:text-primary-hover transition-all group-hover:translate-x-1"
                 >
                   <span>{f.cta}</span>
                   <ArrowRight size={14} />
-                </Link>
+                </div>
               </div>
             </Reveal>
           ))}

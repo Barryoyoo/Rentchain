@@ -1,0 +1,10 @@
+api
+api.exe
+*.exe
+.env
+.env.*
+.git
+.gitignore
+Dockerfile
+.dockerignore
+README.md

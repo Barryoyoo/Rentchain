@@ -2,12 +2,19 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BrandLogo } from '../../../../components/ui/BrandLogo';
 import { ThemeToggle } from '../../../../components/ui/ThemeToggle';
+import { CurrencySwitcher } from '../../../../components/ui/CurrencySwitcher';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   MagnifyingGlass, MapPin, SealCheck, ArrowRight, ArrowUpRight,
 } from '@phosphor-icons/react';
 
-const CATS = ['All', 'Apartment', 'House', 'Studio', 'Commercial'];
+const CATS = [
+  { id: 'All', label: 'All' },
+  { id: 'rental', label: 'For Rent' },
+  { id: 'bnb', label: 'Short Stay & BnB' },
+  { id: 'sale', label: 'For Sale' },
+  { id: 'apartment', label: 'Apartment' }
+];
 
 export default function HeroSection({
   scrolled, scrollY, search, setSearch, location, setLocation,
@@ -23,11 +30,11 @@ export default function HeroSection({
       >
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <BrandLogo />
-          {/* Middle links removed as requested */}
           <div className="flex items-center gap-3">
+            <CurrencySwitcher />
             <ThemeToggle />
             <Link to="/login"
-              className="h-10 px-5 flex items-center justify-center rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition-all active:scale-95 shadow-md shadow-emerald-950/40">
+              className="h-10 px-5 flex items-center justify-center rounded-xl text-sm font-bold text-white bg-primary hover:bg-primary/90 transition-all active:scale-95 shadow-md shadow-primary/20">
               Login
             </Link>
           </div>
@@ -157,22 +164,25 @@ export default function HeroSection({
                   ))}
                 </div>
 
-                <button type="submit" className="w-full h-12 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-2 transition-all active:scale-95 shadow-lg shadow-emerald-950/50">
+                <button type="submit" className="w-full h-12 rounded-xl font-bold text-sm bg-primary hover:bg-primary/90 text-white flex items-center justify-center gap-2 transition-all active:scale-95 shadow-lg shadow-primary/30">
                   Search Properties <ArrowRight size={16} />
                 </button>
               </form>
 
               <div className="mt-4 flex flex-wrap gap-2 pt-3 border-t border-white/10">
-                {CATS.map(c => (
-                  <button key={c} onClick={() => doCat(c)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                      category === c
-                        ? 'bg-emerald-600 text-white shadow-md'
-                        : 'bg-white/10 hover:bg-white/20 text-white/90 border border-white/20'
-                    }`}>
-                    {c}
-                  </button>
-                ))}
+                {CATS.map(c => {
+                  const isSelected = category === c.id || (category === 'All' && c.id === 'All');
+                  return (
+                    <button key={c.id} onClick={() => doCat(c.id)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                        isSelected
+                          ? 'bg-primary text-white shadow-md'
+                          : 'bg-white/10 hover:bg-white/20 text-white/90 border border-white/20'
+                      }`}>
+                      {c.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>

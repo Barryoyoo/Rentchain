@@ -30,6 +30,7 @@ import {
   FileText,
   Handshake,
   CalendarBlank,
+  Pulse,
 } from '@phosphor-icons/react';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { BrandLogo } from '../ui/BrandLogo';
@@ -112,7 +113,7 @@ const DashboardLayout = () => {
     { name: 'System Hub', href: '/dashboard', icon: House },
     { name: 'Agencies', href: '/dashboard/companies', icon: Buildings },
     { name: 'Global Users', href: '/dashboard/users', icon: UsersThree },
-    { name: 'System Logs', href: '/dashboard/audit-logs', icon: FileText },
+    { name: 'System Logs & Monitoring', href: '/dashboard/audit-logs', icon: Pulse },
     { name: 'Billing Control', href: '/dashboard/billing', icon: CurrencyDollar },
     { name: 'Settings', href: '/dashboard/settings', icon: Gear },
   ];
@@ -167,8 +168,8 @@ const DashboardLayout = () => {
             <div className="flex items-center gap-2">
               <BrandLogo 
                 href="/dashboard"
-                companyName={isSubdomain && company?.name ? company.name.replace(/\b\w/g, l => l.toUpperCase()) : null}
-                logoUrl={isSubdomain ? company?.branding?.logo_url : null}
+                companyName={company?.name ? company.name.replace(/\b\w/g, l => l.toUpperCase()) : (user?.company_name || null)}
+                logoUrl={company?.branding?.logo_url || user?.company_logo || null}
               />
             </div>
             <button

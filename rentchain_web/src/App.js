@@ -1,77 +1,66 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ThemeProvider } from 'next-themes';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { CompanyProvider, useCompany } from './contexts/CompanyContext';
+import { CurrencyProvider } from './contexts/CurrencyContext';
+import { ComparisonProvider } from './contexts/ComparisonContext';
+import { QueryProvider } from './contexts/QueryProvider';
+import { SocketProvider } from './contexts/SocketContext';
 import { Toaster } from './components/ui/sonner';
 import { ChatbotWidget } from './components/ui/ChatbotWidget';
 
-// Auth Pages
-import Login from './pages/auth/Login';
-import Register from './pages/auth/Register';
-import PendingApproval from './pages/auth/PendingApproval';
+// Lazy Loaded Auth Pages
+const Login = lazy(() => import('./pages/auth/Login'));
+const Register = lazy(() => import('./pages/auth/Register'));
+const PendingApproval = lazy(() => import('./pages/auth/PendingApproval'));
+const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'));
 
-import ForgotPassword from './pages/auth/ForgotPassword';
-import ResetPassword from './pages/auth/ResetPassword';
+// Lazy Loaded Dashboard Layout & Pages
+const DashboardLayout = lazy(() => import('./components/layout/DashboardLayout'));
+const Dashboard = lazy(() => import('./pages/dashboard/core/Dashboard'));
+const Properties = lazy(() => import('./pages/dashboard/properties/Properties'));
+const PropertyDetail = lazy(() => import('./pages/dashboard/properties/PropertyDetail'));
+const PropertyForm = lazy(() => import('./pages/dashboard/properties/PropertyForm'));
+const Tenants = lazy(() => import('./pages/dashboard/tenants/Tenants'));
+const Transactions = lazy(() => import('./pages/dashboard/transactions/Transactions'));
+const Verifications = lazy(() => import('./pages/dashboard/verifications/Verifications'));
+const Analytics = lazy(() => import('./pages/dashboard/analytics/Analytics'));
+const Communities = lazy(() => import('./pages/dashboard/communities/Communities'));
+const Users = lazy(() => import('./pages/dashboard/users/Users'));
+const AuditLogs = lazy(() => import('./pages/dashboard/auditlogs/AuditLogs'));
+const Settings = lazy(() => import('./pages/dashboard/settings/Settings'));
+const SuperAdminCompanies = lazy(() => import('./pages/dashboard/superadmin/SuperAdminCompanies'));
+const SuperAdminBilling = lazy(() => import('./pages/dashboard/superadmin/SuperAdminBilling'));
+const LeaseAgreement = lazy(() => import('./pages/dashboard/tenants/LeaseAgreement'));
+const TenantRent = lazy(() => import('./pages/dashboard/tenants/TenantRent'));
+const MaintenanceRequests = lazy(() => import('./pages/dashboard/communities/MaintenanceRequests'));
+const Bookings = lazy(() => import('./pages/dashboard/bookings/Bookings'));
 
-// Dashboard Layout
-import DashboardLayout from './components/layout/DashboardLayout';
+// Lazy Loaded Public Pages
+const Home = lazy(() => import('./pages/public/Home'));
+const LandlordLanding = lazy(() => import('./pages/public/LandlordLanding'));
+const PublicPropertyView = lazy(() => import('./pages/public/PublicPropertyView'));
+const PlatformSecurity = lazy(() => import('./pages/public/PlatformSecurity'));
+const SuccessStories = lazy(() => import('./pages/public/SuccessStories'));
+const HelpCenter = lazy(() => import('./pages/public/HelpCenter'));
+const GetStarted = lazy(() => import('./pages/public/GetStarted'));
+const PlatformPrivacy = lazy(() => import('./pages/public/PlatformPrivacy'));
+const PublicProperties = lazy(() => import('./pages/public/PublicProperties'));
 
-// Dashboard Pages
-import Dashboard from './pages/dashboard/core/Dashboard';
-import Properties from './pages/dashboard/properties/Properties';
-import PropertyDetail from './pages/dashboard/properties/PropertyDetail';
-import PropertyForm from './pages/dashboard/properties/PropertyForm';
-import Tenants from './pages/dashboard/tenants/Tenants';
-import Transactions from './pages/dashboard/transactions/Transactions';
-import Verifications from './pages/dashboard/verifications/Verifications';
-import Analytics from './pages/dashboard/analytics/Analytics';
-import Communities from './pages/dashboard/communities/Communities';
-import Users from './pages/dashboard/users/Users';
-import AuditLogs from './pages/dashboard/auditlogs/AuditLogs';
-import Settings from './pages/dashboard/settings/Settings';
-import SuperAdminCompanies from './pages/dashboard/superadmin/SuperAdminCompanies';
-import SuperAdminBilling from './pages/dashboard/superadmin/SuperAdminBilling';
-import LeaseAgreement from './pages/dashboard/tenants/LeaseAgreement';
-import TenantRent from './pages/dashboard/tenants/TenantRent';
-import MaintenanceRequests from './pages/dashboard/communities/MaintenanceRequests';
-import Bookings from './pages/dashboard/bookings/Bookings';
+import { PageSkeleton } from './components/ui/SkeletonSuite';
 
-// Public Pages
-import Home from './pages/public/Home';
-import LandlordLanding from './pages/public/LandlordLanding';
-import PublicPropertyView from './pages/public/PublicPropertyView';
-import PlatformSecurity from './pages/public/PlatformSecurity';
-import SuccessStories from './pages/public/SuccessStories';
-import HelpCenter from './pages/public/HelpCenter';
-import GetStarted from './pages/public/GetStarted';
-import PlatformPrivacy from './pages/public/PlatformPrivacy';
-import PublicProperties from './pages/public/PublicProperties';
-
-const IndexRoute = () => {
-  const { isSubdomain } = useCompany();
-  return isSubdomain ? <LandlordLanding /> : <Home />;
-};
+// Fallback Loading Component with Modern Wireframe Skeleton
+const PageLoading = () => <PageSkeleton />;
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
   const { user, isAuthenticated, loading } = useAuth();
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
-
-  if (user?.status === 'pending') {
-    return <Navigate to="/pending" replace />;
-  }
+  if (loading) return <PageLoading />;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (user?.status === 'pending') return <Navigate to="/pending" replace />;
 
   return children;
 };
@@ -80,21 +69,9 @@ const ProtectedRoute = ({ children }) => {
 const PendingRoute = ({ children }) => {
   const { user, isAuthenticated, loading } = useAuth();
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
-
-  if (user?.status !== 'pending') {
-    return <Navigate to="/dashboard" replace />;
-  }
+  if (loading) return <PageLoading />;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (user?.status !== 'pending') return <Navigate to="/dashboard" replace />;
 
   return children;
 };
@@ -103,17 +80,8 @@ const PendingRoute = ({ children }) => {
 const PublicRoute = ({ children }) => {
   const { isAuthenticated, loading } = useAuth();
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
-
-  if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
-  }
+  if (loading) return <PageLoading />;
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />;
 
   return children;
 };
@@ -124,199 +92,185 @@ const AdminRoute = ({ children }) => {
   const isSuper = user?.role === 'superadmin';
 
   if (loading) return null;
-  
-  if (!isAdmin && !isSuper) {
-    return <Navigate to="/dashboard" replace />;
-  }
+  if (!isAdmin && !isSuper) return <Navigate to="/dashboard" replace />;
 
   return children;
 };
 
-// SuperAdmin Route Component
+// SuperAdmin Only Route Component
 const SuperAdminRoute = ({ children }) => {
-  const { user, isAuthenticated, loading } = useAuth();
+  const { user, loading } = useAuth();
+  const isSuper = user?.role === 'superadmin';
 
   if (loading) return null;
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
-  
-  if (user?.role !== 'superadmin') {
-    return <Navigate to="/dashboard" replace />;
-  }
+  if (!isSuper) return <Navigate to="/dashboard" replace />;
 
   return children;
 };
 
-import { AnimatePresence } from 'framer-motion';
-
+// Main App Router with Subdomain & Path Support
 function AppRoutes() {
+  const { isSubdomain, companyName } = useCompany();
   const location = useLocation();
 
-  return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        {/* Public Routes */}
-      <Route
-        path="/login"
-        element={
-          <PublicRoute>
-            <Login />
-          </PublicRoute>
-        }
-      />
-      <Route
-        path="/register"
-        element={
-          <PublicRoute>
-            <Register />
-          </PublicRoute>
-        }
-      />
-      <Route
-        path="/forgot-password"
-        element={
-          <PublicRoute>
-            <ForgotPassword />
-          </PublicRoute>
-        }
-      />
-      <Route
-        path="/reset-password"
-        element={
-          <PublicRoute>
-            <ResetPassword />
-          </PublicRoute>
-        }
-      />
-
-      <Route
-        path="/"
-        element={<IndexRoute />}
-      />
-
-      <Route
-        path="/properties"
-        element={<PublicProperties />}
-      />
-
-      <Route
-        path="/properties/:id"
-        element={<PublicPropertyView />}
-      />
-      <Route
-        path="/get-started"
-        element={<GetStarted />}
-      />
-      <Route
-        path="/platform-security"
-        element={<PlatformSecurity />}
-      />
-      <Route
-        path="/pending"
-        element={
-          <PendingRoute>
-            <PendingApproval />
-          </PendingRoute>
-        }
-      />
-      <Route
-        path="/privacy-policy"
-        element={<PlatformPrivacy />}
-      />
-
-      <Route
-        path="/pending"
-        element={
-          <PendingRoute>
-            <PendingApproval />
-          </PendingRoute>
-        }
-      />
-
-      {/* Protected Dashboard Routes */}
-      <Route
-        path="/dashboard"
-        element={
-          <ProtectedRoute>
-            <DashboardLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route index element={<Dashboard />} />
-        <Route path="properties" element={<Properties />} />
-        <Route path="properties/new" element={<PropertyForm />} />
-        <Route path="properties/:id" element={<PropertyDetail />} />
-        <Route path="properties/:id/edit" element={<PropertyForm />} />
-        <Route path="tenants" element={<Tenants />} />
-        <Route path="tenants/:id" element={<Tenants />} />
-        <Route path="transactions" element={<Transactions />} />
-        <Route path="transactions/new" element={<Transactions />} />
-        <Route path="verifications" element={<Verifications />} />
-        <Route path="analytics" element={<Analytics />} />
-        <Route path="communities" element={<Communities />} />
-        <Route path="bookings" element={<Bookings />} />
-        <Route path="settings" element={<Settings />} />
-        <Route path="tenants/:id/lease" element={<LeaseAgreement />} />
-        <Route path="lease" element={<LeaseAgreement />} />
-        <Route path="rent" element={<TenantRent />} />
-        <Route path="maintenance" element={<MaintenanceRequests />} />
-        <Route path="profile" element={<Settings />} />
-
-        {/* Admin Only Routes */}
-        <Route
-          path="users"
-          element={
-            <AdminRoute>
-              <Users />
-            </AdminRoute>
-          }
-        />
-        <Route
-          path="audit-logs"
-          element={
-            <AdminRoute>
-              <AuditLogs />
-            </AdminRoute>
-          }
-        />
-
-        {/* SuperAdmin Exclusive Routes */}
-        <Route
-          path="companies"
-          element={
-            <SuperAdminRoute>
-              <SuperAdminCompanies />
-            </SuperAdminRoute>
-          }
-        />
-        <Route
-          path="billing"
-          element={
-            <SuperAdminRoute>
-              <SuperAdminBilling />
-            </SuperAdminRoute>
-          }
-        />
-      </Route>
-
-      {/* 404 - Redirect to home */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+  if (isSubdomain && location.pathname === '/') {
+    return (
+      <Routes>
+        <Route path="/" element={<LandlordLanding />} />
       </Routes>
-    </AnimatePresence>
+    );
+  }
+
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <Routes>
+        {/* Public Routes */}
+        <Route path="/" element={<Home />} />
+        <Route path="/success-stories" element={<SuccessStories />} />
+        <Route path="/help-center" element={<HelpCenter />} />
+        <Route
+          path="/login"
+          element={
+            <PublicRoute>
+              <Login />
+            </PublicRoute>
+          }
+        />
+        <Route
+          path="/register"
+          element={
+            <PublicRoute>
+              <Register />
+            </PublicRoute>
+          }
+        />
+        <Route
+          path="/forgot-password"
+          element={
+            <PublicRoute>
+              <ForgotPassword />
+            </PublicRoute>
+          }
+        />
+        <Route
+          path="/reset-password"
+          element={
+            <PublicRoute>
+              <ResetPassword />
+            </PublicRoute>
+          }
+        />
+
+        {/* Agency Custom URL Support */}
+        <Route path="/c/:companyName" element={<LandlordLanding />} />
+        <Route path="/company/:companyName" element={<LandlordLanding />} />
+        <Route path="/agency/:companyName" element={<LandlordLanding />} />
+
+        <Route path="/properties" element={<PublicProperties />} />
+        <Route path="/properties/:id" element={<PublicPropertyView />} />
+        <Route path="/get-started" element={<GetStarted />} />
+        <Route path="/platform-security" element={<PlatformSecurity />} />
+        <Route path="/privacy-policy" element={<PlatformPrivacy />} />
+        <Route
+          path="/pending"
+          element={
+            <PendingRoute>
+              <PendingApproval />
+            </PendingRoute>
+          }
+        />
+
+        {/* Protected Dashboard Routes */}
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<Dashboard />} />
+          <Route path="properties" element={<Properties />} />
+          <Route path="properties/new" element={<PropertyForm />} />
+          <Route path="properties/:id" element={<PropertyDetail />} />
+          <Route path="properties/:id/edit" element={<PropertyForm />} />
+          <Route path="tenants" element={<Tenants />} />
+          <Route path="tenants/:id" element={<Tenants />} />
+          <Route path="transactions" element={<Transactions />} />
+          <Route path="transactions/new" element={<Transactions />} />
+          <Route path="verifications" element={<Verifications />} />
+          <Route path="analytics" element={<Analytics />} />
+          <Route path="communities" element={<Communities />} />
+          <Route path="bookings" element={<Bookings />} />
+          <Route path="settings" element={<Settings />} />
+          <Route path="tenants/:id/lease" element={<LeaseAgreement />} />
+          <Route path="lease" element={<LeaseAgreement />} />
+          <Route path="rent" element={<TenantRent />} />
+          <Route path="maintenance" element={<MaintenanceRequests />} />
+          <Route path="profile" element={<Settings />} />
+
+          {/* Admin Only Routes */}
+          <Route
+            path="users"
+            element={
+              <AdminRoute>
+                <Users />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="audit-logs"
+            element={
+              <SuperAdminRoute>
+                <AuditLogs />
+              </SuperAdminRoute>
+            }
+          />
+          <Route
+            path="companies"
+            element={
+              <SuperAdminRoute>
+                <SuperAdminCompanies />
+              </SuperAdminRoute>
+            }
+          />
+          <Route
+            path="billing"
+            element={
+              <SuperAdminRoute>
+                <SuperAdminBilling />
+              </SuperAdminRoute>
+            }
+          />
+        </Route>
+
+        {/* 404 Catch All */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   );
 }
 
 function App() {
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-      <BrowserRouter>
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+      <QueryProvider>
         <CompanyProvider>
           <AuthProvider>
-            <AppRoutes />
-            <ChatbotWidget />
-            <Toaster position="top-right" richColors />
+            <SocketProvider>
+              <CurrencyProvider>
+                <ComparisonProvider>
+                  <BrowserRouter>
+                    <AppRoutes />
+                    <Toaster position="top-right" richColors />
+                    <ChatbotWidget />
+                  </BrowserRouter>
+                </ComparisonProvider>
+              </CurrencyProvider>
+            </SocketProvider>
           </AuthProvider>
         </CompanyProvider>
-      </BrowserRouter>
+      </QueryProvider>
     </ThemeProvider>
   );
 }

@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Dimensions } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { router, useRootNavigationState } from 'expo-router';
 import { useAuth } from '../../contexts/AuthContext';
 import { analyticsAPI } from '../../services/api';
-import { Building2, Users, DollarSign, TrendingUp, AlertTriangle, Clock, ShieldCheck, ChevronRight } from 'lucide-react-native';
+import { Building2, Users, DollarSign, TrendingUp, AlertTriangle, ChevronRight } from 'lucide-react-native';
 import { useAppTheme } from '../../contexts/ThemeContext';
+import { DashboardStatsSkeleton } from '../../components/ui/SkeletonSuite';
 
 export default function DashboardScreen() {
-  const { user, isAuthenticated, loading: authLoading, isAdmin, isAgent, isTenant } = useAuth();
+  const { user, isAuthenticated, loading: authLoading, isTenant } = useAuth();
   const { isDark } = useAppTheme();
   const navigationState = useRootNavigationState();
   const [analytics, setAnalytics] = useState<any>(null);
@@ -53,8 +54,8 @@ export default function DashboardScreen() {
 
   if (loading || authLoading) {
     return (
-      <View className={`flex-1 items-center justify-center ${isDark ? 'bg-black' : 'bg-neutral-50'}`}>
-        <ActivityIndicator size="large" color="#10B981" />
+      <View className={`flex-1 ${isDark ? 'bg-[#0E1210]' : 'bg-[#F7F9F7]'}`}>
+        <DashboardStatsSkeleton />
       </View>
     );
   }
@@ -63,96 +64,93 @@ export default function DashboardScreen() {
 
   return (
     <ScrollView 
-      className={`flex-1 px-4 pt-6 ${isDark ? 'bg-black' : 'bg-neutral-50'}`} 
+      className={`flex-1 px-5 pt-5 ${isDark ? 'bg-[#0E1210]' : 'bg-[#F7F9F7]'}`} 
       contentContainerStyle={{ paddingBottom: 100 }}
+      showsVerticalScrollIndicator={false}
     >
       {/* Header */}
-      <View className="mb-6 flex-row justify-between items-center">
-        <View>
-          <Text className={`text-3xl font-black ${isDark ? 'text-white' : 'text-neutral-900'}`}>
-            Welcome back, {user?.name?.split(' ')[0]}
-          </Text>
-          <Text className={`${isDark ? 'text-white/60' : 'text-neutral-500'} mt-1 text-sm`}>
-            Here's what's happening today.
-          </Text>
-        </View>
+      <View className="mb-5">
+        <Text className={`text-xl font-bold ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>
+          Welcome, {user?.name?.split(' ')[0]}
+        </Text>
+        <Text className={`text-xs mt-0.5 ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>
+          Overview of platform activities and records.
+        </Text>
       </View>
 
       {/* Stats Grid */}
-      <View className="flex-row flex-wrap justify-between gap-y-4">
+      <View className="flex-row flex-wrap justify-between gap-y-3">
         {isTenant ? (
           <>
-            <View className={`w-[48%] border rounded-3xl p-5 shadow-md ${
-              isDark ? 'bg-emerald-500/10 border-emerald-500/20' : 'bg-emerald-50 border-emerald-200'
+            <View className={`w-[48%] border rounded-xl p-4 ${
+              isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
             }`}>
-              <Text className={`text-xs font-bold uppercase tracking-widest ${
-                isDark ? 'text-emerald-400' : 'text-emerald-700'
+              <Text className={`text-[10px] font-semibold uppercase tracking-wider ${
+                isDark ? 'text-[#8C9B93]' : 'text-[#637069]'
               }`}>Monthly Rent</Text>
-              <Text className={`text-2xl font-black mt-2 ${
-                isDark ? 'text-white' : 'text-neutral-900'
+              <Text className={`text-xl font-bold mt-1 ${
+                isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'
               }`}>{formatCurrency(overview.current_rent_due)}</Text>
-              <View className="absolute right-4 top-4 w-8 h-8 bg-emerald-500/20 rounded-full items-center justify-center">
-                <DollarSign size={16} color="#10B981" />
-              </View>
             </View>
 
-            <View className={`w-[48%] border rounded-3xl p-5 shadow-md ${
-              isDark ? 'bg-red-500/10 border-red-500/20' : 'bg-red-50 border-red-200'
+            <View className={`w-[48%] border rounded-xl p-4 ${
+              isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
             }`}>
-              <Text className="text-xs font-bold uppercase tracking-widest text-red-500">Arrears</Text>
-              <Text className="text-2xl font-black text-red-500 mt-2">{formatCurrency(overview.balance)}</Text>
-              <View className="absolute right-4 top-4 w-8 h-8 bg-red-500/20 rounded-full items-center justify-center">
-                <AlertTriangle size={16} color="#ef4444" />
-              </View>
+              <Text className="text-[10px] font-semibold uppercase tracking-wider text-red-400">Arrears</Text>
+              <Text className="text-xl font-bold text-red-400 mt-1">{formatCurrency(overview.balance)}</Text>
             </View>
           </>
         ) : (
           <>
             <TouchableOpacity 
               onPress={() => router.push('/(dashboard)/properties')}
-              className={`w-[48%] border rounded-3xl p-5 shadow-md ${
-                isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+              className={`w-[48%] border rounded-xl p-4 ${
+                isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
               }`}
             >
-              <Text className={`text-xs font-bold uppercase tracking-wider ${
-                isDark ? 'text-white/60' : 'text-neutral-500'
-              }`}>Properties</Text>
-              <Text className={`text-3xl font-black mt-1 ${
-                isDark ? 'text-white' : 'text-neutral-900'
-              }`}>{overview.total_properties || 0}</Text>
-              <View className="absolute right-4 top-4 w-10 h-10 bg-emerald-500/15 rounded-full items-center justify-center">
-                <Building2 size={20} color="#10B981" />
+              <View className="flex-row justify-between items-start">
+                <Text className={`text-[10px] font-semibold uppercase tracking-wider ${
+                  isDark ? 'text-[#8C9B93]' : 'text-[#637069]'
+                }`}>Properties</Text>
+                <Building2 size={16} color={isDark ? "#8C9B93" : "#637069"} />
               </View>
+              <Text className={`text-2xl font-bold mt-2 ${
+                isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'
+              }`}>{overview.total_properties || 0}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity 
               onPress={() => router.push('/(dashboard)/tenants')}
-              className={`w-[48%] border rounded-3xl p-5 shadow-md ${
-                isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+              className={`w-[48%] border rounded-xl p-4 ${
+                isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
               }`}
             >
-              <Text className={`text-xs font-bold uppercase tracking-wider ${
-                isDark ? 'text-white/60' : 'text-neutral-500'
-              }`}>Tenants</Text>
-              <Text className={`text-3xl font-black mt-1 ${
-                isDark ? 'text-white' : 'text-neutral-900'
-              }`}>{overview.total_tenants || 0}</Text>
-              <View className="absolute right-4 top-4 w-10 h-10 bg-emerald-500/15 rounded-full items-center justify-center">
-                <Users size={20} color="#10B981" />
+              <View className="flex-row justify-between items-start">
+                <Text className={`text-[10px] font-semibold uppercase tracking-wider ${
+                  isDark ? 'text-[#8C9B93]' : 'text-[#637069]'
+                }`}>Tenants</Text>
+                <Users size={16} color={isDark ? "#8C9B93" : "#637069"} />
               </View>
+              <Text className={`text-2xl font-bold mt-2 ${
+                isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'
+              }`}>{overview.total_tenants || 0}</Text>
             </TouchableOpacity>
 
-            <View className={`w-full mt-2 border rounded-3xl p-5 flex-row items-center justify-between shadow-md ${
-              isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+            <View className={`w-full border rounded-xl p-4 flex-row items-center justify-between ${
+              isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
             }`}>
               <View>
-                <Text className={`text-xs font-bold uppercase tracking-wider ${
-                  isDark ? 'text-white/60' : 'text-neutral-500'
+                <Text className={`text-[10px] font-semibold uppercase tracking-wider ${
+                  isDark ? 'text-[#8C9B93]' : 'text-[#637069]'
                 }`}>Total Revenue</Text>
-                <Text className="text-3xl font-black text-emerald-500 mt-1">{formatCurrency(overview.total_revenue)}</Text>
+                <Text className={`text-2xl font-bold mt-1 ${isDark ? 'text-[#A3C9B6]' : 'text-[#1E3A2F]'}`}>
+                  {formatCurrency(overview.total_revenue)}
+                </Text>
               </View>
-              <View className="w-12 h-12 bg-emerald-500/15 rounded-2xl items-center justify-center">
-                <TrendingUp size={24} color="#10B981" />
+              <View className={`w-10 h-10 rounded-xl items-center justify-center ${
+                isDark ? 'bg-[#1E3A2F]/30' : 'bg-[#1E3A2F]/10'
+              }`}>
+                <TrendingUp size={18} color={isDark ? "#A3C9B6" : "#1E3A2F"} />
               </View>
             </View>
           </>
@@ -160,109 +158,81 @@ export default function DashboardScreen() {
       </View>
 
       {/* Quick Actions Menu */}
-      <View className="mt-8">
-        <Text className={`text-xl font-black mb-4 ${isDark ? 'text-white' : 'text-neutral-900'}`}>
-          Quick Actions
+      <View className="mt-7">
+        <Text className={`text-sm font-bold mb-3 ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>
+          Management Actions
         </Text>
         
         {isTenant ? (
-          <>
-            <TouchableOpacity className={`flex-row items-center border rounded-3xl p-4 mb-3 shadow-sm ${
-              isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+          <View className="gap-y-2">
+            <TouchableOpacity className={`flex-row items-center border rounded-xl p-3.5 ${
+              isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
             }`}>
-              <View className="w-10 h-10 bg-emerald-500/15 rounded-xl items-center justify-center mr-4">
-                <DollarSign size={20} color="#10B981" />
+              <View className={`w-8 h-8 rounded-lg items-center justify-center mr-3 ${
+                isDark ? 'bg-[#1E3A2F]/30' : 'bg-[#1E3A2F]/10'
+              }`}>
+                <DollarSign size={16} color={isDark ? "#A3C9B6" : "#1E3A2F"} />
               </View>
               <View className="flex-1">
-                <Text className={`font-bold text-base ${isDark ? 'text-white' : 'text-neutral-900'}`}>Pay My Rent</Text>
-                <Text className={`text-xs ${isDark ? 'text-white/60' : 'text-neutral-500'}`}>Quick M-Pesa / Bank Transfer</Text>
+                <Text className={`font-semibold text-sm ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>Pay Rent</Text>
+                <Text className={`text-xs ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>M-Pesa STK Push</Text>
               </View>
-              <ChevronRight size={20} color={isDark ? "#ffffff50" : "#94a3b8"} />
+              <ChevronRight size={16} color={isDark ? "#5C6B63" : "#94A39B"} />
             </TouchableOpacity>
             
-            <TouchableOpacity className={`flex-row items-center border rounded-3xl p-4 mb-3 shadow-sm ${
-              isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+            <TouchableOpacity className={`flex-row items-center border rounded-xl p-3.5 ${
+              isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
             }`}>
-              <View className="w-10 h-10 bg-yellow-500/20 rounded-xl items-center justify-center mr-4">
-                <AlertTriangle size={20} color="#eab308" />
+              <View className={`w-8 h-8 rounded-lg items-center justify-center mr-3 ${
+                isDark ? 'bg-[#1E2522]' : 'bg-[#F0F4F1]'
+              }`}>
+                <AlertTriangle size={16} color={isDark ? "#D0DDD5" : "#1E3A2F"} />
               </View>
               <View className="flex-1">
-                <Text className={`font-bold text-base ${isDark ? 'text-white' : 'text-neutral-900'}`}>Service Request</Text>
-                <Text className={`text-xs ${isDark ? 'text-white/60' : 'text-neutral-500'}`}>Report repair or maintenance</Text>
+                <Text className={`font-semibold text-sm ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>Service Request</Text>
+                <Text className={`text-xs ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>Maintenance reports</Text>
               </View>
-              <ChevronRight size={20} color={isDark ? "#ffffff50" : "#94a3b8"} />
+              <ChevronRight size={16} color={isDark ? "#5C6B63" : "#94A39B"} />
             </TouchableOpacity>
-          </>
-        ) : user?.role === 'superadmin' ? (
-          <>
-            <TouchableOpacity 
-              onPress={() => router.push('/(dashboard)/superadmin-companies')}
-              className={`flex-row items-center border rounded-3xl p-4 mb-3 shadow-sm ${
-                isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
-              }`}
-            >
-              <View className="w-10 h-10 bg-blue-500/20 rounded-xl items-center justify-center mr-4">
-                <Building2 size={20} color="#3b82f6" />
-              </View>
-              <View className="flex-1">
-                <Text className={`font-bold text-base ${isDark ? 'text-white' : 'text-neutral-900'}`}>Manage Agencies</Text>
-                <Text className={`text-xs ${isDark ? 'text-white/60' : 'text-neutral-500'}`}>Approve and freeze companies</Text>
-              </View>
-              <ChevronRight size={20} color={isDark ? "#ffffff50" : "#94a3b8"} />
-            </TouchableOpacity>
-            
-            <TouchableOpacity 
-              onPress={() => router.push('/(dashboard)/superadmin-billing')}
-              className={`flex-row items-center border rounded-3xl p-4 mb-3 shadow-sm ${
-                isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
-              }`}
-            >
-              <View className="w-10 h-10 bg-emerald-500/20 rounded-xl items-center justify-center mr-4">
-                <DollarSign size={20} color="#10B981" />
-              </View>
-              <View className="flex-1">
-                <Text className={`font-bold text-base ${isDark ? 'text-white' : 'text-neutral-900'}`}>Platform Billing</Text>
-                <Text className={`text-xs ${isDark ? 'text-white/60' : 'text-neutral-500'}`}>Track revenue and send invoices</Text>
-              </View>
-              <ChevronRight size={20} color={isDark ? "#ffffff50" : "#94a3b8"} />
-            </TouchableOpacity>
-          </>
+          </View>
         ) : (
-          <>
+          <View className="gap-y-2">
             <TouchableOpacity 
               onPress={() => router.push('/(dashboard)/properties')}
-              className={`flex-row items-center border rounded-3xl p-4 mb-3 shadow-sm ${
-                isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+              className={`flex-row items-center border rounded-xl p-3.5 ${
+                isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
               }`}
             >
-              <View className="w-10 h-10 bg-emerald-500/20 rounded-xl items-center justify-center mr-4">
-                <Building2 size={20} color="#10B981" />
+              <View className={`w-8 h-8 rounded-lg items-center justify-center mr-3 ${
+                isDark ? 'bg-[#1E3A2F]/30' : 'bg-[#1E3A2F]/10'
+              }`}>
+                <Building2 size={16} color={isDark ? "#A3C9B6" : "#1E3A2F"} />
               </View>
               <View className="flex-1">
-                <Text className={`font-bold text-base ${isDark ? 'text-white' : 'text-neutral-900'}`}>Add New Property</Text>
-                <Text className={`text-xs ${isDark ? 'text-white/60' : 'text-neutral-500'}`}>List a property for rent or sale</Text>
+                <Text className={`font-semibold text-sm ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>Properties</Text>
+                <Text className={`text-xs ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>Manage listings and units</Text>
               </View>
-              <ChevronRight size={20} color={isDark ? "#ffffff50" : "#94a3b8"} />
+              <ChevronRight size={16} color={isDark ? "#5C6B63" : "#94A39B"} />
             </TouchableOpacity>
 
             <TouchableOpacity 
               onPress={() => router.push('/(dashboard)/tenants')}
-              className={`flex-row items-center border rounded-3xl p-4 mb-3 shadow-sm ${
-                isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+              className={`flex-row items-center border rounded-xl p-3.5 ${
+                isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
               }`}
             >
-              <View className={`w-10 h-10 rounded-xl items-center justify-center mr-4 ${
-                isDark ? 'bg-white/10' : 'bg-neutral-100'
+              <View className={`w-8 h-8 rounded-lg items-center justify-center mr-3 ${
+                isDark ? 'bg-[#1E3A2F]/30' : 'bg-[#1E3A2F]/10'
               }`}>
-                <Users size={20} color={isDark ? "#fff" : "#121614"} />
+                <Users size={16} color={isDark ? "#A3C9B6" : "#1E3A2F"} />
               </View>
               <View className="flex-1">
-                <Text className={`font-bold text-base ${isDark ? 'text-white' : 'text-neutral-900'}`}>Add New Tenant</Text>
-                <Text className={`text-xs ${isDark ? 'text-white/60' : 'text-neutral-500'}`}>Register a tenant for a property</Text>
+                <Text className={`font-semibold text-sm ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>Tenants</Text>
+                <Text className={`text-xs ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>Manage tenant directory and scores</Text>
               </View>
-              <ChevronRight size={20} color={isDark ? "#ffffff50" : "#94a3b8"} />
+              <ChevronRight size={16} color={isDark ? "#5C6B63" : "#94A39B"} />
             </TouchableOpacity>
-          </>
+          </View>
         )}
       </View>
     </ScrollView>

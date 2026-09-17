@@ -5,6 +5,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from '../contexts/AuthContext';
 import { CompanyProvider } from '../contexts/CompanyContext';
 import { ThemeProvider } from '../contexts/ThemeContext';
+import { SavedProvider } from '../contexts/SavedContext';
+import { SocketProvider } from '../contexts/SocketContext';
 
 export default function RootLayout() {
   return (
@@ -12,7 +14,11 @@ export default function RootLayout() {
       <ThemeProvider>
         <CompanyProvider>
           <AuthProvider>
-            <Stack screenOptions={{ headerShown: false }} />
+            <SavedProvider>
+              <SocketProvider>
+                <Stack screenOptions={{ headerShown: false }} />
+              </SocketProvider>
+            </SavedProvider>
           </AuthProvider>
         </CompanyProvider>
       </ThemeProvider>

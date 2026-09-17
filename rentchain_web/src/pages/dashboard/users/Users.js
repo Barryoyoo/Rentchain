@@ -13,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from '../../../components/ui/table';
+import { UsersTableSkeleton } from '../../../components/ui/SkeletonSuite';
 import {
   Dialog,
   DialogContent,
@@ -223,9 +224,7 @@ const Users = () => {
 
       {/* Users Table */}
       {loading ? (
-        <div className="flex items-center justify-center min-h-[300px]">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-        </div>
+        <UsersTableSkeleton rows={6} />
       ) : filteredUsers.length === 0 ? (
         <Card>
           <CardContent className="p-12 text-center">

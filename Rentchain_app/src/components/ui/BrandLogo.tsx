@@ -1,56 +1,47 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native';
-import { Building2 } from 'lucide-react-native';
 import { router } from 'expo-router';
-import { useColorScheme } from 'nativewind';
+import { useAppTheme } from '../../contexts/ThemeContext';
 
-export const BrandLogo = ({ companyName, logoUrl, href = "/" }: { companyName?: string, logoUrl?: string, href?: string }) => {
-  const { colorScheme } = useColorScheme();
-  
-  // Exact colors from the web app's globals.css
-  // Exact colors matching the earthy theme
-  const primaryColor = '#10B981'; // Forest Green
-  const accentColor = '#C87A53';  // Terracotta
-  const textColor = colorScheme === 'dark' ? 'text-[#FAF8F5]' : 'text-[#121614]';
+export const BrandLogo = ({ companyName, logoUrl, href = "/", size = "default" }: { companyName?: string, logoUrl?: string, href?: string, size?: "default" | "large" }) => {
+  const { isDark } = useAppTheme();
+  const isLarge = size === "large";
+  const isDefaultBrand = !companyName || companyName === "RentChain";
 
   return (
     <TouchableOpacity 
       onPress={() => router.push(href as any)}
-      className="flex-row items-center gap-3"
+      className="flex-row items-center gap-2.5"
       activeOpacity={0.7}
     >
-      {logoUrl ? (
-        <View className="h-10 rounded-lg overflow-hidden shadow-sm">
+      {isDefaultBrand && !logoUrl ? (
+        <View className={`${isLarge ? 'h-12 w-44' : 'h-10 w-36'} items-start justify-center`}>
           <Image 
-            source={{ uri: logoUrl }} 
-            className="h-10 w-10" 
+            source={require('@/assets/images/logo-banner.png')} 
+            className="h-full w-full" 
             resizeMode="contain" 
           />
         </View>
       ) : (
-        <View 
-          className="w-10 h-10 rounded-xl items-center justify-center border"
-          style={{
-            backgroundColor: 'rgba(16, 185, 129, 0.15)',
-            borderColor: 'rgba(16, 185, 129, 0.3)'
-          }}
-        >
-          <Building2 size={24} color={primaryColor} />
-        </View>
+        <>
+          <View className={`${isLarge ? 'h-12 w-12' : 'h-10 w-10'} items-center justify-center`}>
+            <Image 
+              source={logoUrl ? { uri: logoUrl } : require('@/assets/images/logo.png')} 
+              className="h-full w-full" 
+              resizeMode="contain" 
+            />
+          </View>
+          <View className="flex-col justify-center">
+            <Text 
+              className={`${isLarge ? 'text-2xl' : 'text-xl'} font-extrabold tracking-tight leading-tight ${
+                isDark ? 'text-[#F0F5F2]' : 'text-[#1E3A2F]'
+              }`}
+            >
+              {companyName}
+            </Text>
+          </View>
+        </>
       )}
-      <View className="flex-col">
-        <Text 
-          className="text-2xl font-black tracking-tight leading-none"
-          style={{ color: primaryColor }}
-        >
-          {companyName || "RentChain"}
-        </Text>
-        {!companyName && (
-          <Text className="text-[10px] uppercase tracking-[0.2em] font-bold text-gray-500 opacity-60">
-            Kenya
-          </Text>
-        )}
-      </View>
     </TouchableOpacity>
   );
 };

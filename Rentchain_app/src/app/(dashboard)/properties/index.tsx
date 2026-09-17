@@ -3,7 +3,8 @@ import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Image, Tex
 import { router } from 'expo-router';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useAppTheme } from '../../../contexts/ThemeContext';
-import { propertiesAPI, verificationsAPI } from '../../../services/api';
+import { propertiesAPI } from '../../../services/api';
+import { PropertyListSkeleton } from '../../../components/ui/SkeletonSuite';
 import { Building2, Plus, MapPin, Search, BedDouble, Bath, ShieldCheck, Clock, Eye, Edit2, Trash2 } from 'lucide-react-native';
 
 export default function PropertiesScreen() {
@@ -68,41 +69,42 @@ export default function PropertiesScreen() {
 
   return (
     <ScrollView 
-      className={`flex-1 px-4 pt-6 ${isDark ? 'bg-black' : 'bg-neutral-50'}`} 
+      className={`flex-1 px-5 pt-5 ${isDark ? 'bg-[#0E1210]' : 'bg-[#F7F9F7]'}`} 
       contentContainerStyle={{ paddingBottom: 100 }}
+      showsVerticalScrollIndicator={false}
     >
       {/* Header */}
-      <View className="mb-6 flex-row justify-between items-center">
+      <View className="mb-5 flex-row justify-between items-center">
         <View>
-          <Text className={`text-3xl font-black ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+          <Text className={`text-xl font-bold ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>
             Properties
           </Text>
-          <Text className={`${isDark ? 'text-white/60' : 'text-neutral-500'} mt-1 text-sm`}>
-            Manage your real estate portfolio
+          <Text className={`${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'} text-xs mt-0.5`}>
+            Manage listing inventory and units
           </Text>
         </View>
         {(isAdmin || isAgent) && (
           <TouchableOpacity 
             onPress={() => router.push('/(dashboard)/properties/new')}
-            className="bg-emerald-600 flex-row items-center px-4 py-2.5 rounded-xl shadow-md active:scale-95 border border-emerald-500/30"
+            className="bg-[#1E3A2F] border border-[#2D5A47] flex-row items-center px-3.5 py-2 rounded-xl"
           >
-            <Plus size={18} color="#fff" />
-            <Text className="text-white font-bold ml-1.5 text-sm">Add Property</Text>
+            <Plus size={15} color="#F0F5F2" />
+            <Text className="text-[#F0F5F2] font-semibold ml-1 text-xs">Add Property</Text>
           </TouchableOpacity>
         )}
       </View>
 
       {/* Search Bar */}
-      <View className={`border rounded-2xl px-4 py-3 flex-row items-center mb-6 shadow-sm ${
-        isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+      <View className={`border rounded-xl px-3.5 py-2.5 flex-row items-center mb-5 ${
+        isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
       }`}>
-        <Search size={18} color="#10B981" />
+        <Search size={16} color={isDark ? "#8C9B93" : "#637069"} />
         <TextInput 
-          className={`flex-1 ml-3 font-medium text-sm ${
-            isDark ? 'text-white' : 'text-neutral-900'
+          className={`flex-1 ml-2.5 text-xs ${
+            isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'
           }`}
           placeholder="Search by title or location..."
-          placeholderTextColor={isDark ? "#ffffff50" : "#94a3b8"}
+          placeholderTextColor={isDark ? "#5C6B63" : "#94A39B"}
           value={searchTerm}
           onChangeText={setSearchTerm}
         />
@@ -110,101 +112,101 @@ export default function PropertiesScreen() {
 
       {/* Properties List */}
       {loading ? (
-        <ActivityIndicator size="large" color="#10B981" className="mt-10" />
+        <PropertyListSkeleton count={3} />
       ) : filteredProperties.length === 0 ? (
-        <View className={`items-center justify-center mt-6 p-8 border border-dashed rounded-3xl ${
-          isDark ? 'border-white/15 bg-neutral-900/50' : 'border-neutral-200 bg-white'
+        <View className={`items-center justify-center mt-4 p-8 border border-dashed rounded-2xl ${
+          isDark ? 'border-[#222E27] bg-[#141A17]/40' : 'border-[#E2E8E4] bg-white'
         }`}>
-          <Building2 size={48} color={isDark ? "#ffffff40" : "#94a3b8"} />
-          <Text className={`font-bold mt-4 text-base ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+          <Building2 size={36} color={isDark ? "#5C6B63" : "#94A39B"} />
+          <Text className={`font-semibold mt-3 text-sm ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>
             No properties found
           </Text>
         </View>
       ) : (
-        <View className="gap-y-6">
+        <View className="gap-y-4">
           {filteredProperties.map((property) => (
             <View 
               key={property.property_id} 
-              className={`border rounded-3xl overflow-hidden shadow-lg ${
-                isDark ? 'bg-neutral-900 border-white/15' : 'bg-white border-neutral-200'
+              className={`border rounded-2xl overflow-hidden shadow-sm ${
+                isDark ? 'bg-[#141A17] border-[#222E27]' : 'bg-white border-[#E2E8E4]'
               }`}
             >
-              <View className={`h-48 relative ${isDark ? 'bg-neutral-800' : 'bg-neutral-100'}`}>
+              <View className="h-44 relative bg-neutral-800">
                 {property.images?.[0] ? (
                   <Image source={{ uri: property.images[0] }} className="w-full h-full" resizeMode="cover" />
                 ) : (
                   <View className="w-full h-full items-center justify-center">
-                    <Building2 size={48} color={isDark ? "#ffffff60" : "#94a3b8"} />
+                    <Building2 size={36} color={isDark ? "#5C6B63" : "#94A39B"} />
                   </View>
                 )}
                 
                 {/* Badges */}
                 <View className="absolute top-3 left-3 flex-row gap-2">
                   {property.verification_status === 'verified' && (
-                    <View className="bg-emerald-600 px-3 py-1 rounded-full flex-row items-center shadow-md">
-                      <ShieldCheck size={12} color="#fff" />
-                      <Text className="text-white text-xs font-black ml-1 uppercase">Verified</Text>
+                    <View className="bg-[#1E3A2F]/90 border border-[#2D5A47] px-2.5 py-1 rounded-md flex-row items-center">
+                      <ShieldCheck size={11} color="#A3C9B6" />
+                      <Text className="text-white text-[10px] font-semibold ml-1 uppercase">Verified</Text>
                     </View>
                   )}
                   {property.verification_status === 'pending' && (
-                    <View className="bg-yellow-500 px-3 py-1 rounded-full flex-row items-center shadow-md">
-                      <Clock size={12} color="#fff" />
-                      <Text className="text-white text-xs font-black ml-1 uppercase">Pending</Text>
+                    <View className="bg-black/75 px-2.5 py-1 rounded-md flex-row items-center border border-white/10">
+                      <Clock size={11} color="#eab308" />
+                      <Text className="text-white text-[10px] font-medium ml-1 uppercase">Pending</Text>
                     </View>
                   )}
                 </View>
               </View>
 
-              <View className="p-5">
+              <View className="p-4">
                 <View className="flex-row justify-between items-start">
                   <View className="flex-1 pr-3">
-                    <Text className={`text-lg font-black ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+                    <Text className={`text-base font-bold ${isDark ? 'text-[#F0F5F2]' : 'text-[#121614]'}`}>
                       {property.title}
                     </Text>
                     <View className="flex-row items-center mt-1">
-                      <MapPin size={14} color="#10B981" />
-                      <Text className={`text-sm ml-1 ${isDark ? 'text-white/60' : 'text-neutral-500'}`}>
+                      <MapPin size={12} color={isDark ? "#8C9B93" : "#637069"} />
+                      <Text className={`text-xs ml-1 ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>
                         {property.location}
                       </Text>
                     </View>
                   </View>
-                  <Text className="text-emerald-500 font-black text-lg">
+                  <Text className={`font-bold text-base ${isDark ? 'text-[#A3C9B6]' : 'text-[#1E3A2F]'}`}>
                     {formatCurrency(property.price)}
-                    <Text className={`text-xs font-normal ${isDark ? 'text-white/50' : 'text-neutral-500'}`}>
+                    <Text className={`text-xs font-normal ${isDark ? 'text-[#8C9B93]' : 'text-[#637069]'}`}>
                       {property.property_type === 'bnb' ? '/night' : '/mo'}
                     </Text>
                   </Text>
                 </View>
 
                 {/* Features */}
-                <View className={`flex-row items-center mt-4 border-t pt-4 gap-x-4 ${
-                  isDark ? 'border-white/10' : 'border-neutral-200'
+                <View className={`flex-row items-center mt-3 border-t pt-3 gap-x-4 ${
+                  isDark ? 'border-[#222E27]' : 'border-[#EEF2EF]'
                 }`}>
                   {property.bedrooms ? (
                     <View className="flex-row items-center">
-                      <BedDouble size={16} color={isDark ? "#ffffff60" : "#64748b"} />
-                      <Text className={`text-xs ml-1 font-semibold capitalize ${
-                        isDark ? 'text-white/70' : 'text-neutral-700'
+                      <BedDouble size={14} color={isDark ? "#8C9B93" : "#637069"} />
+                      <Text className={`text-xs ml-1 ${
+                        isDark ? 'text-[#D0DDD5]' : 'text-[#4A5750]'
                       }`}>
-                        {property.bedrooms === 'bedsitter' ? 'Bedsitter' : `${property.bedrooms} Beds`}
+                        {property.bedrooms === 'bedsitter' ? 'Bedsitter' : `${property.bedrooms} Bed`}
                       </Text>
                     </View>
                   ) : null}
                   {property.bathrooms ? (
                     <View className="flex-row items-center">
-                      <Bath size={16} color={isDark ? "#ffffff60" : "#64748b"} />
-                      <Text className={`text-xs ml-1 font-semibold ${
-                        isDark ? 'text-white/70' : 'text-neutral-700'
+                      <Bath size={14} color={isDark ? "#8C9B93" : "#637069"} />
+                      <Text className={`text-xs ml-1 ${
+                        isDark ? 'text-[#D0DDD5]' : 'text-[#4A5750]'
                       }`}>
-                        {property.bathrooms} Baths
+                        {property.bathrooms} Bath
                       </Text>
                     </View>
                   ) : null}
                   {property.rooms && property.rooms.length > 0 ? (
                     <View className="flex-row items-center">
-                      <Building2 size={16} color={isDark ? "#ffffff60" : "#64748b"} />
-                      <Text className={`text-xs ml-1 font-semibold ${
-                        isDark ? 'text-white/70' : 'text-neutral-700'
+                      <Building2 size={14} color={isDark ? "#8C9B93" : "#637069"} />
+                      <Text className={`text-xs ml-1 ${
+                        isDark ? 'text-[#D0DDD5]' : 'text-[#4A5750]'
                       }`}>
                         {property.rooms.length} Units
                       </Text>
@@ -213,19 +215,19 @@ export default function PropertiesScreen() {
                 </View>
 
                 {/* Actions */}
-                <View className={`flex-row mt-4 pt-4 border-t gap-x-2 ${
-                  isDark ? 'border-white/10' : 'border-neutral-200'
+                <View className={`flex-row mt-3.5 pt-3 border-t gap-x-2 ${
+                  isDark ? 'border-[#222E27]' : 'border-[#EEF2EF]'
                 }`}>
                   <TouchableOpacity 
                     onPress={() => router.push(`/(dashboard)/properties/${property.property_id}` as any)}
-                    className={`flex-1 py-2.5 rounded-xl flex-row items-center justify-center border active:scale-95 ${
+                    className={`flex-1 py-2 rounded-xl flex-row items-center justify-center border ${
                       isDark 
-                        ? 'bg-white/10 border-white/10' 
-                        : 'bg-neutral-100 border-neutral-200'
+                        ? 'bg-[#181F1C] border-[#2A3530]' 
+                        : 'bg-[#F7F9F7] border-[#D6DDD8]'
                     }`}
                   >
-                    <Eye size={16} color={isDark ? "#fff" : "#121614"} />
-                    <Text className={`font-bold ml-1.5 text-xs ${isDark ? 'text-white' : 'text-neutral-900'}`}>
+                    <Eye size={14} color={isDark ? "#D0DDD5" : "#1E3A2F"} />
+                    <Text className={`font-semibold ml-1.5 text-xs ${isDark ? 'text-[#D0DDD5]' : 'text-[#1E3A2F]'}`}>
                       View
                     </Text>
                   </TouchableOpacity>
@@ -233,18 +235,18 @@ export default function PropertiesScreen() {
                   {(isAdmin || isAgent) && (
                     <>
                       <TouchableOpacity 
-                        className={`w-11 rounded-xl items-center justify-center border active:scale-95 ${
-                          isDark ? 'bg-white/10 border-white/10' : 'bg-neutral-100 border-neutral-200'
+                        className={`w-9 rounded-xl items-center justify-center border ${
+                          isDark ? 'bg-[#181F1C] border-[#2A3530]' : 'bg-[#F7F9F7] border-[#D6DDD8]'
                         }`}
                         onPress={() => router.push(`/(dashboard)/properties/${property.property_id}/edit` as any)}
                       >
-                        <Edit2 size={16} color={isDark ? "#fff" : "#121614"} />
+                        <Edit2 size={14} color={isDark ? "#D0DDD5" : "#1E3A2F"} />
                       </TouchableOpacity>
                       <TouchableOpacity 
-                        className="w-11 bg-red-500/15 border border-red-500/20 rounded-xl items-center justify-center active:scale-95"
+                        className="w-9 bg-red-500/10 border border-red-500/20 rounded-xl items-center justify-center"
                         onPress={() => handleDelete(property)}
                       >
-                        <Trash2 size={16} color="#ef4444" />
+                        <Trash2 size={14} color="#ef4444" />
                       </TouchableOpacity>
                     </>
                   )}

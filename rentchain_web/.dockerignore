@@ -1,0 +1,16 @@
+node_modules
+dist
+.env
+.env.*
+.git
+.gitignore
+Dockerfile
+.dockerignore
+README.md
+playwright-report
+test-results
+tests
+*.test.js
+test_login.js
+record_demo.js
+playwright.config.js
