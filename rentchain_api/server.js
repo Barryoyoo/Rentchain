@@ -234,6 +234,22 @@ app.use('/api', adminRouter);
 app.use('/api', bookingsRouter);
 app.use('/api/chatbot', chatbotRouter);
 
+// ── Serve Frontend (Production / Shared Hosting) ──────────────
+// When deployed on Node.js hosting (e.g., Plesk) without Nginx,
+// the API serves the built React frontend directly.
+const frontendDist = path.join(__dirname, '..', 'rentchain_web', 'dist');
+if (fs.existsSync(frontendDist)) {
+  app.use(express.static(frontendDist, { maxAge: '1y', immutable: true }));
+  // SPA fallback — any non-API route returns index.html
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/') || req.path.startsWith('/socket.io/')) {
+      return next();
+    }
+    res.sendFile(path.join(frontendDist, 'index.html'));
+  });
+  logger.info(`Serving frontend from ${frontendDist}`);
+}
+
 // Main Application Logic
 async function startServer() {
   try {

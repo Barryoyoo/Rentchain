@@ -25,10 +25,12 @@ node_modules/
 next-env.d.ts
 *.tsbuildinfo
 
-# Production builds
+# Production builds (except rentchain_web/dist for shared hosting)
 /build
 dist/
 dist
+!rentchain_web/dist
+!rentchain_web/dist/**
 
 # Environment files (comprehensive coverage)
 

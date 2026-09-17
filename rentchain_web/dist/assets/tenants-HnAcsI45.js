@@ -1,0 +1,1 @@
+import{r as e}from"./index-C5vtwpei.js";const s={getAll:t=>e.get("/tenants",{params:t}),getById:t=>e.get(`/tenants/${t}`),create:t=>e.post("/tenants",t),update:(t,n)=>e.put(`/tenants/${t}`,n),delete:t=>e.delete(`/tenants/${t}`),getMe:()=>e.get("/tenants/me"),sendBill:t=>e.post(`/tenants/${t}/send-bill`),acceptAgreement:()=>e.post("/tenants/accept-agreement")};export{s as t};
