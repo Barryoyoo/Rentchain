@@ -51,6 +51,21 @@ router.post('/properties', requireRole(['agent', 'admin']), async (req, res) => 
     };
 
     await db.collection('properties').insertOne(doc);
+
+    if (doc.status === 'pending_review') {
+      await db.collection('verifications').insertOne({
+        verification_id: generateUUID('ver'),
+        property_id: propertyId,
+        company_id: req.user.company_id,
+        title_deed_number: req.body.title_deed_number || 'Pending Submission',
+        documents: req.body.documents || [],
+        verification_status: 'pending',
+        submitted_by: req.user.user_id,
+        created_at: new Date(),
+        updated_at: new Date()
+      });
+    }
+
     await updatePropertyStatus(propertyId);
     try {
       const { cache } = require('../../utils/cache');

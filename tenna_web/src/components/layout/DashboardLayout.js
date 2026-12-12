@@ -113,6 +113,7 @@ const DashboardLayout = () => {
   const superAdminNavigation = [
     { name: 'System Hub', href: '/dashboard', icon: House },
     { name: 'Agencies', href: '/dashboard/companies', icon: Buildings },
+    { name: 'Verifications', href: '/dashboard/verifications', icon: ShieldCheck },
     { name: 'Global Users', href: '/dashboard/users', icon: UsersThree },
     { name: 'System Logs & Monitoring', href: '/dashboard/audit-logs', icon: Pulse },
     { name: 'Billing Control', href: '/dashboard/billing', icon: CurrencyDollar },

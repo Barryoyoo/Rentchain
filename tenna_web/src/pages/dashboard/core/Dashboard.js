@@ -45,59 +45,8 @@ import {
   Tooltip
 } from 'recharts';
 
-// Mock initial chat threads for the Messages Tab
-const INITIAL_CONVERSATIONS = [
-  {
-    id: 'conv_1',
-    name: 'Brian Kiprono',
-    unit: 'Greenwood Heights • Apt 4B',
-    avatar: 'BK',
-    online: true,
-    unread: 1,
-    lastTime: '10:42 AM',
-    messages: [
-      { id: 1, sender: 'Brian Kiprono', text: 'Good morning! Just confirming the M-Pesa transaction was received for November rent.', time: '10:35 AM', isMe: false },
-      { id: 2, sender: 'You', text: 'Hi Brian, yes! The Daraja callback was verified and receipt #RC-9842 is attached.', time: '10:40 AM', isMe: true },
-      { id: 3, sender: 'Brian Kiprono', text: 'Awesome, thanks! Also checking if the viewing pass for my guest on Saturday is approved.', time: '10:42 AM', isMe: false },
-    ]
-  },
-  {
-    id: 'conv_2',
-    name: 'Amina Waweru',
-    unit: 'Kilimani View • Room #12',
-    avatar: 'AW',
-    online: false,
-    unread: 2,
-    lastTime: 'Yesterday',
-    messages: [
-      { id: 1, sender: 'Amina Waweru', text: 'Hello, could the technician check the shower pressure tomorrow at 10 AM?', time: 'Yesterday', isMe: false },
-    ]
-  },
-  {
-    id: 'conv_3',
-    name: 'Tenna Concierge & Support',
-    unit: 'Official Support Team',
-    avatar: 'TC',
-    online: true,
-    unread: 0,
-    lastTime: 'Oct 22',
-    messages: [
-      { id: 1, sender: 'Tenna Concierge', text: 'Your Title Deed verification for Westlands Villa was reviewed and sealed with anti-fraud hash.', time: 'Oct 22', isMe: false },
-    ]
-  },
-  {
-    id: 'conv_4',
-    name: 'David Mwangi',
-    unit: 'Agent Partner • Diani Stays',
-    avatar: 'DM',
-    online: false,
-    unread: 0,
-    lastTime: 'Oct 20',
-    messages: [
-      { id: 1, sender: 'David Mwangi', text: 'We have 3 nightly bookings confirmed for this coming weekend via M-Pesa.', time: 'Oct 20', isMe: false },
-    ]
-  }
-];
+// Conversations start empty until real messages are created
+const INITIAL_CONVERSATIONS = [];
 
 // Rewards catalog items
 const REWARDS_CATALOG = [
@@ -148,25 +97,29 @@ export const Dashboard = () => {
 
   // Messages State
   const [conversations, setConversations] = useState(INITIAL_CONVERSATIONS);
-  const [activeChatId, setActiveChatId] = useState('conv_1');
+  const [activeChatId, setActiveChatId] = useState(null);
   const [messageInput, setMessageInput] = useState('');
   const [searchContact, setSearchContact] = useState('');
 
   // Rewards State
-  const [userPoints, setUserPoints] = useState(4850);
-  const [userTier, setUserTier] = useState('Gold');
+  const [userPoints, setUserPoints] = useState(0);
+  const [userTier, setUserTier] = useState('Bronze');
   const [redeemingId, setRedeemingId] = useState(null);
 
   // Fetch dashboard data
   const fetchData = async () => {
     try {
       setLoading(true);
+      const txnPromise = isTenant
+        ? transactionsAPI.getMyTransactions().catch(() => ({ data: [] }))
+        : transactionsAPI.getAll().catch(() => ({ data: [] }));
       const [anaRes, txnRes] = await Promise.all([
         analyticsAPI.getDashboard().catch(() => ({ data: null })),
-        transactionsAPI.getMyTransactions().catch(() => ({ data: [] }))
+        txnPromise
       ]);
       setAnalytics(anaRes.data);
-      setTransactions(txnRes.data || []);
+      const txnList = Array.isArray(txnRes.data) ? txnRes.data : txnRes.data?.data || [];
+      setTransactions(txnList);
     } catch (err) {
       console.error('Failed to load dashboard:', err);
     } finally {
@@ -186,32 +139,29 @@ export const Dashboard = () => {
     }).format(amount || 0);
   };
 
-  // Dynamic Chart Data based on time range
+  // Dynamic Chart Data based on real API response
   const chartData = useMemo(() => {
     const raw = analytics?.monthly_revenue;
     if (Array.isArray(raw) && raw.length > 0) {
       return raw.map((item, idx) => ({
         label: item.month || `M${idx + 1}`,
         revenue: item.revenue || 0,
-        volume: item.transactions || Math.round((item.revenue || 10000) / 3500)
+        volume: item.transactions || 0
       }));
     }
-    // High-fidelity fallback points for realistic preview
-    return [
-      { label: 'May', revenue: 165000, volume: 14 },
-      { label: 'Jun', revenue: 198000, volume: 18 },
-      { label: 'Jul', revenue: 215000, volume: 20 },
-      { label: 'Aug', revenue: 242000, volume: 24 },
-      { label: 'Sep', revenue: 268000, volume: 27 },
-      { label: 'Oct', revenue: 284500, volume: 31 },
-    ];
+    return [];
   }, [analytics]);
 
   const overview = analytics?.overview || {};
+  const avgTransaction = useMemo(() => {
+    if (!transactions.length) return 0;
+    const total = transactions.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+    return total / transactions.length;
+  }, [transactions]);
 
   // Active Chat Object
   const currentChat = useMemo(() => {
-    return conversations.find((c) => c.id === activeChatId) || conversations[0];
+    return conversations.find((c) => c.id === activeChatId) || conversations[0] || null;
   }, [conversations, activeChatId]);
 
   // Handle Send Message
@@ -380,11 +330,9 @@ export const Dashboard = () => {
               {/* Top Metrics Row */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <StatsCard
-                  title="Total Balance"
-                  value={formatCurrency(overview.total_revenue || 284500)}
-                  subtitle="Available M-Pesa & Bank vault"
-                  change="+14.2%"
-                  trend="up"
+                  title="Total Revenue"
+                  value={formatCurrency(overview.total_revenue ?? overview.total_paid ?? 0)}
+                  subtitle="Completed payments in account"
                   icon={Wallet}
                   actionText="View Statement"
                   onAction={() => navigate('/dashboard/transactions')}
@@ -392,23 +340,19 @@ export const Dashboard = () => {
                 />
 
                 <StatsCard
-                  title="Monthly Revenue"
-                  value={formatCurrency(overview.current_rent_due || 92000)}
-                  subtitle="Projected collections this cycle"
-                  change="+8.5%"
-                  trend="up"
+                  title={isTenant ? 'Rent Due' : 'Transactions'}
+                  value={isTenant ? formatCurrency(overview.current_rent_due || 0) : (overview.total_transactions ?? transactions.length)}
+                  subtitle={isTenant ? 'Current billing cycle' : 'Recorded payment entries'}
                   icon={TrendingUp}
                   actionText="Collection Ledger"
-                  onAction={() => navigate('/dashboard/rent')}
+                  onAction={() => navigate(isTenant ? '/dashboard/rent' : '/dashboard/transactions')}
                   delay={0.1}
                 />
 
                 <StatsCard
-                  title="Active Units"
-                  value={overview.total_properties || 18}
-                  subtitle="94.2% Occupancy rate in portfolio"
-                  change="+2 New"
-                  trend="up"
+                  title="Active Properties"
+                  value={overview.total_properties || 0}
+                  subtitle={`${overview.total_tenants || 0} active tenants`}
                   icon={Building2}
                   actionText="Portfolio Directory"
                   onAction={() => navigate('/dashboard/properties')}
@@ -416,12 +360,12 @@ export const Dashboard = () => {
                 />
 
                 <StatsCard
-                  title="Trust Security Hash"
-                  value="100% Verified"
-                  subtitle="All deeds sealed via Anti-Fraud audit"
-                  badge="Trust Seal"
+                  title="Verifications"
+                  value={`${overview.verified_properties || 0} Verified`}
+                  subtitle={`${overview.pending_verifications || 0} pending review`}
+                  badge={overview.pending_verifications > 0 ? 'Review' : 'Clear'}
                   icon={ShieldCheck}
-                  actionText="Security Audit"
+                  actionText="Verification Queue"
                   onAction={() => navigate('/dashboard/verifications')}
                   delay={0.2}
                 />
@@ -466,61 +410,69 @@ export const Dashboard = () => {
                   </div>
 
                   {/* Recharts Area Container */}
-                  <div className="h-64 sm:h-72 w-full min-w-0" style={{ minHeight: 256 }}>
-                    <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={250}>
-                      <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                        <defs>
-                          <linearGradient id="vertixRevenueGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#0F172A" stopOpacity={0.12} />
-                            <stop offset="95%" stopColor="#0F172A" stopOpacity={0} />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                        <XAxis
-                          dataKey="label"
-                          stroke="#94A3B8"
-                          fontSize={11}
-                          tickLine={false}
-                          axisLine={{ stroke: '#E2E8F0' }}
-                        />
-                        <YAxis
-                          stroke="#94A3B8"
-                          fontSize={11}
-                          tickLine={false}
-                          axisLine={false}
-                          tickFormatter={(v) => `KES ${v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`}
-                        />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: '#0F172A',
-                            borderRadius: '12px',
-                            border: 'none',
-                            color: '#FFFFFF',
-                            fontSize: '12px',
-                            boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
-                            padding: '10px 14px'
-                          }}
-                          formatter={(value) => [`KES ${Number(value).toLocaleString()}`, 'Collections']}
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="revenue"
-                          stroke="#0F172A"
-                          strokeWidth={2.5}
-                          fill="url(#vertixRevenueGrad)"
-                          activeDot={{ r: 5, strokeWidth: 2, stroke: '#FFFFFF', fill: '#0F172A' }}
-                        />
-                      </AreaChart>
-                    </ResponsiveContainer>
+                  <div className="h-64 sm:h-72 w-full min-w-0 flex items-center justify-center" style={{ minHeight: 256 }}>
+                    {chartData.length === 0 ? (
+                      <div className="text-center text-slate-400">
+                        <TrendingUp size={28} className="mx-auto mb-2 opacity-40" />
+                        <p className="text-xs font-medium text-slate-500">No earnings data yet</p>
+                        <p className="text-[11px] mt-0.5">Completed transactions will appear on this chart.</p>
+                      </div>
+                    ) : (
+                      <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={250}>
+                        <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                          <defs>
+                            <linearGradient id="vertixRevenueGrad" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#0F172A" stopOpacity={0.12} />
+                              <stop offset="95%" stopColor="#0F172A" stopOpacity={0} />
+                            </linearGradient>
+                          </defs>
+                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                          <XAxis
+                            dataKey="label"
+                            stroke="#94A3B8"
+                            fontSize={11}
+                            tickLine={false}
+                            axisLine={{ stroke: '#E2E8F0' }}
+                          />
+                          <YAxis
+                            stroke="#94A3B8"
+                            fontSize={11}
+                            tickLine={false}
+                            axisLine={false}
+                            tickFormatter={(v) => `KES ${v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`}
+                          />
+                          <Tooltip
+                            contentStyle={{
+                              backgroundColor: '#0F172A',
+                              borderRadius: '12px',
+                              border: 'none',
+                              color: '#FFFFFF',
+                              fontSize: '12px',
+                              boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
+                              padding: '10px 14px'
+                            }}
+                            formatter={(value) => [`KES ${Number(value).toLocaleString()}`, 'Collections']}
+                          />
+                          <Area
+                            type="monotone"
+                            dataKey="revenue"
+                            stroke="#0F172A"
+                            strokeWidth={2.5}
+                            fill="url(#vertixRevenueGrad)"
+                            activeDot={{ r: 5, strokeWidth: 2, stroke: '#FFFFFF', fill: '#0F172A' }}
+                          />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    )}
                   </div>
 
                   <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 gap-2">
                     <span className="flex items-center gap-1.5">
                       <span className="w-2 h-2 rounded-full bg-slate-900" />
-                      Peak Day: 5th of Month (KES 94,000)
+                      Total Recorded: {transactions.length}
                     </span>
                     <span className="font-mono text-slate-700 font-medium">
-                      Avg. Transaction: KES 32,500
+                      Avg. Transaction: {formatCurrency(avgTransaction)}
                     </span>
                   </div>
                 </motion.div>
@@ -545,14 +497,14 @@ export const Dashboard = () => {
                     <div className="p-4 rounded-xl bg-slate-900 text-white mb-3 shadow-md relative overflow-hidden">
                       <div className="absolute top-0 right-0 -mr-6 -mt-6 w-24 h-24 rounded-full bg-white/5 pointer-events-none" />
                       <div className="flex items-center justify-between text-slate-400 text-xs mb-2">
-                        <span>Primary M-Pesa Till</span>
+                        <span>Primary Balance</span>
                         <CreditCard size={14} className="text-slate-300" />
                       </div>
                       <p className="text-2xl font-bold font-mono tracking-tight text-white mb-1">
-                        {formatCurrency(218500)}
+                        {formatCurrency(overview.total_revenue ?? overview.total_paid ?? 0)}
                       </p>
                       <p className="text-[11px] text-slate-400 font-mono">
-                        Till: 884210 • Safaricom Business
+                        Connect M-Pesa in Settings
                       </p>
                     </div>
 
@@ -569,7 +521,7 @@ export const Dashboard = () => {
                           </div>
                         </div>
                         <p className="text-xs font-bold font-mono text-slate-900">
-                          {formatCurrency(145000)}
+                          {formatCurrency(0)}
                         </p>
                       </div>
 
@@ -580,11 +532,11 @@ export const Dashboard = () => {
                           </div>
                           <div>
                             <p className="text-xs font-semibold text-slate-800">Bank Settlement Vault</p>
-                            <p className="text-[10px] text-slate-400">NCBA Business</p>
+                            <p className="text-[10px] text-slate-400">Not linked yet</p>
                           </div>
                         </div>
                         <p className="text-xs font-bold font-mono text-slate-900">
-                          {formatCurrency(66000)}
+                          {formatCurrency(0)}
                         </p>
                       </div>
                     </div>
@@ -644,41 +596,50 @@ export const Dashboard = () => {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100/70">
-                      {[
-                        { name: 'Brian Kiprono', unit: 'Apt 4B', type: 'Rent Payment', ref: 'M-Pesa Express', date: 'Today, 10:35 AM', status: 'Completed', amount: 35000 },
-                        { name: 'Amina Waweru', unit: 'Room #12', type: 'Water Submeter', ref: 'M-Pesa Paybill', date: 'Yesterday', status: 'Completed', amount: 1450 },
-                        { name: 'David Mwangi', unit: 'Villa BnB', type: 'Short Stay Deposit', ref: 'M-Pesa Express', date: 'Oct 23, 2026', status: 'Completed', amount: 18000 },
-                        { name: 'John Kariuki', unit: 'Apt 1A', type: 'Rent Arrears', ref: 'M-Pesa STK Prompt', date: 'Oct 22, 2026', status: 'Pending', amount: 28000 },
-                      ].map((tx, idx) => (
-                        <tr key={idx} className="hover:bg-slate-50/60 transition-colors">
-                          <td className="py-3.5 pl-1">
-                            <p className="font-bold text-slate-900">{tx.name}</p>
-                            <p className="text-[11px] text-slate-400 font-medium">{tx.unit}</p>
-                          </td>
-                          <td className="py-3.5">
-                            <span className="text-slate-600 font-medium">{tx.type}</span>
-                          </td>
-                          <td className="py-3.5 text-xs text-slate-500 font-medium">
-                            {tx.ref}
-                          </td>
-                          <td className="py-3.5 text-slate-500">{tx.date}</td>
-                          <td className="py-3.5">
-                            <span
-                              className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                                tx.status === 'Completed'
-                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
-                                  : 'bg-amber-50 text-amber-700 border border-amber-100'
-                              }`}
-                            >
-                              {tx.status === 'Completed' ? <CheckCircle2 size={10} /> : <Clock size={10} />}
-                              {tx.status}
-                            </span>
-                          </td>
-                          <td className="py-3.5 text-right pr-1 font-mono font-bold text-slate-900">
-                            +{formatCurrency(tx.amount)}
+                      {transactions.length === 0 ? (
+                        <tr>
+                          <td colSpan={6} className="py-10 text-center text-xs text-slate-400">
+                            No transactions yet. Live payments will appear here once recorded.
                           </td>
                         </tr>
-                      ))}
+                      ) : (
+                        transactions.slice(0, 8).map((tx, idx) => {
+                          const statusLabel = (tx.status || 'pending').charAt(0).toUpperCase() + (tx.status || 'pending').slice(1);
+                          const isDone = (tx.status || '').toLowerCase() === 'completed';
+                          return (
+                            <tr key={tx.transaction_id || idx} className="hover:bg-slate-50/60 transition-colors">
+                              <td className="py-3.5 pl-1">
+                                <p className="font-bold text-slate-900">{tx.tenant_name || 'Unknown'}</p>
+                                <p className="text-[11px] text-slate-400 font-medium">{tx.property_title || 'Property'}</p>
+                              </td>
+                              <td className="py-3.5">
+                                <span className="text-slate-600 font-medium capitalize">{tx.transaction_type || 'rent'}</span>
+                              </td>
+                              <td className="py-3.5 text-xs text-slate-500 font-medium uppercase">
+                                {tx.payment_method || '-'}
+                              </td>
+                              <td className="py-3.5 text-slate-500">
+                                {tx.created_at ? new Date(tx.created_at).toLocaleDateString('en-KE', { month: 'short', day: 'numeric', year: 'numeric' }) : '-'}
+                              </td>
+                              <td className="py-3.5">
+                                <span
+                                  className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                    isDone
+                                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                                      : 'bg-amber-50 text-amber-700 border border-amber-100'
+                                  }`}
+                                >
+                                  {isDone ? <CheckCircle2 size={10} /> : <Clock size={10} />}
+                                  {statusLabel}
+                                </span>
+                              </td>
+                              <td className="py-3.5 text-right pr-1 font-mono font-bold text-slate-900">
+                                +{formatCurrency(tx.amount)}
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -716,140 +677,159 @@ export const Dashboard = () => {
 
                 {/* Conversation Threads */}
                 <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
-                  {conversations
-                    .filter((c) => c.name.toLowerCase().includes(searchContact.toLowerCase()))
-                    .map((conv) => {
-                      const isSelected = conv.id === activeChatId;
-                      return (
-                        <button
-                          key={conv.id}
-                          onClick={() => {
-                            setActiveChatId(conv.id);
-                            // Mark unread as 0 on click
-                            setConversations((prev) =>
-                              prev.map((item) => (item.id === conv.id ? { ...item, unread: 0 } : item))
-                            );
-                          }}
-                          className={`w-full p-4 text-left flex items-start gap-3 transition-colors ${
-                            isSelected
-                              ? 'bg-slate-100/70 border-l-2 border-slate-900'
-                              : 'hover:bg-white'
-                          }`}
-                        >
-                          <div className="relative">
-                            <div className="w-10 h-10 rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center">
-                              {conv.avatar}
+                  {conversations.length === 0 ? (
+                    <div className="p-8 text-center text-xs text-slate-400">
+                      <MessageSquare size={24} className="mx-auto mb-2 opacity-40" />
+                      No conversations yet.
+                    </div>
+                  ) : (
+                    conversations
+                      .filter((c) => c.name.toLowerCase().includes(searchContact.toLowerCase()))
+                      .map((conv) => {
+                        const isSelected = conv.id === activeChatId;
+                        return (
+                          <button
+                            key={conv.id}
+                            onClick={() => {
+                              setActiveChatId(conv.id);
+                              // Mark unread as 0 on click
+                              setConversations((prev) =>
+                                prev.map((item) => (item.id === conv.id ? { ...item, unread: 0 } : item))
+                              );
+                            }}
+                            className={`w-full p-4 text-left flex items-start gap-3 transition-colors ${
+                              isSelected
+                                ? 'bg-slate-100/70 border-l-2 border-slate-900'
+                                : 'hover:bg-white'
+                            }`}
+                          >
+                            <div className="relative">
+                              <div className="w-10 h-10 rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center">
+                                {conv.avatar}
+                              </div>
+                              {conv.online && (
+                                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
+                              )}
                             </div>
-                            {conv.online && (
-                              <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
+
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between mb-0.5">
+                                <p className="text-xs font-bold text-slate-900 truncate">{conv.name}</p>
+                                <span className="text-[10px] text-slate-400">{conv.lastTime}</span>
+                              </div>
+                              <p className="text-[11px] text-slate-500 font-medium truncate mb-1">
+                                {conv.unit}
+                              </p>
+                              <p className="text-[11px] text-slate-400 truncate">
+                                {conv.messages[conv.messages.length - 1]?.text || ''}
+                              </p>
+                            </div>
+
+                            {conv.unread > 0 && (
+                              <span className="w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">
+                                {conv.unread}
+                              </span>
                             )}
-                          </div>
-
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between mb-0.5">
-                              <p className="text-xs font-bold text-slate-900 truncate">{conv.name}</p>
-                              <span className="text-[10px] text-slate-400">{conv.lastTime}</span>
-                            </div>
-                            <p className="text-[11px] text-slate-500 font-medium truncate mb-1">
-                              {conv.unit}
-                            </p>
-                            <p className="text-[11px] text-slate-400 truncate">
-                              {conv.messages[conv.messages.length - 1]?.text || ''}
-                            </p>
-                          </div>
-
-                          {conv.unread > 0 && (
-                            <span className="w-5 h-5 rounded-full bg-slate-900 text-white text-[10px] font-bold flex items-center justify-center">
-                              {conv.unread}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
+                          </button>
+                        );
+                      })
+                  )}
                 </div>
               </div>
 
               {/* Right Column: Active Conversation Stream (Span 8) */}
               <div className="md:col-span-8 flex flex-col justify-between bg-white">
-                {/* Active Chat Header */}
-                <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-slate-100 text-slate-800 font-bold text-xs flex items-center justify-center border border-slate-200">
-                      {currentChat.avatar}
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                        {currentChat.name}
-                        {currentChat.online && (
-                          <span className="text-[10px] font-normal text-emerald-600 bg-emerald-50 px-1.5 py-0.2 rounded-md">
-                            Online
-                          </span>
-                        )}
-                      </h4>
-                      <p className="text-[11px] text-slate-400">{currentChat.unit}</p>
-                    </div>
+                {!currentChat ? (
+                  <div className="flex-1 flex flex-col items-center justify-center p-12 text-center text-slate-400">
+                    <MessageSquare size={36} className="mb-3 opacity-30" />
+                    <p className="text-sm font-semibold text-slate-600">No messages yet</p>
+                    <p className="text-xs mt-1 max-w-xs">
+                      Messages with tenants, agents, and support will appear here once active.
+                    </p>
                   </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => toast.info(`Direct calling line connected for ${currentChat.name}`)}
-                      className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-slate-100 transition-colors"
-                      title="Direct Call"
-                    >
-                      <Phone size={14} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Messages Bubbles View */}
-                <div className="flex-1 p-6 overflow-y-auto space-y-4">
-                  {currentChat.messages.map((m) => (
-                    <div
-                      key={m.id}
-                      className={`flex flex-col ${m.isMe ? 'items-end' : 'items-start'}`}
-                    >
-                      <div
-                        className={`max-w-md px-4 py-2.5 rounded-2xl text-xs leading-relaxed ${
-                          m.isMe
-                            ? 'bg-slate-900 text-white rounded-br-sm'
-                            : 'bg-slate-50 border border-slate-200/70 text-slate-800 rounded-bl-sm'
-                        }`}
-                      >
-                        {m.text}
+                ) : (
+                  <>
+                    {/* Active Chat Header */}
+                    <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-full bg-slate-100 text-slate-800 font-bold text-xs flex items-center justify-center border border-slate-200">
+                          {currentChat.avatar}
+                        </div>
+                        <div>
+                          <h4 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                            {currentChat.name}
+                            {currentChat.online && (
+                              <span className="text-[10px] font-normal text-emerald-600 bg-emerald-50 px-1.5 py-0.2 rounded-md">
+                                Online
+                              </span>
+                            )}
+                          </h4>
+                          <p className="text-[11px] text-slate-400">{currentChat.unit}</p>
+                        </div>
                       </div>
-                      <span className="text-[10px] text-slate-400 mt-1 font-mono">
-                        {m.time}
-                      </span>
-                    </div>
-                  ))}
-                </div>
 
-                {/* Message Input Box */}
-                <form
-                  onSubmit={handleSendMessage}
-                  className="p-4 border-t border-slate-100 flex items-center gap-2 bg-slate-50/30"
-                >
-                  <button
-                    type="button"
-                    onClick={() => toast.info('File attachment dialog ready')}
-                    className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
-                  >
-                    <Paperclip size={16} />
-                  </button>
-                  <input
-                    type="text"
-                    placeholder="Type your reply to tenant..."
-                    value={messageInput}
-                    onChange={(e) => setMessageInput(e.target.value)}
-                    className="flex-1 px-4 py-2.5 text-xs bg-white border border-slate-200/80 rounded-xl focus:outline-none focus:ring-1 focus:ring-slate-900"
-                  />
-                  <button
-                    type="submit"
-                    className="p-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition-colors shadow-sm"
-                  >
-                    <Send size={14} />
-                  </button>
-                </form>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => toast.info(`Direct calling line connected for ${currentChat.name}`)}
+                          className="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-slate-100 transition-colors"
+                          title="Direct Call"
+                        >
+                          <Phone size={14} />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Messages Bubbles View */}
+                    <div className="flex-1 p-6 overflow-y-auto space-y-4">
+                      {currentChat.messages.map((m) => (
+                        <div
+                          key={m.id}
+                          className={`flex flex-col ${m.isMe ? 'items-end' : 'items-start'}`}
+                        >
+                          <div
+                            className={`max-w-md px-4 py-2.5 rounded-2xl text-xs leading-relaxed ${
+                              m.isMe
+                                ? 'bg-slate-900 text-white rounded-br-sm'
+                                : 'bg-slate-50 border border-slate-200/70 text-slate-800 rounded-bl-sm'
+                            }`}
+                          >
+                            {m.text}
+                          </div>
+                          <span className="text-[10px] text-slate-400 mt-1 font-mono">
+                            {m.time}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Message Input Box */}
+                    <form
+                      onSubmit={handleSendMessage}
+                      className="p-4 border-t border-slate-100 flex items-center gap-2 bg-slate-50/30"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toast.info('File attachment dialog ready')}
+                        className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
+                      >
+                        <Paperclip size={16} />
+                      </button>
+                      <input
+                        type="text"
+                        placeholder="Type your reply to tenant..."
+                        value={messageInput}
+                        onChange={(e) => setMessageInput(e.target.value)}
+                        className="flex-1 px-4 py-2.5 text-xs bg-white border border-slate-200/80 rounded-xl focus:outline-none focus:ring-1 focus:ring-slate-900"
+                      />
+                      <button
+                        type="submit"
+                        className="p-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl transition-colors shadow-sm"
+                      >
+                        <Send size={14} />
+                      </button>
+                    </form>
+                  </>
+                )}
               </div>
             </motion.div>
           )}
@@ -884,21 +864,21 @@ export const Dashboard = () => {
                 {/* Progress to Next Tier */}
                 <div className="bg-slate-50 border border-slate-200/70 rounded-2xl p-5 w-full md:w-80 space-y-3">
                   <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
-                    <span>Next: Platinum VIP</span>
-                    <span className="font-mono text-slate-900">4,850 / 5,000 pts</span>
+                    <span>Next: Silver Tier</span>
+                    <span className="font-mono text-slate-900">{userPoints.toLocaleString()} / 1,000 pts</span>
                   </div>
                   {/* Animated Progress Bar */}
                   <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
-                      animate={{ width: '97%' }}
+                      animate={{ width: `${Math.min(100, Math.round((userPoints / 1000) * 100))}%` }}
                       transition={{ duration: 1, ease: 'easeOut' }}
                       className="h-full bg-slate-900 rounded-full"
                     />
                   </div>
-                  <div className="flex items-center gap-1 text-[11px] text-amber-700 font-medium">
-                    <Flame size={13} className="text-amber-500" />
-                    <span>5-Month On-Time Payment Streak active!</span>
+                  <div className="flex items-center gap-1 text-[11px] text-slate-500 font-medium">
+                    <Flame size={13} className="text-slate-400" />
+                    <span>Make on-time payments to start earning points.</span>
                   </div>
                 </div>
               </div>
@@ -906,10 +886,10 @@ export const Dashboard = () => {
               {/* Tier Matrix Row */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                  { tier: 'Bronze', range: '0 - 1,000 pts', perk: 'Standard digital lease & automated SMS alerts', active: false },
-                  { tier: 'Silver', range: '1,000 - 3,000 pts', perk: 'Free annual contract renewal & ticket priority', active: false },
-                  { tier: 'Gold', range: '3,000 - 5,000 pts', perk: 'Zero M-Pesa processing fees + 5% BnB discount', active: true },
-                  { tier: 'Platinum VIP', range: '5,000+ pts', perk: 'Dedicated property manager + 15% travel credit', active: false },
+                  { tier: 'Bronze', range: '0 - 1,000 pts', perk: 'Standard digital lease & automated SMS alerts', active: userTier === 'Bronze' },
+                  { tier: 'Silver', range: '1,000 - 3,000 pts', perk: 'Free annual contract renewal & ticket priority', active: userTier === 'Silver' },
+                  { tier: 'Gold', range: '3,000 - 5,000 pts', perk: 'Zero M-Pesa processing fees + 5% BnB discount', active: userTier === 'Gold' },
+                  { tier: 'Platinum VIP', range: '5,000+ pts', perk: 'Dedicated property manager + 15% travel credit', active: userTier === 'Platinum VIP' },
                 ].map((t, idx) => (
                   <motion.div
                     key={t.tier}

@@ -32,7 +32,7 @@ import {
 import { toast } from 'sonner';
 
 const Verifications = () => {
-  const { isAdmin, isAgent } = useAuth();
+  const { isAdmin, isAgent, isSuper } = useAuth();
   const [verifications, setVerifications] = useState([]);
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -50,7 +50,7 @@ const Verifications = () => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const params = statusFilter ? { status: statusFilter } : {};
+      const params = statusFilter && statusFilter !== 'all' ? { status: statusFilter } : {};
       const [verificationsRes, propertiesRes] = await Promise.all([
         verificationsAPI.getAll(params),
         propertiesAPI.getAll(),
@@ -200,7 +200,7 @@ const Verifications = () => {
                   <TableHead className="table-header">Status</TableHead>
                   <TableHead className="table-header">Blockchain Hash</TableHead>
                   <TableHead className="table-header">Verified Date</TableHead>
-                  {isAdmin && <TableHead className="table-header text-right">Actions</TableHead>}
+                  {isSuper && <TableHead className="table-header text-right">Actions</TableHead>}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -208,7 +208,7 @@ const Verifications = () => {
                   <TableRow key={verification.verification_id} data-testid={`verification-row-${verification.verification_id}`}>
                     <TableCell className="table-cell">
                       <span className="font-medium text-text-primary">
-                        {getPropertyTitle(verification.property_id)}
+                        {verification.property_title || getPropertyTitle(verification.property_id)}
                       </span>
                     </TableCell>
                     <TableCell className="table-cell">
@@ -241,7 +241,7 @@ const Verifications = () => {
                     <TableCell className="table-cell text-sm text-text-secondary">
                       {formatDate(verification.verified_at)}
                     </TableCell>
-                    {isAdmin && (
+                    {isSuper && (
                       <TableCell className="table-cell text-right">
                         {verification.verification_status === 'pending' && (
                           <div className="flex justify-end gap-2">
@@ -290,7 +290,7 @@ const Verifications = () => {
             </DialogDescription>
           </DialogHeader>
           <div className="p-4 bg-surface-alt rounded-lg">
-            <p className="text-sm"><strong>Property:</strong> {getPropertyTitle(actionDialog.verification?.property_id)}</p>
+            <p className="text-sm"><strong>Property:</strong> {actionDialog.verification?.property_title || getPropertyTitle(actionDialog.verification?.property_id)}</p>
             <p className="text-sm mt-1"><strong>Title Deed:</strong> {actionDialog.verification?.title_deed_number}</p>
           </div>
           <DialogFooter>
