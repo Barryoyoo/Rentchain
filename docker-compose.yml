@@ -1,5 +1,5 @@
 # ============================================================
-# RentChain Kenya — Docker Compose (Full Stack)
+# Tenna Kenya — Docker Compose (Production Microservices Stack)
 # ============================================================
 # Usage:
 #   docker compose up -d          # Start all services
@@ -13,14 +13,14 @@ services:
   # ── MongoDB Database ────────────────────────────────────
   mongo:
     image: mongo:7
-    container_name: rentchain-mongo
+    container_name: tenna-mongo
     restart: unless-stopped
     ports:
       - "27017:27017"
     volumes:
       - mongo-data:/data/db
     networks:
-      - rentchain-network
+      - tenna-network
     healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 30s
@@ -31,26 +31,26 @@ services:
   # ── Redis Cache ─────────────────────────────────────────
   redis:
     image: redis:7-alpine
-    container_name: rentchain-redis
+    container_name: tenna-redis
     restart: unless-stopped
     ports:
       - "6379:6379"
     volumes:
       - redis-data:/data
     networks:
-      - rentchain-network
+      - tenna-network
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 30s
       timeout: 5s
       retries: 5
 
-  # ── Node.js API (Express) ───────────────────────────────
-  rentchain_api:
+  # ── Node.js API (Express + Socket.io) ───────────────────
+  tenna_api:
     build:
-      context: ./rentchain_api
+      context: ./tenna_api
       dockerfile: Dockerfile
-    container_name: rentchain-api
+    container_name: tenna-api
     restart: unless-stopped
     ports:
       - "8080:8080"
@@ -61,22 +61,24 @@ services:
       - PORT=8080
       - MONGO_URL=mongodb://mongo:27017
       - REDIS_URL=redis://redis:6379
+      - LOG_FORMAT=json
     volumes:
       - api-uploads:/app/uploads
+      - api-backups:/app/backups
     depends_on:
       mongo:
         condition: service_healthy
       redis:
         condition: service_healthy
     networks:
-      - rentchain-network
+      - tenna-network
 
-  # ── Go API (Gin) ────────────────────────────────────────
-  rentchain_go:
+  # ── Go API (Gin Microservice) ───────────────────────────
+  tenna_go:
     build:
-      context: ./rentchain_go
+      context: ./tenna_go
       dockerfile: Dockerfile
-    container_name: rentchain-go
+    container_name: tenna-go
     restart: unless-stopped
     ports:
       - "8000:8000"
@@ -85,32 +87,33 @@ services:
     environment:
       - PORT=8000
       - MONGO_URL=mongodb://mongo:27017
-      - DB_NAME=rentchain_go
+      - DB_NAME=tenna_go
+      - ENABLE_GO_BILLING_CRON=false
     depends_on:
       mongo:
         condition: service_healthy
     networks:
-      - rentchain-network
+      - tenna-network
 
   # ── Web Frontend (Vite + Nginx) ─────────────────────────
-  rentchain_web:
+  tenna_web:
     build:
-      context: ./rentchain_web
+      context: ./tenna_web
       dockerfile: Dockerfile
       args:
         VITE_BACKEND_URL: http://localhost:8080
-        VITE_SUPPORT_EMAIL: ${SUPPORT_EMAIL:-info.rentchain@gmail.com}
+        VITE_SUPPORT_EMAIL: ${SUPPORT_EMAIL:-info.tenna@gmail.com}
         VITE_SUPPORT_PHONE: ${SUPPORT_PHONE:-+254 791 087 502}
-        VITE_SITE_NAME: ${VITE_SITE_NAME:-RentChain}
+        VITE_SITE_NAME: ${VITE_SITE_NAME:-Tenna}
         VITE_SITE_LOCALE: ${VITE_SITE_LOCALE:-Kenya}
-    container_name: rentchain-web
+    container_name: tenna-web
     restart: unless-stopped
     ports:
       - "3000:80"
     depends_on:
-      - rentchain_api
+      - tenna_api
     networks:
-      - rentchain-network
+      - tenna-network
 
 # ── Volumes ────────────────────────────────────────────────
 volumes:
@@ -120,8 +123,10 @@ volumes:
     driver: local
   api-uploads:
     driver: local
+  api-backups:
+    driver: local
 
 # ── Networks ───────────────────────────────────────────────
 networks:
-  rentchain-network:
+  tenna-network:
     driver: bridge

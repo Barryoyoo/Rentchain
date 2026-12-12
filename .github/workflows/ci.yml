@@ -1,4 +1,4 @@
-name: RentChain CI
+name: Tenna Kenya CI/CD
 
 on:
   push:
@@ -36,10 +36,15 @@ jobs:
           cd rentchain_go
           go build -o api ./cmd/...
 
-  # 2. Test and lint Node.js API
+  # 2. Node.js API with automated MongoDB integration tests
   node-api:
-    name: Node API CI
+    name: Node API & Automated Tests
     runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -60,6 +65,30 @@ jobs:
         run: |
           cd rentchain_api
           node --check server.js
+
+      - name: Run Phase 2 Resilience & Queue Verification Tests
+        env:
+          MONGO_URL: mongodb://127.0.0.1:27017
+          DB_NAME: rentchain_ci
+        run: |
+          cd rentchain_api
+          node phase2_test.js
+
+      - name: Run Phase 3 Observability & Feature Flags Tests
+        env:
+          MONGO_URL: mongodb://127.0.0.1:27017
+          DB_NAME: rentchain_ci
+        run: |
+          cd rentchain_api
+          node phase3_test.js
+
+      - name: Run Phase 4 Sagas & Resilience Tests
+        env:
+          MONGO_URL: mongodb://127.0.0.1:27017
+          DB_NAME: rentchain_ci
+        run: |
+          cd rentchain_api
+          node phase4_test.js
 
   # 3. Build Vite React web app
   react-web:
@@ -86,9 +115,9 @@ jobs:
           cd rentchain_web
           npm run build
 
-  # 4. Check React Native / Expo App
+  # 4. Check React Native / Expo App (SDK 57)
   expo-app:
-    name: Expo Mobile App CI
+    name: Expo Mobile App (SDK 57) CI
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code

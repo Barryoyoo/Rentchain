@@ -1,0 +1,79 @@
+{
+  "expo": {
+    "name": "Tenna",
+    "slug": "tenna_app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "tennaapp",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/images/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1E3A2F"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tenna.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Tenna requires camera access to photograph properties, inspect units, and scan QR access passes.",
+        "NSPhotoLibraryUsageDescription": "Tenna requires photo library access to upload property photos and transaction receipts.",
+        "NSFaceIDUsageDescription": "Tenna uses Face ID for secure authentication to protect your rental contracts and financial records."
+      },
+      "splash": {
+        "image": "./assets/images/splash-icon.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#1E3A2F"
+      }
+    },
+    "android": {
+      "package": "com.tenna.app",
+      "permissions": [
+        "CAMERA",
+        "USE_BIOMETRIC"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#1E3A2F",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "splash": {
+        "image": "./assets/images/splash-icon.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#1E3A2F"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/favicon.png",
+      "splash": {
+        "image": "./assets/images/splash-icon.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#1E3A2F"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#1E3A2F",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain"
+        }
+      ],
+      "expo-secure-store",
+      "expo-font",
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

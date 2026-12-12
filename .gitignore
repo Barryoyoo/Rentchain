@@ -58,6 +58,8 @@ chainlit.md
 .vercel
 
 # Data and databases
+rentchain_api/data/
+rentchain_api/backups/
 agenthub/agents/youtube/db
 
 # Archive files and large assets
@@ -88,3 +90,8 @@ frontend/node_modules/.cache/default-development/2.pack
 !.env.example
 
 
+# Tenna data and build artifacts
+tenna_api/data/
+tenna_api/backups/
+tenna_go/api
+tenna_go/api.exe

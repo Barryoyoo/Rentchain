@@ -1,0 +1,240 @@
+{
+  "backup_id": "tenna_snapshot_2026-10-16T12-10-03-590Z",
+  "created_at": "2026-10-16T12:10:03.590Z",
+  "version": "1.0.0",
+  "platform": "Tenna Kenya",
+  "collections": {
+    "companies": [
+      {
+        "_id": "6ad077a9d0f1f442151cd79e",
+        "company_id": "comp_6ae8e96e9d22",
+        "name": "Test Agency (Demo)",
+        "subdomain": "test",
+        "status": "active",
+        "created_at": "2026-10-15T06:50:17.874Z",
+        "updated_at": "2026-10-15T06:50:17.874Z"
+      }
+    ],
+    "users": [
+      {
+        "_id": "6ad077a9d0f1f442151cd79f",
+        "user_id": "user_167a55a6b7bd",
+        "company_id": "comp_6ae8e96e9d22",
+        "email": "admin@test.com",
+        "password_hash": "$2b$10$ND46dOKHe4Zgkibsagv8C.ejLHJSHyibufTtoRLDX.PsN986RMbXu",
+        "name": "Test Admin",
+        "role": "admin",
+        "status": "active",
+        "created_at": "2026-10-15T06:50:17.970Z",
+        "updated_at": "2026-10-15T06:50:17.970Z"
+      },
+      {
+        "_id": "6ad077aad0f1f442151cd7a0",
+        "user_id": "user_84af3caa02f8",
+        "company_id": "comp_6ae8e96e9d22",
+        "email": "agent@test.com",
+        "password_hash": "$2b$10$Us6Ja71hWzAesiv3CNqVd.sstYf8fCoI19LamBRvUrVA/poBrT3Pu",
+        "name": "Test Agent",
+        "role": "agent",
+        "status": "active",
+        "created_at": "2026-10-15T06:50:18.082Z",
+        "updated_at": "2026-10-15T06:50:18.082Z"
+      },
+      {
+        "_id": "6ad077aad0f1f442151cd7a1",
+        "user_id": "user_813114e9ec32",
+        "company_id": "comp_6ae8e96e9d22",
+        "email": "tenant1@test.com",
+        "password_hash": "$2b$10$I7hLjikH.sycptJ5T3spMOY1XPou6ZplqEPQOMoG70sboUpWNgBLm",
+        "name": "Test Tenant 1",
+        "role": "tenant",
+        "status": "active",
+        "created_at": "2026-10-15T06:50:18.150Z",
+        "updated_at": "2026-10-15T06:50:18.150Z"
+      },
+      {
+        "_id": "6ad077aad0f1f442151cd7a2",
+        "user_id": "user_e6adc71423d2",
+        "company_id": "comp_6ae8e96e9d22",
+        "email": "tenant2@test.com",
+        "password_hash": "$2b$10$Yfu6yLhsUSShvDfCmJX4xuQZBj3ibcquY0O0Nshlki8wfTsd0yZUK",
+        "name": "Test Tenant 2",
+        "role": "tenant",
+        "status": "active",
+        "created_at": "2026-10-15T06:50:18.222Z",
+        "updated_at": "2026-10-15T06:50:18.222Z"
+      },
+      {
+        "_id": "6ad078d4930170742f781d54",
+        "user_id": "user_70236d1555d4",
+        "email": "info.rentchain@gmail.com",
+        "password_hash": "$2b$10$gIa.pP4sKh3uFGBByMNSW.5kxiTXfjk01kF/TiESRU6MihQgCZ8JG",
+        "name": "System Administrator",
+        "phone_number": "+254 791 087 502",
+        "role": "superadmin",
+        "status": "active",
+        "has_2fa": false,
+        "totp_secret": null,
+        "created_at": "2026-10-15T06:55:16.794Z",
+        "updated_at": "2026-10-15T16:50:05.321Z"
+      }
+    ],
+    "properties": [
+      {
+        "_id": "6ad077aad0f1f442151cd7a3",
+        "property_id": "prop_15b200fd6fd0",
+        "company_id": "comp_6ae8e96e9d22",
+        "owner_id": "user_84af3caa02f8",
+        "title": "Hidden Test Plaza",
+        "location": "Nairobi, Westlands",
+        "property_type": "commercial",
+        "title_deed_number": "TD-TEST-001",
+        "verification_status": "verified",
+        "status": "available",
+        "rooms": [
+          {
+            "room_number": "A1",
+            "room_type": "Office",
+            "status": "occupied",
+            "tenant_id": "prop_15b200fd6fd0_A1",
+            "price": 15000
+          },
+          {
+            "room_number": "A2",
+            "room_type": "Shop",
+            "status": "vacant",
+            "price": 25000
+          }
+        ],
+        "created_at": "2026-10-15T06:50:18.226Z"
+      },
+      {
+        "_id": "6ad077aad0f1f442151cd7a4",
+        "property_id": "prop_7629f1eb5540",
+        "company_id": "comp_6ae8e96e9d22",
+        "owner_id": "user_84af3caa02f8",
+        "title": "Secret Apartments",
+        "location": "Mombasa, Nyali",
+        "property_type": "residential",
+        "title_deed_number": "TD-TEST-002",
+        "verification_status": "verified",
+        "status": "available",
+        "rooms": [
+          {
+            "room_number": "101",
+            "room_type": "2-Bedroom",
+            "status": "occupied",
+            "tenant_id": "prop_7629f1eb5540_101",
+            "price": 45000
+          },
+          {
+            "room_number": "102",
+            "room_type": "3-Bedroom",
+            "status": "vacant",
+            "price": 60000
+          }
+        ],
+        "created_at": "2026-10-15T06:50:18.239Z"
+      }
+    ],
+    "tenants": [
+      {
+        "_id": "6ad077aad0f1f442151cd7a5",
+        "tenant_id": "prop_15b200fd6fd0_A1",
+        "company_id": "comp_6ae8e96e9d22",
+        "property_id": "prop_15b200fd6fd0",
+        "room_number": "A1",
+        "name": "Test Tenant 1",
+        "email": "tenant1@test.com",
+        "phone_number": "+254700000001",
+        "status": "active",
+        "rent_amount": 15000,
+        "screening_score": 85,
+        "payment_history": [],
+        "created_at": "2026-10-15T06:50:18.240Z"
+      },
+      {
+        "_id": "6ad077aad0f1f442151cd7a6",
+        "tenant_id": "prop_7629f1eb5540_101",
+        "company_id": "comp_6ae8e96e9d22",
+        "property_id": "prop_7629f1eb5540",
+        "room_number": "101",
+        "name": "Test Tenant 2",
+        "email": "tenant2@test.com",
+        "phone_number": "+254700000002",
+        "status": "active",
+        "rent_amount": 45000,
+        "screening_score": 90,
+        "payment_history": [],
+        "created_at": "2026-10-15T06:50:18.254Z"
+      }
+    ],
+    "transactions": [],
+    "bookings": [],
+    "booking_date_reservations": [],
+    "verifications": [],
+    "feature_flags": [
+      {
+        "_id": "6ad2141bef9dad4365c2178a",
+        "key": "crypto_escrow_settlement",
+        "allowed_companies": [],
+        "enabled": false,
+        "updated_at": "2026-10-16T12:10:03.582Z"
+      }
+    ],
+    "audit_logs": [
+      {
+        "_id": "6ad07bb1930170742f781d55",
+        "log_id": "log_a8f5614962d8",
+        "user_id": "user_167a55a6b7bd",
+        "company_id": "comp_6ae8e96e9d22",
+        "user_email": "admin@test.com",
+        "action": "login",
+        "resource_type": "auth",
+        "resource_id": null,
+        "details": {},
+        "ip_address": "127.0.0.1",
+        "created_at": "2026-10-15T07:07:29.831Z"
+      },
+      {
+        "_id": "6ad08d660de3e7043d21d435",
+        "log_id": "log_29c0043b0606",
+        "user_id": "user_167a55a6b7bd",
+        "company_id": "comp_6ae8e96e9d22",
+        "user_email": "admin@test.com",
+        "action": "login",
+        "resource_type": "auth",
+        "resource_id": null,
+        "details": {},
+        "ip_address": "127.0.0.1",
+        "created_at": "2026-10-15T08:23:02.764Z"
+      },
+      {
+        "_id": "6ad104709c84b84f6b41f25d",
+        "log_id": "log_d2866fa100d1",
+        "user_id": "user_84af3caa02f8",
+        "company_id": "comp_6ae8e96e9d22",
+        "user_email": "agent@test.com",
+        "action": "login",
+        "resource_type": "auth",
+        "resource_id": null,
+        "details": {},
+        "ip_address": "192.168.1.30",
+        "created_at": "2026-10-15T16:50:56.581Z"
+      }
+    ]
+  },
+  "totals": {
+    "companies": 1,
+    "users": 5,
+    "properties": 2,
+    "tenants": 2,
+    "transactions": 0,
+    "bookings": 0,
+    "booking_date_reservations": 0,
+    "verifications": 0,
+    "feature_flags": 1,
+    "audit_logs": 3
+  },
+  "sha256": "11c91762d736fb681404c4aa098eb86e346dc481d8f5e4ac084765ea69ba7efb"
+}

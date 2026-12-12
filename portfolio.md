@@ -1,4 +1,4 @@
-# RentChain | Executive Product Portfolio & Investor Deck
+# Tenna | Executive Product Portfolio & Investor Deck
 
 > **East Africa’s Premier Real Estate & Short-Stay Operating System**  
 > *Seamless Free Listings, Verified Title Security, Automated M-Pesa Financials, and Bank-Grade Privacy.*
@@ -7,7 +7,7 @@
 
 ## Table of Contents
 1. [Executive Summary](#1-executive-summary)
-2. [The Market Problem & The RentChain Solution](#2-the-market-problem--the-rentchain-solution)
+2. [The Market Problem & The Tenna Solution](#2-the-market-problem--the-tenna-solution)
 3. [Core Product Ecosystem](#3-core-product-ecosystem)
    - [3.1 Free Property Marketplace & Discovery](#31-free-property-marketplace--discovery)
    - [3.2 Land Registry Verification & Anti-Fraud Shield](#32-land-registry-verification--anti-fraud-shield)
@@ -31,15 +31,15 @@
 
 ## 1. Executive Summary
 
-**RentChain** is an integrated PropTech platform that unites property owners, real estate management agencies, BnB hosts, and tenants into a single, high-trust digital ecosystem.
+**Tenna** is an integrated PropTech platform that unites property owners, real estate management agencies, BnB hosts, and tenants into a single, high-trust digital ecosystem.
 
-By replacing fragmented manual processes with automated M-Pesa rent collections, verified title protections, multi-channel calendar synchronization, and digital lease automation, RentChain eliminates rental fraud, saves property owners hundreds of management hours each year, and brings complete financial transparency to the African real estate sector.
+By replacing fragmented manual processes with automated M-Pesa rent collections, verified title protections, multi-channel calendar synchronization, and digital lease automation, Tenna eliminates rental fraud, saves property owners hundreds of management hours each year, and brings complete financial transparency to the African real estate sector.
 
-With a **100% Free Property Listing** model at its core, RentChain removes traditional marketplace barriers to aggregate property supply across residential, commercial, short-stay, and land sectors.
+With a **100% Free Property Listing** model at its core, Tenna removes traditional marketplace barriers to aggregate property supply across residential, commercial, short-stay, and land sectors.
 
 ```
 +-------------------------------------------------------------------------------+
-|                                  RENTCHAIN                                    |
+|                                    TENNA                                      |
 |             The Operating System for Modern Real Estate Management            |
 +-------------------------------------------------------------------------------+
        |                         |                         |
@@ -52,9 +52,9 @@ With a **100% Free Property Listing** model at its core, RentChain removes tradi
 
 ---
 
-## 2. The Market Problem & The RentChain Solution
+## 2. The Market Problem & The Tenna Solution
 
-| Traditional Industry Bottlenecks | How RentChain Solves It |
+| Traditional Industry Bottlenecks | How Tenna Solves It |
 | :--- | :--- |
 | **Rampant Real Estate Scams**: Subletting scams, phantom listings, and forged ownership documents erode tenant trust. | **Land Registry Verification**: Official title cross-referencing with cryptographic verified badges and watermarks. |
 | **Manual Rent Collections & Reconciliations**: Landlords waste days tracking bank receipts, fake M-Pesa SMS messages, and manual ledgers. | **Automated M-Pesa Financial Engine**: Instant STK push, automatic ledger reconciliation, and instant PDF receipt generation. |
@@ -132,14 +132,14 @@ With a **100% Free Property Listing** model at its core, RentChain removes tradi
 
 ## 4. User Experiences: Web & Native Mobile
 
-RentChain is engineered for high performance across all platforms:
+Tenna is engineered for high performance across all platforms:
 
-### Modern Web Portal (`rentchain_web`)
+### Modern Web Portal (`tenna_web`)
 * **Dynamic Route Splitting**: Code-splitting ensures ultra-fast page load times (144 KB main bundle).
 * **Responsive Dark / Natural Stone Palette**: Premium aesthetic featuring an organic forest-green palette (`#1E3A2F` / `#2D5A47` / `#A3C9B6`) and full dark mode support.
 * **Real-Time WebSocket Synchronization**: Live UI updates when payments are confirmed or maintenance statuses change, without needing page reloads.
 
-### Native Mobile Application (`Rentchain_app`)
+### Native Mobile Application (`tenna_app`)
 * **Cross-Platform iOS & Android**: Built on React Native and Expo with optimized native gestures.
 * **Offline-First Resilience**: Local caching and background synchronization queues allow property managers to inspect units and review records even in areas with weak cellular coverage.
 * **Hardware Biometrics**: 1-Touch Face ID / Fingerprint authentication for secure financial access.
@@ -232,12 +232,12 @@ RentChain is engineered for high performance across all platforms:
 
 ## 8. Contact & Getting Started
 
-RentChain is ready to onboard property owners, agencies, and enterprise partners.
+Tenna is ready to onboard property owners, agencies, and enterprise partners.
 
-* **Platform Website**: `https://rentchain.co.ke`
-* **General Inquiries**: `info@rentchain.co.ke`
-* **Support & Onboarding**: `support@rentchain.co.ke` | `+254 791 087 502`
+* **Platform Website**: `https://tenna.co.ke`
+* **General Inquiries**: `info@tenna.co.ke`
+* **Support & Onboarding**: `support@tenna.co.ke` | `+254 791 087 502`
 * **Headquarters**: Nairobi, Kenya
 
 ---
-*RentChain — Trust, Automation, and Liquidity for African Real Estate.*
+*Tenna — Trust, Automation, and Liquidity for African Real Estate.*

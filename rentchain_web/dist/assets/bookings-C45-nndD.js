@@ -1,1 +1,0 @@
-import{r as i}from"./index-CtvRsvJc.js";const c={create:o=>i.post("/bookings",o),checkAvailability:o=>i.get("/bookings/check-availability",{params:o}),getAll:(o={})=>i.get("/bookings",{params:o}),getById:o=>i.get(`/bookings/${o}`),confirm:o=>i.put(`/bookings/${o}/confirm`),cancel:o=>i.put(`/bookings/${o}/cancel`)};export{c as b};

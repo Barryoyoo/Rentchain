@@ -1,4 +1,4 @@
-# 🏛️ RentChain Kenya
+# 🏛️ Tenna Kenya
 
 > Next-generation, multi-tenant SaaS real estate and property management ecosystem built for the Kenyan market. Features secure, verified transactions with simulated blockchain immutability and seamless local integrations (M-Pesa STK Push, Africa's Talking SMS).
 
@@ -6,14 +6,14 @@
 
 ## 🗺️ Monorepo Directory Map
 
-RentChain is organized as a clean, modular monorepo:
+Tenna is organized as a clean, modular monorepo:
 
 ```
 Rent-chain-main/
-├── rentchain_api/          # Node.js Express Backend REST API
-├── rentchain_web/          # React 18 / Vite / Tailwind Web Frontend
-├── Rentchain_app/          # React Native / Expo Mobile Client Application
-├── rentchain_go/           # High-performance Go Backend Microservices
+├── tenna_api/          # Node.js Express Backend REST API
+├── tenna_web/          # React 18 / Vite / Tailwind Web Frontend
+├── tenna_app/          # React Native / Expo Mobile Client Application
+├── tenna_go/           # High-performance Go Backend Microservices
 └── .github/workflows/      # Automated GitHub Actions CI Pipeline
 ```
 
@@ -35,19 +35,19 @@ graph TD
 ## 🌟 Key Features
 
 ### 🏢 Multi-Tenant Agency Hub
-- **Dynamic Portals:** Automatic routing for agency-specific white-labeled subdomains (e.g., `agencyname.rentchain.co.ke`).
+- **Dynamic Portals:** Automatic routing for agency-specific white-labeled subdomains (e.g., `agencyname.tenna.co.ke`).
 - **Isolation Vault:** Strict logical data boundaries per landlord/agency with isolated settings, branding, and color themes.
 - **SuperAdmin Hub:** Absolute control center for platform billing reports, agency approval, audit logs, and global analytics.
 
 ### 💰 Secure Rent Collection & Billing
 - **Daraja Integration:** Direct Safaricom M-Pesa STK push checkout for instant rent payments.
 - **Smart SMS Billing:** Cron-powered automated SMS reminder notifications sent to tenants 2 days before due dates.
-- **Digital Blockchain Receipts:** Cryptographically hashed lease and payment logs to prevent double-leasing or alterations.
+- **Digital Receipts:** Cryptographically verified lease and payment records to prevent double-leasing or alterations.
 
 ### 🛡️ Secure-by-Design Infrastructure
 - **PII Protection:** Auto-masks sensitive user details (emails, phone numbers) in system logs to prevent console-level leaks.
 - **Security Framework:** Rate limiting, JWT state storage inside HTTP-Only secure cookies, CSRF protection, and audit logs.
-- **Earthy Aesthetic Theme:** A curated natural Forest Green (`#1E3A2F`) and Alabaster palette replacing outdated neon styles.
+- **Brand Aesthetic Theme:** Built around Tenna's official green and slate visual identity with modern clean glassmorphism.
 
 ---
 
@@ -62,12 +62,12 @@ Ensure you have the following installed on your system:
 
 ---
 
-### 2. Node.js API Backend (`rentchain_api`)
+### 2. Node.js API Backend (`tenna_api`)
 Runs the main Express application.
 
 1. Navigate to the api directory:
    ```bash
-   cd rentchain_api
+   cd tenna_api
    ```
 2. Install dependencies:
    ```bash
@@ -78,7 +78,7 @@ Runs the main Express application.
    PORT=5000
    MONGO_URI=mongodb://localhost:27017/rentchain
    JWT_SECRET=your_jwt_secret_key
-   SUPPORT_EMAIL=support@rentchain.co.ke
+   SUPPORT_EMAIL=support@tenna.co.ke
    SUPPORT_PHONE=+254791087502
    # Daraja API & Africa's Talking Credentials
    AT_USERNAME=your_username
@@ -91,12 +91,12 @@ Runs the main Express application.
 
 ---
 
-### 3. Vite React Web App (`rentchain_web`)
+### 3. Vite React Web App (`tenna_web`)
 The public portal and landlord dashboard.
 
 1. Navigate to the web directory:
    ```bash
-   cd rentchain_web
+   cd tenna_web
    ```
 2. Install packages:
    ```bash
@@ -113,12 +113,12 @@ The public portal and landlord dashboard.
 
 ---
 
-### 4. Go Services Backend (`rentchain_go`)
+### 4. Go Services Backend (`tenna_go`)
 For high-performance calculations and microservices.
 
 1. Navigate to the directory:
    ```bash
-   cd rentchain_go
+   cd tenna_go
    ```
 2. Install Go modules:
    ```bash
@@ -136,12 +136,12 @@ For high-performance calculations and microservices.
 
 ---
 
-### 5. Expo Mobile Client (`Rentchain_app`)
+### 5. Expo Mobile Client (`tenna_app`)
 The cross-platform React Native app for tenants and agents.
 
 1. Navigate to the mobile app directory:
    ```bash
-   cd Rentchain_app
+   cd tenna_app
    ```
 2. Install dependencies:
    ```bash
@@ -164,11 +164,7 @@ Continuous Integration is configured via **GitHub Actions** in `.github/workflow
 ---
 
 ## 📜 Regulatory & Compliance
-RentChain Kenya is built to align with the **Kenya Data Protection Act, 2019**:
+Tenna Kenya is built to align with the **Kenya Data Protection Act, 2019**:
 - Users hold complete control over personal data logs.
 - Automatic logs masking in the console protects PII from unauthorized process views.
-<<<<<<< HEAD
 - Secure escrow deposit flows align with local tenant-landlord laws.
-=======
-- Secure escrow deposit flows align with local tenant-landlord laws.
->>>>>>> 1560feb4d8595a9fe75067192e2d49eff267a967
