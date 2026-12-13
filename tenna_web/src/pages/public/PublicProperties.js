@@ -7,7 +7,7 @@ import { PropertiesNav, PropertyFilters, PropertyGrid } from './public-propertie
 import { PropertyMapView } from '../../components/ui/PropertyMapView';
 import { PropertyComparisonModal, FloatingComparisonBar } from '../../components/ui/PropertyComparisonModal';
 import { ScamPreventionBanner } from '../../components/ui/LandRegistryShieldBadge';
-import { SquaresFour, Columns, MapTrifold } from '@phosphor-icons/react';
+import { SquaresFour, Columns, MapTrifold, SlidersHorizontal } from '@phosphor-icons/react';
 
 export default function PublicProperties() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -15,6 +15,7 @@ export default function PublicProperties() {
   const [pagination, setPagination] = useState(null);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'split' | 'map'
+  const [showFilters, setShowFilters] = useState(false);
 
   // Filter States
   const [search, setSearch] = useState(searchParams.get('q') || '');
@@ -132,27 +133,42 @@ export default function PublicProperties() {
     setOccupancyType('all');
   };
 
+  const activeFilterCount = [
+    search.trim() !== '',
+    location.trim() !== '',
+    category !== 'all' && category !== '',
+    minPrice !== '',
+    maxPrice !== '',
+    roomType !== 'all',
+    occupancyType !== 'all'
+  ].filter(Boolean).length;
+
   return (
     <div className="min-h-screen bg-background text-foreground font-sans">
       <PropertiesNav />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col lg:flex-row gap-8 relative">
-        <PropertyFilters
-          search={search} setSearch={setSearch}
-          location={location} setLocation={setLocation}
-          category={category} handleCategoryChange={handleCategoryChange}
-          minPrice={minPrice} setMinPrice={setMinPrice}
-          maxPrice={maxPrice} setMaxPrice={setMaxPrice}
-          roomType={roomType} setRoomType={setRoomType}
-          occupancyType={occupancyType} setOccupancyType={setOccupancyType}
-          doSearch={doSearch}
-        />
+        {showFilters && (
+          <PropertyFilters
+            search={search} setSearch={setSearch}
+            location={location} setLocation={setLocation}
+            category={category} handleCategoryChange={handleCategoryChange}
+            minPrice={minPrice} setMinPrice={setMinPrice}
+            maxPrice={maxPrice} setMaxPrice={setMaxPrice}
+            roomType={roomType} setRoomType={setRoomType}
+            occupancyType={occupancyType} setOccupancyType={setOccupancyType}
+            doSearch={(e) => {
+              doSearch(e);
+              if (window.innerWidth < 1024) setShowFilters(false);
+            }}
+          />
+        )}
 
         <section className="flex-1">
           {/* Anti-Fraud & Scam Prevention Banner */}
           <ScamPreventionBanner className="mb-6" />
 
-          {/* Top Bar: Results Count & View Mode Toggle */}
+          {/* Top Bar: Results Count, Filter Toggle & View Mode Toggle */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-border">
             <div>
               <h1 className="text-xl font-heading font-black text-text-primary">
@@ -161,8 +177,27 @@ export default function PublicProperties() {
               <p className="text-xs text-text-secondary mt-0.5">Verified homes, apartments & short-term stays</p>
             </div>
 
-            {/* View Mode Toggle */}
-            <div className="flex items-center gap-1 p-1 rounded-2xl bg-surface-alt border border-border">
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={() => setShowFilters((v) => !v)}
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold border transition-all ${
+                  showFilters || activeFilterCount > 0
+                    ? 'bg-primary text-white border-primary shadow-md'
+                    : 'bg-surface-alt text-text-primary border-border hover:bg-surface'
+                }`}
+              >
+                <SlidersHorizontal size={15} />
+                <span>{showFilters ? 'Hide Filters' : 'Filters'}</span>
+                {activeFilterCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full text-[10px] font-black bg-white/20 text-white">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </button>
+
+              {/* View Mode Toggle */}
+              <div className="flex items-center gap-1 p-1 rounded-2xl bg-surface-alt border border-border">
               <button
                 onClick={() => setViewMode('grid')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
@@ -201,6 +236,7 @@ export default function PublicProperties() {
                 <MapTrifold size={15} weight="bold" />
                 <span className="hidden sm:inline">Map</span>
               </button>
+              </div>
             </div>
           </div>
 

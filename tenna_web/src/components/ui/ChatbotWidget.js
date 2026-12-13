@@ -112,7 +112,7 @@ export const ChatbotWidget = () => {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-[9999] font-sans">
+    <div className="fixed bottom-4 right-4 z-40 font-sans">
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -225,14 +225,13 @@ export const ChatbotWidget = () => {
           onClick={() => setIsOpen(true)}
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          className="h-14 px-5 rounded-2xl bg-[#1E3A2F] text-white shadow-2xl flex items-center gap-3 border border-[#2D5A47] group cursor-pointer"
+          whileHover={{ scale: 1.06 }}
+          whileTap={{ scale: 0.94 }}
+          title="Ask Tenna Assistant"
+          aria-label="Ask Tenna Assistant"
+          className="w-11 h-11 rounded-full bg-[#1E3A2F] text-white shadow-lg flex items-center justify-center border border-[#2D5A47] group cursor-pointer"
         >
-          <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center backdrop-blur-md border border-white/10">
-            <ChatTeardropText size={20} weight="fill" className="text-[#A3C9B6] group-hover:rotate-12 transition-transform" />
-          </div>
-          <span className="text-sm font-bold tracking-wide font-heading text-white">Ask Assistant</span>
+          <ChatTeardropText size={20} weight="fill" className="text-[#A3C9B6] group-hover:rotate-12 transition-transform" />
         </motion.button>
       )}
     </div>

@@ -55,20 +55,20 @@ export const LandRegistryShieldBadge = ({
 
 export const ScamPreventionBanner = ({ className = '' }) => {
   return (
-    <div className={`p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3 text-amber-200 ${className}`}>
-      <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400 shrink-0 mt-0.5">
+    <div className={`p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-200 flex items-start gap-3 ${className}`}>
+      <div className="p-2 rounded-xl bg-amber-200/70 text-amber-900 dark:bg-amber-500/20 dark:text-amber-400 shrink-0 mt-0.5">
         <ShieldCheck size={20} weight="fill" />
       </div>
       <div className="flex-1 text-xs">
-        <div className="flex items-center justify-between">
-          <h4 className="font-bold text-amber-300 uppercase tracking-wider text-[11px]">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h4 className="font-bold text-amber-900 dark:text-amber-300 uppercase tracking-wider text-[11px]">
             Tenna Anti-Fraud Shield
           </h4>
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-200/80 text-amber-950 dark:bg-amber-500/20 dark:text-amber-300 font-bold">
             100% Free Viewings
           </span>
         </div>
-        <p className="mt-1 text-amber-100/90 leading-relaxed text-[11px]">
+        <p className="mt-1 text-amber-900/90 dark:text-amber-100/90 leading-relaxed text-[11px]">
           <strong>Security Warning:</strong> Never send viewing fees, deposit payments, or booking cash to personal phone numbers. All verified tenancy payments must be completed through Tenna's registered M-Pesa Paybill with instant cryptographic ledger receipts.
         </p>
       </div>

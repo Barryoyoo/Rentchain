@@ -176,31 +176,31 @@ const Settings = () => {
       </div>
 
       <Tabs defaultValue="account" value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="bg-surface-alt p-1 h-11 border border-border flex flex-wrap">
-          <TabsTrigger value="account" className="gap-2 px-4 text-xs font-bold">
+        <TabsList className="bg-surface-alt p-1.5 h-auto min-h-11 w-full border border-border flex flex-wrap justify-start gap-1">
+          <TabsTrigger value="account" className="gap-2 px-3 sm:px-4 py-2 text-xs font-bold whitespace-nowrap">
             <User size={16} /> Account
           </TabsTrigger>
-          <TabsTrigger value="sessions" className="gap-2 px-4 text-xs font-bold">
+          <TabsTrigger value="sessions" className="gap-2 px-3 sm:px-4 py-2 text-xs font-bold whitespace-nowrap">
             <Devices size={16} /> Sessions & Security
           </TabsTrigger>
-          <TabsTrigger value="reminders" className="gap-2 px-4 text-xs font-bold">
+          <TabsTrigger value="reminders" className="gap-2 px-3 sm:px-4 py-2 text-xs font-bold whitespace-nowrap">
             <BellRinging size={16} /> Reminders
           </TabsTrigger>
-          <TabsTrigger value="calculators" className="gap-2 px-4 text-xs font-bold">
+          <TabsTrigger value="calculators" className="gap-2 px-3 sm:px-4 py-2 text-xs font-bold whitespace-nowrap">
             <Calculator size={16} /> Yield & Verification
           </TabsTrigger>
           {isAdmin && (
-            <TabsTrigger value="agency" className="gap-2 px-4 text-xs font-bold">
+            <TabsTrigger value="agency" className="gap-2 px-3 sm:px-4 py-2 text-xs font-bold whitespace-nowrap">
               <Buildings size={16} /> Agency
             </TabsTrigger>
           )}
           {isAdmin && (
-            <TabsTrigger value="billing" className="gap-2 px-4 text-xs font-bold">
+            <TabsTrigger value="billing" className="gap-2 px-3 sm:px-4 py-2 text-xs font-bold whitespace-nowrap">
               <CurrencyDollar size={16} /> Billing
             </TabsTrigger>
           )}
           {isSuper && (
-            <TabsTrigger value="system" className="gap-2 px-4 text-xs font-bold">
+            <TabsTrigger value="system" className="gap-2 px-3 sm:px-4 py-2 text-xs font-bold whitespace-nowrap">
               <Globe size={16} /> System
             </TabsTrigger>
           )}
