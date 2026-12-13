@@ -1,17 +1,49 @@
 const nodemailer = require('nodemailer');
+const axios = require('axios');
 const logger = require('./logger');
 
 const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL || 'support@tenna.co.ke';
-const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:8080';
+const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 
 const { emailBreaker } = require('./circuitBreaker');
 
 const sendEmail = async ({ to, subject, html, text, attachments }) => {
+  if (!to) return null;
+  const fromEmail = process.env.EMAIL_FROM || process.env.EMAIL_USER || SUPPORT_EMAIL;
+
   return emailBreaker.execute(async () => {
+    // Prefer HTTPS email API (Resend) when configured — works on Google Cloud even when SMTP ports are blocked
+    if (process.env.RESEND_API_KEY) {
+      const resp = await axios.post(
+        'https://api.resend.com/emails',
+        {
+          from: `Tenna Kenya <${fromEmail}>`,
+          to: Array.isArray(to) ? to : [to],
+          subject,
+          html: html || undefined,
+          text: text || undefined,
+        },
+        {
+          headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}` },
+          timeout: 10000,
+        }
+      );
+      logger.info(`Email dispatched via Resend to ${to}: ${resp.data?.id || 'ok'}`);
+      return resp.data;
+    }
+
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+      logger.warn(`[Email] Skipping email to ${to}: EMAIL_USER / EMAIL_PASS not configured.`);
+      return null;
+    }
+
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST || "smtp.gmail.com",
-      port: parseInt(process.env.SMTP_PORT) || 587,
-      secure: process.env.SMTP_PORT === "465",
+      port: parseInt(process.env.SMTP_PORT, 10) || 587,
+      secure: String(process.env.SMTP_PORT) === "465",
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
       auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
@@ -19,18 +51,59 @@ const sendEmail = async ({ to, subject, html, text, attachments }) => {
     });
 
     const info = await transporter.sendMail({
-      from: `"Tenna Kenya" <${process.env.EMAIL_USER || SUPPORT_EMAIL}>`,
+      from: `"Tenna Kenya" <${fromEmail}>`,
       to,
       subject,
       text,
       html,
       attachments: attachments || []
     });
-    logger.info(`Email successfully dispatched: ${info.messageId}`);
+    logger.info(`Email successfully dispatched to ${to}: ${info.messageId}`);
     return info;
   }, async (fallbackErr) => {
-    logger.warn(`[Email Fallback] Email to ${to} deferred or skipped due to circuit breaker: ${fallbackErr.message}`);
+    logger.error(`[Email Fallback] Failed sending email to ${to}: ${fallbackErr.message}`);
+    return null;
   });
+};
+
+const sendNotificationEmail = async ({ to, subject, badge = 'Notification', title, message, ctaText, ctaPath }) => {
+  if (!to) return null;
+  const actionUrl = ctaPath ? `${FRONTEND_URL.replace(/\/$/, '')}${ctaPath}` : null;
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f7f9f7; color: #121614; margin: 0; padding: 24px; }
+        .card { max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8e4; }
+        .header { background: #141A17; padding: 26px 24px; text-align: center; }
+        .content { padding: 30px 26px; }
+        .badge { display: inline-block; background: #EAF3EE; color: #1E3A2F; font-weight: 700; font-size: 12px; padding: 6px 12px; border-radius: 8px; border: 1px solid #D0DDD5; margin-bottom: 16px; }
+        .cta { display: inline-block; margin-top: 18px; background: #141A17; color: #ffffff !important; text-decoration: none; font-weight: 700; font-size: 13px; padding: 11px 20px; border-radius: 10px; }
+        .footer { text-align: center; padding: 18px; color: #8C9B93; font-size: 11px; border-top: 1px solid #e2e8e4; background: #fbfcfb; }
+      </style>
+    </head>
+    <body>
+      <div class="card">
+        <div class="header">
+          <h1 style="color: #F0F5F2; margin: 0; font-size: 22px; font-weight: 800;">Tenna Kenya</h1>
+          <p style="color: #A3C9B6; margin: 4px 0 0 0; font-size: 11px; text-transform: uppercase; letter-spacing: 1px;">Verified Real Estate OS</p>
+        </div>
+        <div class="content">
+          <span class="badge">${badge}</span>
+          <h2 style="margin-top: 0; font-size: 18px; color: #121614;">${title}</h2>
+          <p style="font-size: 14px; line-height: 1.6; color: #4A5750;">${message}</p>
+          ${actionUrl && ctaText ? `<a class="cta" href="${actionUrl}">${ctaText}</a>` : ''}
+        </div>
+        <div class="footer">
+          &copy; ${new Date().getFullYear()} Tenna Kenya. Need help? Contact ${SUPPORT_EMAIL}
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+  return sendEmail({ to, subject, html });
 };
 
 const sendApprovalEmail = async (userEmail, userName) => {
@@ -210,6 +283,7 @@ const sendBookingConfirmationEmail = async ({ booking, property, manager }) => {
 
 module.exports = {
   sendEmail,
+  sendNotificationEmail,
   sendApprovalEmail,
   sendBookingConfirmationEmail,
   SUPPORT_EMAIL

@@ -4,7 +4,7 @@ const { v4: uuidv4 } = require('uuid');
 const { db } = require('../db');
 const logger = require('./logger');
 
-const { sendEmail, sendApprovalEmail, sendBookingConfirmationEmail, SUPPORT_EMAIL } = require('./email');
+const { sendEmail, sendNotificationEmail, sendApprovalEmail, sendBookingConfirmationEmail, SUPPORT_EMAIL } = require('./email');
 const { sendSMS, normalizePhone, formatBillingMessage, SUPPORT_PHONE } = require('./sms');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'default-secret-change-in-production';
@@ -116,6 +116,7 @@ module.exports = {
   generateSubdomain,
   updatePropertyStatus,
   sendEmail,
+  sendNotificationEmail,
   sendApprovalEmail,
   sendBookingConfirmationEmail,
   normalizePhone,

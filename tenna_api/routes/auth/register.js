@@ -1,6 +1,6 @@
 const express = require('express');
 const { db } = require('../../db');
-const { hashPassword, createAccessToken, createRefreshToken, generateUUID, updatePropertyStatus, getCookieOptions } = require('../../utils/helpers');
+const { hashPassword, createAccessToken, createRefreshToken, generateUUID, updatePropertyStatus, getCookieOptions, sendNotificationEmail } = require('../../utils/helpers');
 const router = Router = express.Router();
 
 router.post('/auth/register', async (req, res) => {
@@ -100,6 +100,39 @@ router.post('/auth/register', async (req, res) => {
           registered_at: new Date()
         });
       }
+    }
+
+    if (initialStatus === 'pending') {
+      sendNotificationEmail({
+        to: normalizedEmail,
+        subject: 'Tenna Registration Received (Pending Approval)',
+        badge: 'Pending Approval',
+        title: `Welcome, ${name || 'Agent'}!`,
+        message: 'Your account registration has been received and is awaiting administrator approval. We will email you once activated.'
+      }).catch(() => {});
+
+      const agencyAdmin = await db.collection('users').findOne({ company_id: companyId, role: 'admin', status: 'active' });
+      if (agencyAdmin?.email) {
+        sendNotificationEmail({
+          to: agencyAdmin.email,
+          subject: `New User Awaiting Approval: ${name || normalizedEmail}`,
+          badge: 'User Approval Required',
+          title: 'New Account Pending Activation',
+          message: `<strong>${name || normalizedEmail}</strong> (${assignedRole}) registered under your agency and is awaiting approval.`,
+          ctaText: 'Manage Users',
+          ctaPath: '/dashboard/users'
+        }).catch(() => {});
+      }
+    } else {
+      sendNotificationEmail({
+        to: normalizedEmail,
+        subject: 'Welcome to Tenna Kenya!',
+        badge: '✓ Account Ready',
+        title: `Welcome, ${name || 'Member'}!`,
+        message: 'Your Tenna Kenya account is active and ready to use.',
+        ctaText: 'Open Dashboard',
+        ctaPath: '/dashboard'
+      }).catch(() => {});
     }
 
     const accessToken = createAccessToken(userId, normalizedEmail, userDoc.role);

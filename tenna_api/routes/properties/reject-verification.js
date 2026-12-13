@@ -1,6 +1,7 @@
 const express = require('express');
 const { db } = require('../../db');
 const { requireRole } = require('../../middleware/auth');
+const { sendNotificationEmail } = require('../../utils/helpers');
 const router = express.Router();
 
 router.put('/verifications/:id/reject', requireRole(['superadmin']), async (req, res) => {
@@ -14,6 +15,21 @@ router.put('/verifications/:id/reject', requireRole(['superadmin']), async (req,
       const { cache } = require('../../utils/cache');
       cache.invalidatePrefix('public_prop:').catch(() => {});
     } catch {}
+
+    const prop = await db.collection('properties').findOne({ property_id: v.property_id });
+    const submitter = await db.collection('users').findOne({ user_id: v.submitted_by || prop?.owner_id });
+    if (submitter?.email) {
+      sendNotificationEmail({
+        to: submitter.email,
+        subject: `Property Verification Rejected: ${prop?.title || 'Listing'}`,
+        badge: 'Verification Rejected',
+        title: 'Action Required on Property Listing',
+        message: `Your property <strong>${prop?.title || 'listing'}</strong> was not approved during verification. Please review your listing details and resubmit.`,
+        ctaText: 'View Verifications',
+        ctaPath: '/dashboard/verifications'
+      }).catch(() => {});
+    }
+
     res.json({ message: 'Rejected' });
   } catch (err) { res.status(500).json({ detail: err.message }); }
 });

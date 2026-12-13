@@ -1,6 +1,6 @@
 const express = require('express');
 const { db } = require('../../db');
-const { sendEmail } = require('../../utils/helpers');
+const { sendApprovalEmail, sendNotificationEmail } = require('../../utils/helpers');
 const { requireRole, logAudit } = require('../../middleware/auth');
 const router = express.Router();
 
@@ -17,10 +17,16 @@ const applyStatusUpdate = async (req, res, status) => {
   await db.collection('users').updateOne({ user_id: req.params.user_id }, { $set: { status, updated_at: new Date() } });
   await logAudit(req.user.user_id, req.user.email, 'update_user_status', 'user', req.params.user_id, { status });
 
-  if (status === 'active' && (u.role === 'agent' || u.role === 'admin')) {
-    try {
-      await sendEmail({ to: u.email, subject: 'Tenna Account Activated', html: `<p>Congratulations ${u.name || ''}, your account is now active.</p>` });
-    } catch (e) {}
+  if (status === 'active') {
+    sendApprovalEmail(u.email, u.name || u.email).catch(() => {});
+  } else if (status === 'frozen' && u.email) {
+    sendNotificationEmail({
+      to: u.email,
+      subject: 'Tenna Account Suspended',
+      badge: 'Account Status Update',
+      title: 'Account Access Restricted',
+      message: 'Your Tenna account has been suspended by an administrator. Contact support if you believe this is an error.'
+    }).catch(() => {});
   }
   return res.json({ message: 'Updated', status });
 };

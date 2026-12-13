@@ -1,6 +1,6 @@
 const express = require('express');
 const { db } = require('../../db');
-const { hashPassword, createAccessToken, generateUUID, generateSubdomain, sendEmail, getCookieOptions } = require('../../utils/helpers');
+const { hashPassword, createAccessToken, generateUUID, generateSubdomain, sendEmail, sendNotificationEmail, getCookieOptions } = require('../../utils/helpers');
 const router = express.Router();
 
 router.post('/auth/register-landlord', async (req, res) => {
@@ -54,11 +54,23 @@ router.post('/auth/register-landlord', async (req, res) => {
           <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
             <h1 style="color: #10b981; margin: 0;">Tenna Kenya</h1>
             <h2>Hello ${name},</h2>
-            <p>Thank you for registering <strong>${company_name}</strong> on Tenna!</p>
+            <p>Thank you for registering <strong>${company_name}</strong> on Tenna! Your agency is pending SuperAdmin approval.</p>
           </div>
         `
       });
     } catch (e) {}
+
+    if (process.env.ADMIN_EMAIL) {
+      sendNotificationEmail({
+        to: process.env.ADMIN_EMAIL,
+        subject: `New Agency Registered: ${company_name}`,
+        badge: 'Approval Required',
+        title: 'New Agency Registration',
+        message: `<strong>${company_name}</strong> (${normalizedEmail}) just registered and is awaiting activation.`,
+        ctaText: 'Review Agencies',
+        ctaPath: '/dashboard/companies'
+      }).catch(() => {});
+    }
 
     const accessToken = createAccessToken(userId, normalizedEmail, 'admin');
     res.cookie('access_token', accessToken, getCookieOptions(86400000, true));
